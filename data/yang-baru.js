@@ -2,6 +2,11 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '2.9.98': [
+    'Fadz AI: daftar saran pertanyaan di halaman pembuka dihapus, langsung tulis atau ucapkan pertanyaanmu',
+    'Jendela "Izinkan mode offline?" tidak muncul lagi; mode offline tetap bisa dinyalakan di Pengaturan › Offline & Data',
+    'Ajakan pasang aplikasi tidak muncul lagi setelah aplikasinya diunduh atau dipasang, juga di perangkat lain yang masuk dengan akun Google yang sama',
+  ],
   '2.9.97': [
     'Pasang aplikasi sesuai perangkatmu: di Windows, Linux, macOS, dan ChromeOS (Chrome/Edge) ketuk "Pasang untuk …" agar Fadzkuruuni terbuka di jendela sendiri dengan ikon di menu aplikasi dan pembaruan otomatis',
     'iPhone/iPad dan Mac Safari: ada langkah memasang ke Layar Utama atau Dock; Android tetap unduh APK',

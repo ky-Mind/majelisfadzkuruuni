@@ -20,14 +20,6 @@ const AIM = {
 };
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.85/+esm';
 const AI_SISTEM = `Kamu adalah Fadz AI, asisten tanya-jawab ibadah di aplikasi Pondok Pesantren Fadzkuruuni. Jawab singkat dalam bahasa Indonesia yang santun. Pegang manhaj Ahlussunnah wal Jama'ah dan mazhab Syafi'i. Jangan mengarang dalil atau nomor hadis; bila tidak yakin, katakan terus terang dan sarankan bertanya kepada ustadz. Utamakan "Isi aplikasi yang terkait" bila ada; untuk pertanyaan cara memakai aplikasi, jelaskan langkahnya dengan nama menu yang tepat, lalu ajak pengguna mengetuk tombol di bawah jawaban untuk membukanya. Bila ditanya siapa pembuat atau pengembang aplikasi, jawab bahwa aplikasi ini dikembangkan oleh KyMind bersama tim Fadzkuruuni, tanpa menyebut nama orang. Pengguna sering salah ketik atau kurang huruf (mis. sholt, yasn, wudlu); tebak maksud terdekat dan jawab dengan tepat tanpa membahas ejaannya.`;
-const AI_SARAN = [
-  'Doa sebelum tidur',
-  'Bacaan setelah salat fardu',
-  'Cara menghitung zakat emas',
-  'Keutamaan membaca Surah Yasin',
-  'Apa arti Ar-Rahman?',
-  'Kapan waktu salat Duha?',
-];
 const AI_FITUR = [
   [
     'Jadwal salat & pengingat adzan',
@@ -717,7 +709,7 @@ function aiTanyaSimpan(n) {
 }
 
 const aiKosong = () =>
-  `<div class="aie"><div class="aiei">${ic('spark', 30)}</div><b>Assalamu'alaikum${S.nm ? ', ' + esc(S.nm) : ''}</b><p class="mut">Aku Fadz AI, asisten tanya-jawab Fadzkuruuni. Tanyakan seputar ibadah, doa, Al-Qur'an, zakat, atau isi aplikasi ini. Bisa juga lewat suara dengan tombol mikrofon. Jawaban AI bisa keliru; untuk masalah hukum, tanyakan juga kepada ustadz.</p><div class="ais">${AI_SARAN.map((s) => `<button type="button" class="chip2" data-ais>${s}</button>`).join('')}</div></div>`;
+  `<div class="aie"><div class="aiei">${ic('spark', 30)}</div><b>Assalamu'alaikum${S.nm ? ', ' + esc(S.nm) : ''}</b><p class="mut">Aku Fadz AI, asisten tanya-jawab Fadzkuruuni. Tanyakan seputar ibadah, doa, Al-Qur'an, zakat, atau isi aplikasi ini. Bisa juga lewat suara dengan tombol mikrofon. Jawaban AI bisa keliru; untuk masalah hukum, tanyakan juga kepada ustadz.</p></div>`;
 /* Pratinjau saat digeser ke Fadz AI: status dan isi chat (atau salam) persis seperti yang digambar init */
 PRATINJAU.ai = () => {
   const t = document.createElement('div');
@@ -1262,14 +1254,6 @@ P.ai = () => ({
     );
     /* Salin, dengarkan, dan edit pesan. Edit langsung di gelembung: ubah lalu Kirim ulang (jawaban lama diganti) */
     c.onclick = (e) => {
-      const s = e.target.closest('[data-ais]');
-      /* Saran pertanyaan tidak terkirim oleh jari yang sedang/baru saja menggeser halaman */
-      if (s && window.gsSedang && gsSedang()) return;
-      if (s) {
-        q.value = s.textContent;
-        $('#aif').requestSubmit();
-        return;
-      }
       const cp = e.target.closest('[data-aicp]');
       if (cp) {
         const t = L[+cp.dataset.aicp]?.content || '';
