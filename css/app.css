@@ -4002,19 +4002,6 @@ input[type='range'] {
   font-size: 13.5px;
   line-height: 1.6;
 }
-/* Saran pertanyaan: selalu 2 kolom tetap, agar susunannya tidak berubah saat halaman digeser (lebar pratinjau geser
-   sedikit berbeda dan flex-wrap bisa memindah chip ke baris lain) */
-.ais {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  justify-content: center;
-  gap: 8px;
-}
-.ais .chip2 {
-  min-width: 0;
-  white-space: normal;
-  text-align: center;
-}
 .aif {
   position: sticky;
   bottom: -24px;

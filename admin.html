@@ -1862,6 +1862,7 @@
      .join('')}</div>`
  )}
  ${blokUrut('umum', 'Pengumuman di Beranda', 'Kartu pengumuman (aktifkan juga bagian "Pengumuman admin" di Beranda).', `<div class="fl"><label>Tampilkan</label><div>${sakelar(D.umum.on, 'id="uon"')}</div><label>Judul</label><input id="uj" value="${esc(D.umum.judul)}" maxlength="80"><label>Isi</label><textarea id="ut" maxlength="300">${esc(D.umum.teks)}</textarea><label>Tautan (opsional)</label><input id="ul" value="${esc(D.umum.tautan)}" placeholder="#/kalender atau https://…"><label>Teks tombol</label><input id="ub" value="${esc(D.umum.label)}" maxlength="20"></div>`)}
+ ${blokUrut('tanda', 'Layar pembuka', 'Watermark pembuat di bagian bawah layar pembuka aplikasi Android. Berlaku saat aplikasi dibuka berikutnya (perlu aplikasi Android 2.6.39 atau lebih baru).', `<div class="fl"><label>Tampilkan watermark pembuat (KyMind)</label><div>${sakelar(D.tanda !== false, 'id="wmk"')}</div></div>`)}
  ${blokUrut(
    'label',
    'Nama menu',
@@ -2132,6 +2133,10 @@
           }
           if (t.id == 'uon') {
             D.umum.on = t.checked;
+            return tUbah();
+          }
+          if (t.id == 'wmk') {
+            D.tanda = t.checked;
             return tUbah();
           }
         };
