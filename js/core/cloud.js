@@ -37,6 +37,9 @@ const SYNC = [
   'dibuka',
   'foto',
   'jk',
+  /* Sudah memasang/mengunduh aplikasi (APK, aplikasi komputer, Layar Utama): ajakan pasang tidak muncul lagi di perangkat
+     lain dengan akun Google yang sama */
+  'apkPunya',
 ];
 const ldjs = (src) =>
   new Promise((o, r) => {
@@ -78,6 +81,12 @@ async function cloudPull() {
     const d = await FBD.collection('users').doc(FBU.uid).get();
     if (d.exists) {
       const r = d.data();
+      /* Tanda "sudah punya aplikasi" selalu diambil (tidak bergantung data mana yang lebih baru), agar tidak tertimpa
+         perangkat lain yang belum tahu */
+      if (r.s && r.s.apkPunya && !S.apkPunya) {
+        S.apkPunya = r.s.apkPunya;
+        localStorage.fz = JSON.stringify(S);
+      }
       if ((r.t || 0) > (S.ct || 0)) {
         SYNC.forEach((k) => {
           if (r.s && r.s[k] !== undefined && r.s[k] !== null) S[k] = r.s[k];

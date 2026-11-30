@@ -122,34 +122,9 @@ function offTawar() {
   const I = DLG.semua(),
     sisa = I.filter((i) => !dlSudah(i));
   if (!sisa.length) return;
-  if (S.offOn) {
-    dlSemua(sisa);
-    return;
-  }
-  const lihat = S.offLihat || [];
-  if (!sisa.some((i) => !lihat.includes(i))) return;
-  /* Hanya ditawarkan di Beranda, agar tidak muncul tiba-tiba di tengah halaman lain */
-  if ($('.back-d') || !navigator.onLine || !['', '#', '#/'].includes(location.hash)) return setTimeout(offTawar, 5000);
-  const e = document.createElement('div');
-  e.className = 'back-d';
-  e.innerHTML = `<div class="sheet offt" role="dialog"><div class="offt-i">${ic('down', 28)}</div><b style="font-size:18px">Izinkan mode offline?</b>
-  <p class="mut" style="margin:8px 0 12px">Unduh semua isi aplikasi (Al-Qur'an, kitab kuning, dan maulid) supaya tetap bisa dibaca tanpa internet. Unduhan berjalan di latar dan bisa dibatalkan kapan saja di Pengaturan › Offline & Data.</p>
-  <button class="btn" style="width:100%" data-ofy>${ic('down', 16)} Izinkan &amp; unduh semua</button><button class="btn s" style="width:100%;margin-top:8px;background:transparent;color:var(--mut)" data-ofn>Nanti saja</button></div>`;
-  document.body.append(e);
-  const tutup = () => {
-    S.offLihat = I;
-    save();
-    e.remove();
-  };
-  e.onclick = (x) => {
-    if (x.target == e || x.target.closest('[data-ofn]')) return tutup();
-    if (x.target.closest('[data-ofy]')) {
-      S.offOn = 1;
-      tutup();
-      dlSemua(sisa);
-      toast('Mengunduh ' + sisa.length + ' paket untuk mode offline');
-    }
-  };
+  /* Lembar "Izinkan mode offline?" dihapus atas permintaan pengguna (2026-11-30). Yang sudah menyalakan mode offline
+     tetap mendapat isi baru otomatis; yang belum bisa menyalakannya di Pengaturan › Offline & Data. */
+  if (S.offOn) dlSemua(sisa);
 }
 /* ===== "Yang baru": isi & tampilan (web) diperbarui otomatis; sekali tiap versi baru ditampilkan ringkasan perubahannya =====
    Daftar ringkas per versi ada di YANG_BARU (data/yang-baru.js). Pemasangan pertama tidak ditampilkan. */
@@ -424,8 +399,21 @@ addEventListener('beforeinstallprompt', (e) => {
 });
 addEventListener('appinstalled', () => {
   pasangPWA = null;
+  apkPunyaTandai();
   toast('Fadzkuruuni terpasang. Buka dari menu aplikasi di perangkatmu.');
 });
+/* Tanda "sudah punya aplikasi" (S.apkPunya, ikut tersinkron ke akun Google lewat js/core/cloud.js): dipasang saat
+   memakai aplikasi Android / aplikasi yang terpasang, mengunduh APK, atau memasang aplikasi komputer. Selama tanda ini
+   ada, ajakan pasang tidak muncul lagi, termasuk di perangkat lain yang masuk dengan akun yang sama. */
+function apkPunyaTandai() {
+  if (S.apkPunya) return;
+  S.apkPunya = Date.now();
+  save();
+}
+addEventListener('fbu', () => S.apkPunya && window.cloudPush && cloudPush());
+/* Tautan unduh APK di tempat lain (Pengaturan › Tentang, Dukung, dll.) juga dihitung sudah mengunduh */
+document.addEventListener('click', (e) => e.target.closest?.('a[href*="fadzkuruuni.apk"]') && apkPunyaTandai());
+setTimeout(() => (window.ANDROID || sudahTerpasang()) && apkPunyaTandai(), 3000);
 const sudahTerpasang = () =>
   matchMedia('(display-mode: standalone)').matches ||
   matchMedia('(display-mode: window-controls-overlay)').matches ||
@@ -508,7 +496,7 @@ function pasangIsi() {
   return null;
 }
 function apkAjakWeb(paksa) {
-  if (window.ANDROID || TPRATINJAU || sudahTerpasang()) return;
+  if (window.ANDROID || TPRATINJAU || sudahTerpasang() || S.apkPunya) return;
   if (!paksa)
     try {
       if (sessionStorage.fzAjakApk) return;
@@ -516,6 +504,8 @@ function apkAjakWeb(paksa) {
     } catch (e) {}
   let coba = 0;
   const tampil = () => {
+    /* Tanda dari akun Google bisa baru tiba setelah masuk akun selesai */
+    if (S.apkPunya) return;
     if ($('.back-d') || document.visibilityState == 'hidden') {
       if (++coba < 90) setTimeout(tampil, 1000);
       return;
@@ -544,6 +534,7 @@ function apkAjakWeb(paksa) {
       if (x.target == e) return wajibGoyang(e);
       if (x.target.closest('[data-apkunduh]')) {
         toast('Mengunduh fadzkuruuni.apk… Buka berkasnya setelah selesai, lalu pilih Pasang.');
+        apkPunyaTandai();
         setTimeout(tutup, 300);
       } else if (x.target.closest('[data-pwapasang]')) {
         const ev = pasangPWA;
@@ -552,7 +543,7 @@ function apkAjakWeb(paksa) {
         if (ev)
           try {
             ev.prompt();
-            await ev.userChoice;
+            if ((await ev.userChoice).outcome == 'accepted') apkPunyaTandai();
           } catch (er) {}
       } else if (x.target.closest('[data-apknanti]')) tutup();
     };
