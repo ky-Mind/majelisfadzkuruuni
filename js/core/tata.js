@@ -48,6 +48,8 @@ const TATA_BAWAAN = {
   bawaan: {},
   urutU: {},
   teks: {},
+  /* Watermark pembuat "KyMind" di layar pembuka aplikasi Android (diatur admin: Tampilan › Layar pembuka) */
+  tanda: true,
 };
 
 /* Gabungkan konfigurasi admin dengan bawaan: urutan dari admin, bagian baru dari kode tetap muncul (di akhir) */
@@ -172,6 +174,7 @@ function tataTerap(c, v, simpan) {
     } catch (e) {}
   tataBawaan();
   tataNav();
+  tandaKirim();
   const a = location.hash.slice(2).split('/')[0];
   if (['', 'menu', 'pengaturan'].includes(a) && !document.querySelector('.back-d')) route();
   else tUmumTerap();
@@ -192,6 +195,14 @@ async function tataAmbil(paksa) {
   } catch (e) {}
 }
 tataBawaan();
+/* Kirim pilihan watermark pembuat ke aplikasi Android (disimpan di HP, dipakai di layar pembuka berikutnya). APK lama
+   tanpa aturTanda dilewati. */
+function tandaKirim() {
+  try {
+    if (!TPRATINJAU && window.FadzAndroid && FadzAndroid.aturTanda) FadzAndroid.aturTanda(TATA.tanda !== false);
+  } catch (e) {}
+}
+tandaKirim();
 /* Data untuk dashboard admin (dibaca dari iframe pratinjau, sama asal) */
 if (TPRATINJAU)
   window.TATAINFO = {
