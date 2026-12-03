@@ -763,15 +763,23 @@
         opacity: 0.35;
         cursor: default;
       }
+      /* inline-block: di dalam formulir (.fl) label sebaris tidak punya lebar/tinggi sehingga sakelar tidak terlihat */
       .sw {
         position: relative;
+        display: inline-block;
+        vertical-align: middle;
         width: 42px;
         height: 24px;
         flex: none;
       }
-      .sw input {
+      .sw input,
+      .fl .sw input {
         position: absolute;
         inset: 0;
+        width: auto;
+        height: auto;
+        padding: 0;
+        border: 0;
         opacity: 0;
         margin: 0;
         cursor: pointer;
@@ -799,6 +807,12 @@
       }
       .sw input:checked + i::after {
         transform: translateX(18px);
+      }
+      .wmkr {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
       }
       .tam {
         display: flex;
@@ -1862,7 +1876,7 @@
      .join('')}</div>`
  )}
  ${blokUrut('umum', 'Pengumuman di Beranda', 'Kartu pengumuman (aktifkan juga bagian "Pengumuman admin" di Beranda).', `<div class="fl"><label>Tampilkan</label><div>${sakelar(D.umum.on, 'id="uon"')}</div><label>Judul</label><input id="uj" value="${esc(D.umum.judul)}" maxlength="80"><label>Isi</label><textarea id="ut" maxlength="300">${esc(D.umum.teks)}</textarea><label>Tautan (opsional)</label><input id="ul" value="${esc(D.umum.tautan)}" placeholder="#/kalender atau https://…"><label>Teks tombol</label><input id="ub" value="${esc(D.umum.label)}" maxlength="20"></div>`)}
- ${blokUrut('tanda', 'Layar pembuka', 'Watermark pembuat di bagian bawah layar pembuka aplikasi Android. Berlaku saat aplikasi dibuka berikutnya (perlu aplikasi Android 2.6.39 atau lebih baru).', `<div class="fl"><label>Tampilkan watermark pembuat (KyMind)</label><div>${sakelar(D.tanda !== false, 'id="wmk"')}</div></div>`)}
+ ${blokUrut('tanda', 'Layar pembuka', 'Tulisan "KyMind" di bagian bawah layar pembuka aplikasi Android. Matikan sakelar lalu tekan <b>Terbitkan</b>; di HP berlaku setelah aplikasi ditutup lalu dibuka lagi (aplikasi Android harus versi 2.6.39 atau lebih baru: Pengaturan › Tentang & Bantuan › Cek pembaruan).', `<div class="fl"><label for="wmk">Watermark pembuat (KyMind)</label><div class="wmkr">${sakelar(D.tanda !== false, 'id="wmk"')}<span id="wmkt">${D.tanda !== false ? 'Tampil' : 'Disembunyikan'}</span></div></div>`)}
  ${blokUrut(
    'label',
    'Nama menu',
@@ -2137,6 +2151,8 @@
           }
           if (t.id == 'wmk') {
             D.tanda = t.checked;
+            const wt = $('#wmkt');
+            if (wt) wt.textContent = t.checked ? 'Tampil' : 'Disembunyikan';
             return tUbah();
           }
         };
