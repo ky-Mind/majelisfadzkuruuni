@@ -3,7 +3,28 @@
    Kitab satu juz (tanpaJuz) langsung dibuka tanpa daftar juz; tombol unduhnya pindah ke bilah pembaca. */
 /* Gambar halaman & PDF kitab (±180 MB) dilayani GitHub Pages dari repo yang sama, bukan Vercel, agar setiap deployment Vercel kecil.
    Saat uji lokal tetap dari folder sendiri. */
-const KITAB_ASAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://ky-mind.github.io/Fadzkuruuni/';
+const KITAB_ASAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+  ? ''
+  : 'https://ky-mind.github.io/majelisfadzkuruuni/';
+/* Repo GitHub berganti nama (Fadzkuruuni → majelisfadzkuruuni), alamat GitHub Pages lama jadi 404. Halaman & PDF kitab
+   (dan video tutorial) yang sudah diunduh dengan alamat lama dipindah sekali ke alamat baru, agar tetap terbaca offline. */
+(async () => {
+  const lama = 'https://ky-mind.github.io/Fadzkuruuni/',
+    baru = 'https://ky-mind.github.io/majelisfadzkuruuni/';
+  try {
+    if (localStorage.fzPagesPindah || !self.caches) return;
+    for (const n of await caches.keys()) {
+      const c = await caches.open(n);
+      for (const q of await c.keys()) {
+        if (!q.url.startsWith(lama)) continue;
+        const r = await c.match(q);
+        if (r) await c.put(baru + q.url.slice(lama.length), r);
+        await c.delete(q);
+      }
+    }
+    localStorage.fzPagesPindah = 1;
+  } catch (e) {}
+})();
 /* Pembaca kitab yang sedang terbuka disimpan di window.KBACA (ke, cur, stabil, tampil). Jangan memakai nama KR: itu
    milik kelas online (js/pages/kelas.js). */
 const padn = (n) => String(n).padStart(2, '0'),

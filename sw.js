@@ -1,4 +1,4 @@
-const V = 'fz-v294',
+const V = 'fz-v295',
   A = [
     './',
     'index.html',
