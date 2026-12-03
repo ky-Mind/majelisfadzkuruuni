@@ -22,24 +22,9 @@
 
 ## Sekilas
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/img/demo.gif" width="240" alt="Demo menggulir beranda Fadzkuruuni"><br><sub>Beranda</sub></td>
-    <td align="center"><img src="docs/img/beranda.png" width="240" alt="Beranda dengan jadwal salat"><br><sub>Jadwal salat hari ini</sub></td>
-    <td align="center"><img src="docs/img/mushaf.png" width="240" alt="Al-Qur'an mode mushaf"><br><sub>Al-Qur'an mode mushaf</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/quran.png" width="240" alt="Al-Qur'an mode kartu"><br><sub>Mode kartu + terjemah</sub></td>
-    <td align="center"><img src="docs/img/wirid.png" width="240" alt="Daftar wirid"><br><sub>Wirid & doa</sub></td>
-    <td align="center"><img src="docs/img/jadwal.png" width="240" alt="Jadwal salat dan adzan"><br><sub>Jadwal salat & adzan</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/img/kiblat.png" width="240" alt="Arah kiblat"><br><sub>Arah kiblat</sub></td>
-    <td align="center"><img src="docs/img/tasbih.png" width="240" alt="Tasbih digital"><br><sub>Tasbih</sub></td>
-    <td></td>
-  </tr>
-</table>
-
+<p align="center">
+  <img src="docs/img/demo.gif" width="260" alt="Demo: menggulir beranda Majelis Fadzkuruuni">
+</p>
 ## Fitur utama
 
 **Ibadah**
