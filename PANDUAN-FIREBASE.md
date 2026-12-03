@@ -14,6 +14,7 @@ Catatan: login Google tidak berjalan dari `file://`; buka lewat server atau host
 
 ## Dashboard admin (laporan pengguna)
 Buka `https://majelisfadzkuruuni.web.id/admin.html`, lalu masuk dengan Google memakai salah satu email admin:
+- hilmykia@gmail.com
 - ponpesfadzkuruuni@gmail.com
 - info@majelisfadzkuruuni.web.id (akun Google dengan email domain sendiri)
 
