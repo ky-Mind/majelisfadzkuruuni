@@ -2,7 +2,9 @@
    Tiap tutorial punya dua video ringan (~0,5 MB): untuk HP (tegak) dan desktop/laptop (mendatar), kecuali yang khusus HP (hp:1); bagian yang dibuka
    pertama mengikuti perangkat. Video baru dimuat saat kartunya dibuka. #/tutorial/<id> langsung membuka tutorial itu.
    Berkas video dilayani GitHub Pages (seperti gambar kitab) agar tidak membebani deployment Vercel. */
-const TUT_ASAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'https://ky-mind.github.io/Fadzkuruuni/';
+const TUT_ASAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+  ? ''
+  : 'https://ky-mind.github.io/majelisfadzkuruuni/';
 const TUTJ = [
   ['hp', 'HP'],
   ['desktop', 'Desktop / laptop'],
