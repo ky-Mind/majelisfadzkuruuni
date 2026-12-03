@@ -2,6 +2,10 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '2.9.99': [
+    'Kitab kuning bisa diunduh lagi untuk dibaca offline (sebelumnya selalu "Gagal mengunduh" walau internet lancar)',
+    'Video tutorial bisa diputar lagi',
+  ],
   '2.9.98': [
     'Fadz AI: daftar saran pertanyaan di halaman pembuka dihapus, langsung tulis atau ucapkan pertanyaanmu',
     'Jendela "Izinkan mode offline?" tidak muncul lagi; mode offline tetap bisa dinyalakan di Pengaturan › Offline & Data',
