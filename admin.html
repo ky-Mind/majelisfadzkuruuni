@@ -1876,7 +1876,7 @@
      .join('')}</div>`
  )}
  ${blokUrut('umum', 'Pengumuman di Beranda', 'Kartu pengumuman (aktifkan juga bagian "Pengumuman admin" di Beranda).', `<div class="fl"><label>Tampilkan</label><div>${sakelar(D.umum.on, 'id="uon"')}</div><label>Judul</label><input id="uj" value="${esc(D.umum.judul)}" maxlength="80"><label>Isi</label><textarea id="ut" maxlength="300">${esc(D.umum.teks)}</textarea><label>Tautan (opsional)</label><input id="ul" value="${esc(D.umum.tautan)}" placeholder="#/kalender atau https://…"><label>Teks tombol</label><input id="ub" value="${esc(D.umum.label)}" maxlength="20"></div>`)}
- ${blokUrut('tanda', 'Layar pembuka', 'Tulisan "KyMind" di bagian bawah layar pembuka aplikasi Android. Matikan sakelar lalu tekan <b>Terbitkan</b>; di HP berlaku setelah aplikasi ditutup lalu dibuka lagi (aplikasi Android harus versi 2.6.39 atau lebih baru: Pengaturan › Tentang & Bantuan › Cek pembaruan).', `<div class="fl"><label for="wmk">Watermark pembuat (KyMind)</label><div class="wmkr">${sakelar(D.tanda !== false, 'id="wmk"')}<span id="wmkt">${D.tanda !== false ? 'Tampil' : 'Disembunyikan'}</span></div></div>`)}
+ ${blokUrut('tanda', 'Layar pembuka', 'Tulisan "KyMind" di bagian bawah layar pembuka aplikasi Android. Sakelar ini <b>langsung tersimpan</b> (tidak perlu Terbitkan); di HP berlaku setelah aplikasi dibuka, ditutup, lalu dibuka lagi (aplikasi Android harus versi 2.6.39 atau lebih baru: Pengaturan › Tentang & Bantuan › Cek pembaruan).', `<div class="fl"><label for="wmk">Watermark pembuat (KyMind)</label><div class="wmkr">${sakelar(D.tanda !== false, 'id="wmk"')}<span id="wmkt">${D.tanda !== false ? 'Tampil' : 'Disembunyikan'}</span></div></div>`)}
  ${blokUrut(
    'label',
    'Nama menu',
@@ -2149,11 +2149,44 @@
             D.umum.on = t.checked;
             return tUbah();
           }
+          /* Watermark pembuat: langsung tersimpan & berlaku (tanpa Terbitkan). Hanya field "tanda" pada tampilan yang
+             sedang terbit yang diubah; draf lain yang belum diterbitkan tidak ikut terbit. */
           if (t.id == 'wmk') {
-            D.tanda = t.checked;
-            const wt = $('#wmkt');
-            if (wt) wt.textContent = t.checked ? 'Tampil' : 'Disembunyikan';
-            return tUbah();
+            const on = t.checked,
+              wt = $('#wmkt');
+            D.tanda = on;
+            if (wt) wt.textContent = 'Menyimpan…';
+            t.disabled = true;
+            (async () => {
+              try {
+                const c = salin(TERBIT || {}),
+                  v = Date.now(),
+                  oleh = auth.currentUser.email,
+                  ket = on ? 'Watermark KyMind ditampilkan' : 'Watermark KyMind disembunyikan';
+                c.tanda = on;
+                const json = JSON.stringify(c),
+                  ref = db.collection('config').doc('tampilan');
+                await ref.set({ json, v, t: v, oleh, ket });
+                await ref.collection('riwayat').add({ json, v, t: v, oleh, ket });
+                TERBIT = c;
+                TERBITV = v;
+                if (wt) wt.textContent = on ? 'Tampil' : 'Disembunyikan';
+                toast(
+                  (on ? 'Watermark KyMind ditampilkan' : 'Watermark KyMind disembunyikan') +
+                    '. Berlaku di HP setelah aplikasi dibuka, ditutup, lalu dibuka lagi.'
+                );
+              } catch (er) {
+                t.checked = !on;
+                D.tanda = !on;
+                if (wt) wt.textContent = !on ? 'Tampil' : 'Disembunyikan';
+                toast(
+                  'Gagal menyimpan: ' +
+                    (er.code == 'permission-denied' ? 'akun ini tidak punya akses Tampilan' : er.message || er)
+                );
+              }
+              t.disabled = false;
+            })();
+            return;
           }
         };
         /* Ketik: simpan ke draf & perbarui pratinjau tanpa menggambar ulang editor (fokus tetap) */
