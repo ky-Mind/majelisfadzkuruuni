@@ -59,7 +59,7 @@ const AI_PANDUAN = [
   [
     'Sholawat Fadzkuruuni',
     'sholawat shalawat salawat fadzkuruuni ya imamar rusli ya rabbi antal hadi birasulillah wal badawi',
-    'Menu Sholawat berisi sholawat umum dan Sholawat Fadzkuruuni (Ya Imamar Rusli, Ya Rabbi Antal Hadi, Birasulillah wal Badawi), lengkap Arab, latin, dan arti.',
+    'Menu Sholawat berisi sholawat umum dan Sholawat Fadzkuruuni (Ya Imamar Rusli, Ya Rabbi Antal Hadi, Birasulillah wal Badawi, Ya Ayyuhan Nabi, Ya Makkah, Khobbiri), lengkap Arab, latin, dan arti.',
     '#/sholawat',
   ],
   [

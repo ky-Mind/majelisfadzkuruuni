@@ -15,5 +15,8 @@ const MAULID_DAFTAR=[
  /* majelis:'sholawat' = Sholawat Majelis Fadzkuruuni (Wirid › Sholawat › Fadzkuruuni dan halaman jeda Amaliyah); dibaca di #/shf/<id> */
  {id:'ya-imamar-rusli',majelis:'sholawat',judul:'Ya Imamar Rusli Ya Sanadi',arab:'يَا إِمَامَ الرُّسْلِ يَا سَنَدِيْ',ket:'Qasidah sholawat · 10 bait',bagian:1,berkas:'data/sholawat/ya-imamar-rusli.js',rute:'#/shf/ya-imamar-rusli'},
  {id:'ya-rabbi-antal-hadi',majelis:'sholawat',judul:'Ya Rabbi Antal Hadi',arab:'يَا رَبِّيْ أَنْتَ الْهَادِيْ',ket:'Qasidah doa & sholawat · 11 bait',bagian:1,berkas:'data/sholawat/ya-rabbi-antal-hadi.js',rute:'#/shf/ya-rabbi-antal-hadi'},
- {id:'birasulillah-wal-badawi',majelis:'sholawat',judul:'Birasulillah wal Badawi',arab:'بِرَسُوْلِ اللهِ وَالْبَدَوِيْ',ket:'Qasidah tawassul & sholawat · 14 bait',bagian:1,berkas:'data/sholawat/birasulillah-wal-badawi.js',rute:'#/shf/birasulillah-wal-badawi'}];
+ {id:'birasulillah-wal-badawi',majelis:'sholawat',judul:'Birasulillah wal Badawi',arab:'بِرَسُوْلِ اللهِ وَالْبَدَوِيْ',ket:'Qasidah tawassul & sholawat · 14 bait',bagian:1,berkas:'data/sholawat/birasulillah-wal-badawi.js',rute:'#/shf/birasulillah-wal-badawi'},
+ {id:'ya-ayyuhan-nabi',majelis:'sholawat',judul:'Ya Ayyuhan Nabi',arab:'يَا أَيُّهَا النَّبِيُّ',ket:'Qasidah sholawat · 8 bait',bagian:1,berkas:'data/sholawat/ya-ayyuhan-nabi.js',rute:'#/shf/ya-ayyuhan-nabi'},
+ {id:'ya-makkah',majelis:'sholawat',judul:'Ya Makkah',arab:'يَا مَكَّةُ',ket:'Qasidah kerinduan pada Tanah Haram · 11 bait',bagian:1,berkas:'data/sholawat/ya-makkah.js',rute:'#/shf/ya-makkah'},
+ {id:'khobbiri',majelis:'sholawat',judul:'Khobbiri',arab:'خَبِّرِيْ',ket:'Qasidah kerinduan kepada Nabi · 7 bait',bagian:1,berkas:'data/sholawat/khobbiri.js',rute:'#/shf/khobbiri'}];
 const SHOLAWAT_FZ=()=>MAULID_DAFTAR.filter(m=>m.majelis=='sholawat').map(m=>({...m,di:'sholawat'}));
