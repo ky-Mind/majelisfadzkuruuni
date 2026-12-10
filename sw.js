@@ -1,4 +1,4 @@
-const V = 'fz-v295',
+const V = 'fz-v296',
   A = [
     './',
     'index.html',
@@ -87,6 +87,7 @@ const V = 'fz-v295',
     'js/pages/tasbih.js',
     'js/pages/kitab.js',
     'js/pages/hadits.js',
+    'js/pages/hadits-tema.js',
     'data/ai-panduan.js',
     'js/pages/ai.js',
     'js/ai-worker.js',
@@ -216,6 +217,22 @@ self.addEventListener('fetch', (e) => {
             return n;
           })
       )
+    );
+    return;
+  }
+  /* Hadis bertema (HadeethEnc API): dari jaringan dulu agar selalu terbaru, salinannya disimpan di 'fz-data' sehingga
+     tema & hadis yang pernah dibuka tetap terbaca tanpa internet */
+  if (new URL(r.url).hostname == 'hadeethenc.com' && new URL(r.url).pathname.startsWith('/api/')) {
+    e.respondWith(
+      fetch(r)
+        .then((n) => {
+          if (n.ok) {
+            const c = n.clone();
+            caches.open('fz-data').then((x) => x.put(r, c));
+          }
+          return n;
+        })
+        .catch(() => caches.match(r).then((h) => h || Response.error()))
     );
     return;
   }

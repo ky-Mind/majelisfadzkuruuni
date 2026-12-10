@@ -13,6 +13,18 @@ const BANK = [
   ['SeaBank', '901696052778', 'id.co.bankbkemobile.digitalbank'],
   ['Bank Saqu', '10088196215', 'bjj.bank.digital.indo.prod'],
 ];
+/* Daftar rekening yang dipakai: dari dashboard admin (Tampilan › Rekening donasi, field "rekening" di config/tampilan)
+   bila sudah diatur, selain itu daftar BANK di atas. Bentuk tiap item: [nama, nomor, paket Android]. */
+const PAKET_AMAN = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$/;
+const rekeningDonasi = () => {
+  const R = typeof TATA != 'undefined' && Array.isArray(TATA.rekening) ? TATA.rekening : null;
+  if (!R || !R.length) return BANK;
+  return R.filter((r) => r && r.nama && r.nomor).map((r) => [
+    String(r.nama).slice(0, 40),
+    String(r.nomor).slice(0, 40),
+    PAKET_AMAN.test(r.paket || '') ? r.paket : '',
+  ]);
+};
 const UNDUH_APK = 'https://github.com/ky-Mind/majelisfadzkuruuni/releases/latest/download/fadzkuruuni.apk';
 const salinTeks = (t) =>
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(() => {
@@ -36,10 +48,13 @@ function bukaBank(b) {
   const e = document.createElement('div');
   e.className = 'back-d tgh';
   e.dataset.wajib = '1';
-  e.innerHTML = `<div class="sheet" role="alertdialog" aria-label="Donasi lewat ${b[0]}"><b>Donasi lewat ${b[0]}</b>
-<div class="dkno"><small class="mut">Rekening tujuan (pengembang Fadzkuruuni)</small><b>${b[1]}</b><span class="dkok">${ic('check', 14)} Sudah tersalin</span></div>
-<p class="mut" style="margin:0 0 14px">${DKHP ? `Setelah aplikasi ${b[0]} terbuka, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.` : `Buka aplikasi ${b[0]} di HP-mu, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.`}</p>
-<div class="act">${DKHP ? `<button class="btn s" data-x style="flex:1">Batal</button><button class="btn" data-lj style="flex:1">Lanjut</button>` : `<button class="btn" data-x style="flex:1">Oke</button>`}</div></div>`;
+  /* Rekening tanpa aplikasi Android (paket kosong, mis. bank baru dari dashboard admin): cukup salin, tanpa Lanjut */
+  const hp = DKHP && b[2],
+    nm = esc(b[0]);
+  e.innerHTML = `<div class="sheet" role="alertdialog" aria-label="Donasi lewat ${nm}"><b>Donasi lewat ${nm}</b>
+<div class="dkno"><small class="mut">Rekening tujuan (pengembang Fadzkuruuni)</small><b>${esc(b[1])}</b><span class="dkok">${ic('check', 14)} Sudah tersalin</span></div>
+<p class="mut" style="margin:0 0 14px">${hp ? `Setelah aplikasi ${nm} terbuka, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.` : `Buka aplikasi ${nm} di HP-mu, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.`}</p>
+<div class="act">${hp ? `<button class="btn s" data-x style="flex:1">Batal</button><button class="btn" data-lj style="flex:1">Lanjut</button>` : `<button class="btn" data-x style="flex:1">Oke</button>`}</div></div>`;
   document.body.append(e);
   e.onclick = (x) => {
     if (x.target.closest('[data-x]')) return e.remove();
@@ -66,14 +81,20 @@ P.dukung = () => ({
     `<div class="card dkh"><span class="dki">${ic('heart', 26)}</span><b>Bantu Fadzkuruuni terus berkembang</b>
 <p class="mut">Fadzkuruuni gratis dan tanpa iklan, dikembangkan oleh <a class="kym" href="kymind/"><b>KyMind</b></a> bersama tim Pondok Pesantren Fadzkuruuni. Dukunganmu dipakai untuk biaya server dan Fadz AI, membuat fitur-fitur baru, dan menyemangati pengembang agar terus memperbaiki aplikasi ini.</p></div>
 <h3 class="sec">Donasi untuk pengembangan</h3>
-<div class="list">${BANK.map((b, i) => `<div class="row dkr"><span class="t">${b[0]}<br><b>${b[1]}</b></span><button type="button" class="dkbtn" data-dkb="${i}">${DKHP ? 'Buka' : 'Salin'}</button></div>`).join('')}</div>
+<div class="list">${rekeningDonasi()
+      .map(
+        (b, i) =>
+          `<div class="row dkr"><span class="t">${esc(b[0])}<br><b>${esc(b[1])}</b></span><button type="button" class="dkbtn" data-dkb="${i}">${DKHP && b[2] ? 'Buka' : 'Salin'}</button></div>`
+      )
+      .join('')}</div>
 <p class="mut" style="font-size:13px;margin:8px 0 0">${DKHP ? 'Ketuk <b>Buka</b>: nomor tujuan langsung tersalin, lalu pilih <b>Lanjut</b> untuk membuka aplikasinya (bila belum ada, diarahkan ke Play Store).' : 'Ketuk <b>Salin</b>, lalu buka aplikasi bank atau dompet digital di HP-mu dan tempel nomornya.'} Berapa pun nominalnya sangat berarti. Nama penerima yang muncul saat transfer adalah nama pengembang Fadzkuruuni.</p>
 <button type="button" class="btn" id="dkkf" style="width:100%;margin-top:12px">Sudah berdonasi? Kabari kami</button>
 <h3 class="sec">Dukungan tanpa biaya</h3>
 <div class="list"><a class="srw" href="#" id="dkbg"><span class="si">${ic('share', 20)}</span><span class="t">Bagikan aplikasi ke teman dan keluarga</span>${ic('next', 18)}</a>${lk('#/lapor', 'flag', 'Laporkan bug atau beri saran')}</div>
 <p class="mut tkred">Jazakumullahu khairan atas dukunganmu</p>`,
   init() {
-    $$('[data-dkb]').forEach((x) => (x.onclick = () => bukaBank(BANK[+x.dataset.dkb])));
+    const R = rekeningDonasi();
+    $$('[data-dkb]').forEach((x) => (x.onclick = () => bukaBank(R[+x.dataset.dkb])));
     $('#dkkf').onclick = dkKabari;
     /* Bagikan tautan rilis terbaru: lembar berbagi HP (WhatsApp, Instagram, dll.); tautan juga disalin */
     $('#dkbg').onclick = async (e) => {
