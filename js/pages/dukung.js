@@ -21,9 +21,16 @@ const rekeningDonasi = () => {
   if (!R || !R.length) return BANK;
   return R.filter((r) => r && r.nama && r.nomor).map((r) => [
     String(r.nama).slice(0, 40),
-    String(r.nomor).slice(0, 40),
+    String(r.nomor).slice(0, 80),
     PAKET_AMAN.test(r.paket || '') ? r.paket : '',
   ]);
+};
+/* Tujuan berupa tautan (mis. paypal.me/nama untuk PayPal): yang disalin & dibuka adalah tautannya. Hanya https. */
+const dkTautan = (n) => {
+  const t = String(n).trim();
+  if (/^https:\/\/[^\s"'<>]+$/i.test(t)) return t;
+  if (/^(www\.)?paypal\.me\/[A-Za-z0-9_.-]+\/?$/i.test(t)) return 'https://' + t.replace(/^www\./i, '');
+  return '';
 };
 const UNDUH_APK = 'https://github.com/ky-Mind/majelisfadzkuruuni/releases/latest/download/fadzkuruuni.apk';
 const salinTeks = (t) =>
@@ -44,16 +51,23 @@ const DKHP = /android/i.test(navigator.userAgent);
    Simpan obrolan Fadz AI: data-wajib). Lanjut = buka aplikasinya, atau Play Store bila belum terpasang. */
 function bukaBank(b) {
   if ($('.back-d')) return;
-  salinTeks(b[1]);
+  const url = dkTautan(b[1]);
+  salinTeks(url || b[1]);
   const e = document.createElement('div');
   e.className = 'back-d tgh';
   e.dataset.wajib = '1';
-  /* Rekening tanpa aplikasi Android (paket kosong, mis. bank baru dari dashboard admin): cukup salin, tanpa Lanjut */
-  const hp = DKHP && b[2],
-    nm = esc(b[0]);
+  /* Rekening tanpa aplikasi Android (paket kosong, mis. bank baru dari dashboard admin): cukup salin, tanpa Lanjut.
+     Tujuan berupa tautan (PayPal): Lanjut membuka tautannya di perangkat apa pun. */
+  const hp = url || (DKHP && b[2]),
+    nm = esc(b[0]),
+    ket = url
+      ? `Ketuk <b>Lanjut</b> untuk membuka halaman ${nm}, lalu isi nominal yang ingin kamu donasikan.`
+      : hp
+        ? `Setelah aplikasi ${nm} terbuka, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.`
+        : `Buka aplikasi ${nm} di HP-mu, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.`;
   e.innerHTML = `<div class="sheet" role="alertdialog" aria-label="Donasi lewat ${nm}"><b>Donasi lewat ${nm}</b>
-<div class="dkno"><small class="mut">Rekening tujuan (pengembang Fadzkuruuni)</small><b>${esc(b[1])}</b><span class="dkok">${ic('check', 14)} Sudah tersalin</span></div>
-<p class="mut" style="margin:0 0 14px">${hp ? `Setelah aplikasi ${nm} terbuka, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.` : `Buka aplikasi ${nm} di HP-mu, tempel nomor ini di kolom tujuan, lalu isi nominal yang ingin kamu donasikan.`}</p>
+<div class="dkno"><small class="mut">${url ? 'Tautan donasi' : 'Rekening tujuan'} (pengembang Fadzkuruuni)</small><b>${esc(url || b[1])}</b><span class="dkok">${ic('check', 14)} Sudah tersalin</span></div>
+<p class="mut" style="margin:0 0 14px">${ket}</p>
 <div class="act">${hp ? `<button class="btn s" data-x style="flex:1">Batal</button><button class="btn" data-lj style="flex:1">Lanjut</button>` : `<button class="btn" data-x style="flex:1">Oke</button>`}</div></div>`;
   document.body.append(e);
   e.onclick = (x) => {
@@ -61,6 +75,7 @@ function bukaBank(b) {
     if (x.target == e) return wajibGoyang(e);
     if (x.target.closest('[data-lj]')) {
       e.remove();
+      if (url) return window.open(url, '_blank', 'noopener');
       dkBuka(b);
     }
   };
@@ -84,7 +99,7 @@ P.dukung = () => ({
 <div class="list">${rekeningDonasi()
       .map(
         (b, i) =>
-          `<div class="row dkr"><span class="t">${esc(b[0])}<br><b>${esc(b[1])}</b></span><button type="button" class="dkbtn" data-dkb="${i}">${DKHP && b[2] ? 'Buka' : 'Salin'}</button></div>`
+          `<div class="row dkr"><span class="t">${esc(b[0])}<br><b>${esc(b[1])}</b></span><button type="button" class="dkbtn" data-dkb="${i}">${(DKHP && b[2]) || dkTautan(b[1]) ? 'Buka' : 'Salin'}</button></div>`
       )
       .join('')}</div>
 <p class="mut" style="font-size:13px;margin:8px 0 0">${DKHP ? 'Ketuk <b>Buka</b>: nomor tujuan langsung tersalin, lalu pilih <b>Lanjut</b> untuk membuka aplikasinya (bila belum ada, diarahkan ke Play Store).' : 'Ketuk <b>Salin</b>, lalu buka aplikasi bank atau dompet digital di HP-mu dan tempel nomornya.'} Berapa pun nominalnya sangat berarti. Nama penerima yang muncul saat transfer adalah nama pengembang Fadzkuruuni.</p>
