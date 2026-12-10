@@ -2,6 +2,9 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.0.1': [
+    'Sholawat › Fadzkuruuni: tambah Ya Ayyuhan Nabi, Ya Makkah, dan Khobbiri (juga bisa dipilih di halaman jeda Amaliyah)',
+  ],
   '3.0.0': [
     'Hadits Nabi › Hadis bertema: 2.700+ hadis pilihan per tema (Akidah, Fikih, Keutamaan & Adab, dll.) dengan derajat, takhrij, teks Arab, terjemah, dan pelajaran hadis (sumber: HadeethEnc.com)',
     'Amaliyah Majelis Fadzkuruuni: tambah sholawat Ya Ayyuhan Nabi, Ya Makkah, Hama Qalbi, dan Khobbiri sebelum Doa',
