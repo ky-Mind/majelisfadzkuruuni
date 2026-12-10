@@ -50,6 +50,9 @@ const TATA_BAWAAN = {
   teks: {},
   /* Watermark pembuat "KyMind" di layar pembuka aplikasi Android (diatur admin: Tampilan › Layar pembuka) */
   tanda: true,
+  /* Rekening donasi di Dukung kami (diatur admin: Tampilan › Rekening donasi); null = daftar BANK di js/pages/dukung.js.
+     Bentuk: [{ nama, nomor, paket }] */
+  rekening: null,
 };
 
 /* Gabungkan konfigurasi admin dengan bawaan: urutan dari admin, bagian baru dari kode tetap muncul (di akhir) */
@@ -215,6 +218,8 @@ if (TPRATINJAU)
     FLT,
     gabung: tataGabung,
     aktif: () => TATA,
+    /* Rekening donasi bawaan (js/pages/dukung.js) untuk isian awal di dashboard */
+    bank: () => (typeof BANK != 'undefined' ? BANK : []),
   };
 if (TPRATINJAU) {
   addEventListener('message', (e) => {

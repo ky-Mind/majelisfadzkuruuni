@@ -84,7 +84,7 @@ const AI_PANDUAN = [
   [
     'Amaliyah Majelis Fadzkuruuni',
     'amaliyah majelis fadzkuruuni bagian jeda sholawat ma fil wujud',
-    'Amaliyah dibaca per bagian. Setelah Bagian I–IV ada halaman jeda untuk memilih sholawat (termasuk Sholawat Fadzkuruuni), lalu lanjut ke bagian berikutnya.',
+    'Amaliyah dibaca per bagian. Setelah Bagian I–IV ada halaman jeda untuk memilih sholawat (termasuk Sholawat Fadzkuruuni), lalu lanjut ke bagian berikutnya. Urutan akhirnya: Mahallul Qiyam, An-Nabi Ya Man Hadhar, Qad Kafani, Qasidah Ma fil Wujud, Ya Ayyuhan Nabi, Ya Makkah, Hama Qalbi, Khobbiri, lalu Doa.',
     '#/maulid',
   ],
   /* ---------- Salat & ibadah ---------- */
@@ -153,7 +153,7 @@ const AI_PANDUAN = [
   [
     'Hadits Nabi',
     'hadits hadis bukhari muslim abu dawud tirmidzi nasai ibnu majah arbain',
-    "Menu Hadits Nabi berisi hadis pilihan dari kitab-kitab hadis (Al-Bukhari, Muslim, Abu Dawud, At-Tirmidzi, An-Nasa'i, Ibnu Majah) lengkap teks Arab dan terjemah, bisa dibuka per nomor.",
+    "Menu Hadits Nabi berisi hadis pilihan dari kitab-kitab hadis (Al-Bukhari, Muslim, Abu Dawud, At-Tirmidzi, An-Nasa'i, Ibnu Majah) lengkap teks Arab dan terjemah, bisa dibuka per nomor. Ada juga Hadis bertema (kartu paling atas di Hadits Nabi): 2.700+ hadis per tema dari HadeethEnc.com (Akidah, Fikih dan Ushul Fikih, Keutamaan dan Adab, Al-Qur'an, Dakwah, Sejarah) dengan sub-tema, derajat (sahih/hasan), takhrij, teks Arab, terjemah, dan pelajaran hadis; penjelasan hadis disembunyikan dulu karena belum ditinjau ustadz Fadzkuruuni.",
     '#/hadits',
   ],
   [

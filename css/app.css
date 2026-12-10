@@ -11168,3 +11168,106 @@ body,
 .snav[hidden] {
   display: none;
 }
+
+/* Hadis bertema (js/pages/hadits-tema.js, data HadeethEnc) */
+.hdt-kartu {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.hdt-kartu .si {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.hdt-baru {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--g) 14%, transparent);
+  color: var(--g);
+  vertical-align: 2px;
+}
+.hdt-src {
+  font-size: 12.5px;
+  margin: 14px 2px 4px;
+}
+.hdt-src a {
+  color: var(--g);
+}
+.hdt-dr {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.hdt-dr.ok {
+  background: color-mix(in srgb, #1f8a4c 14%, transparent);
+  color: #1f8a4c;
+}
+.hdt-dr.hs {
+  background: color-mix(in srgb, #b7791f 16%, transparent);
+  color: #a1660f;
+}
+.hdt-dr.lm,
+.hdt-dr.ln {
+  background: var(--fill);
+  color: var(--mut);
+}
+.hdt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 2px 0 12px;
+}
+.hdt-meta small {
+  color: var(--mut);
+}
+.hdt-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 12px;
+  scrollbar-width: none;
+}
+.hdt-chips a {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-size: 13px;
+  text-decoration: none;
+  color: inherit;
+  white-space: nowrap;
+}
+.hdt-chips a small {
+  color: var(--mut);
+  margin-left: 4px;
+}
+.hdt-faedah {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.65;
+}
+.hdt-faedah li {
+  margin-bottom: 6px;
+}
+.hdt-plj {
+  margin-top: 12px;
+}
+.hdt-plj summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.hdt-plj .note {
+  font-size: 12.5px;
+  margin: 6px 0 8px;
+}

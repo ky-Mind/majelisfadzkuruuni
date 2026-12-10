@@ -1,11 +1,11 @@
 {
- "tag_name": "v2.6.40",
- "body": "- Layar pembuka lebih rapi: tampilannya kini mengikuti pengaturan dari pusat aplikasi\n- Perbaikan kecil",
- "html_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/tag/v2.6.40",
+ "tag_name": "v2.6.41",
+ "body": "- Tombol Buka di halaman Dukung kami kini mendukung lebih banyak aplikasi bank dan dompet digital (BRI, BCA, Mandiri, BNI, ShopeePay, dan lainnya)\n- Perbaikan kecil",
+ "html_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/tag/v2.6.41",
  "assets": [
   {
    "name": "fadzkuruuni.apk",
-   "browser_download_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/download/v2.6.40/fadzkuruuni.apk"
+   "browser_download_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/download/v2.6.41/fadzkuruuni.apk"
   }
  ]
 }

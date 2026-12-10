@@ -808,6 +808,49 @@
       .sw input:checked + i::after {
         transform: translateX(18px);
       }
+      /* Rekening donasi: tiap baris = nama, nomor, aplikasi + tombol urut/hapus */
+      .rekr {
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .rekf {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: 1fr 1.3fr 1.4fr;
+        gap: 6px;
+      }
+      .rekf input,
+      .rekf select {
+        min-width: 0;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--bg);
+        font: inherit;
+        font-size: 14px;
+      }
+      .rekb {
+        display: flex;
+        gap: 4px;
+        flex: none;
+      }
+      .rekaksi {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      @media (max-width: 640px) {
+        .rekf {
+          grid-template-columns: 1fr;
+        }
+        .rekr {
+          flex-wrap: wrap;
+        }
+      }
       .wmkr {
         display: flex;
         align-items: center;
@@ -1877,6 +1920,7 @@
  )}
  ${blokUrut('umum', 'Pengumuman di Beranda', 'Kartu pengumuman (aktifkan juga bagian "Pengumuman admin" di Beranda).', `<div class="fl"><label>Tampilkan</label><div>${sakelar(D.umum.on, 'id="uon"')}</div><label>Judul</label><input id="uj" value="${esc(D.umum.judul)}" maxlength="80"><label>Isi</label><textarea id="ut" maxlength="300">${esc(D.umum.teks)}</textarea><label>Tautan (opsional)</label><input id="ul" value="${esc(D.umum.tautan)}" placeholder="#/kalender atau https://…"><label>Teks tombol</label><input id="ub" value="${esc(D.umum.label)}" maxlength="20"></div>`)}
  ${blokUrut('tanda', 'Layar pembuka', 'Tulisan "KyMind" di bagian bawah layar pembuka aplikasi Android. Sakelar ini <b>langsung tersimpan</b> (tidak perlu Terbitkan); di HP berlaku setelah aplikasi dibuka, ditutup, lalu dibuka lagi (aplikasi Android harus versi 2.6.39 atau lebih baru: Pengaturan › Tentang & Bantuan › Cek pembaruan).', `<div class="fl"><label for="wmk">Watermark pembuat (KyMind)</label><div class="wmkr">${sakelar(D.tanda !== false, 'id="wmk"')}<span id="wmkt">${D.tanda !== false ? 'Tampil' : 'Disembunyikan'}</span></div></div>`)}
+ ${blokUrut('rekening', 'Rekening donasi', 'Daftar rekening di halaman <b>Dukung kami</b>. Ubah nama, nomor, atau aplikasinya, atur urutan dengan ▲▼, lalu tekan <b>Simpan rekening</b>: langsung berlaku di aplikasi (tidak perlu Terbitkan). Nomor yang tersimpan inilah yang tersalin saat pengguna mengetuk Salin/Buka.', rekHtml())}
  ${blokUrut(
    'label',
    'Nama menu',
@@ -2234,6 +2278,181 @@
           w.innerHTML = `<div class="blok">Tidak bisa membaca riwayat (${esc(e.code || e.message)}).</div>`;
         }
       }
+      /* ===== Rekening donasi (Dukung kami): disunting di sini, disimpan langsung ke config/tampilan field "rekening"
+         tanpa ikut draf Terbitkan (draf lain yang belum terbit tidak ikut). ===== */
+      /* Aplikasi tujuan "Buka" (paket Google Play, semua sudah dicek ada di Play Store 2026-12-10). Dipilih admin; di HP
+         aplikasinya dibuka, bila belum terpasang diarahkan ke halaman Google Play-nya. */
+      const APP_GRUP = [
+        ['', [['', 'Hanya salin (tanpa buka aplikasi)']]],
+        [
+          'Bank',
+          [
+            ['id.co.bri.brimo', 'BRI (BRImo)'],
+            ['com.bca', 'BCA mobile'],
+            ['com.bca.mybca.omni.android', 'myBCA'],
+            ['id.bmri.livin', "Mandiri (Livin' by Mandiri)"],
+            ['id.bni.wondr', 'BNI (wondr by BNI)'],
+            ['src.com.bni', 'BNI Mobile Banking'],
+            ['co.id.bankbsi.superapp', 'BSI (BYOND by BSI)'],
+            ['com.bsm.activity2', 'BSI Mobile (lama)'],
+            ['id.co.btn.mobilebanking.android', 'BTN Mobile'],
+            ['id.co.cimbniaga.mobile.android', 'CIMB Niaga (OCTO)'],
+            ['net.myinfosys.PermataMobileX', 'PermataME'],
+            ['com.dbank.mobile', 'Danamon (D-Bank PRO)'],
+            ['com.ocbcnisp.onemobileapp', 'OCBC mobile'],
+            ['com.msmile.bankmega', 'Bank Mega (M-Smile)'],
+            ['com.simas.mobile.SimobiPlus', 'Bank Sinarmas (SimobiPlus)'],
+            ['id.com.uiux.mobile', 'Maybank2u ID'],
+            ['com.bjbsmb', 'bank bjb (DIGI)'],
+            ['com.dev.jakone.mbanking', 'Bank DKI (JakOne Mobile)'],
+            ['com.muamalatdin', 'Muamalat DIN'],
+            ['id.co.bcasyariah.bsya', 'BCA Syariah (BSya)'],
+            ['com.megasyariah', 'Bank Mega Syariah (M-Syariah)'],
+          ],
+        ],
+        [
+          'Bank digital',
+          [
+            ['id.co.bankbkemobile.digitalbank', 'SeaBank'],
+            ['bjj.bank.digital.indo.prod', 'Bank Saqu'],
+            ['com.jago.digitalBanking', 'Bank Jago'],
+            ['com.bcadigital.blu', 'blu by BCA Digital'],
+            ['com.btpn.dc', 'Jenius'],
+            ['com.bnc.finance', 'neobank'],
+            ['com.alloapp.yump', 'Allo Bank'],
+            ['id.co.bankraya.apps', 'Raya'],
+            ['com.krom.android', 'Krom'],
+            ['id.co.bankfama.android', 'Superbank'],
+            ['id.aladinbank.mobile', 'Aladin (Bank Syariah Digital)'],
+          ],
+        ],
+        [
+          'Dompet digital',
+          [
+            ['id.dana', 'DANA'],
+            ['com.gojek.gopay', 'GoPay'],
+            ['ovo.id', 'OVO'],
+            ['com.shopeepay.id', 'ShopeePay'],
+            ['com.telkom.mwallet', 'LinkAja'],
+            ['com.isaku.app', 'i.saku'],
+            ['com.ada.astrapay', 'AstraPay'],
+            ['com.bca.sakuku', 'Sakuku'],
+            ['id.flip', 'Flip'],
+          ],
+        ],
+        [
+          'Internasional',
+          [
+            ['com.paypal.android.p2pmobile', 'PayPal (isi nomor dengan tautan paypal.me)'],
+            ['com.transferwise.android', 'Wise'],
+          ],
+        ],
+      ];
+      const APP_BANK = APP_GRUP.flatMap((g) => g[1]);
+      const appOpsi = (p) => {
+        const op = (a) => `<option value="${esc(a[0])}"${a[0] == p ? ' selected' : ''}>${esc(a[1])}</option>`;
+        return (
+          APP_GRUP.map((g) =>
+            g[0] ? `<optgroup label="${g[0]}">${g[1].map(op).join('')}</optgroup>` : g[1].map(op).join('')
+          ).join('') + (APP_BANK.some((a) => a[0] == p) ? '' : op([p, p]))
+        );
+      };
+      let REK = null,
+        REKUBAH = false;
+      const rekAwal = () => {
+        if (REK) return REK;
+        const t = TERBIT && Array.isArray(TERBIT.rekening) && TERBIT.rekening.length ? TERBIT.rekening : null;
+        REK = t
+          ? salin(t)
+          : ((TI && TI.bank && TI.bank()) || []).map((b) => ({ nama: b[0], nomor: b[1], paket: b[2] || '' }));
+        return REK;
+      };
+      function rekHtml() {
+        const R = rekAwal();
+        return `<div id="rekb"><div class="ls">${R.map(
+          (r, i) =>
+            `<div class="it rekr"><div class="rekf"><input data-rkf="nama" data-i="${i}" value="${esc(r.nama)}" placeholder="Nama (mis. BSI, Dana)" maxlength="40"><input data-rkf="nomor" data-i="${i}" value="${esc(r.nomor)}" placeholder="Nomor rekening / HP / tautan" maxlength="80"><select data-rkf="paket" data-i="${i}">${appOpsi(r.paket || '')}</select></div><span class="rekb"><button class="ib" data-rka="naik" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Naik">▲</button><button class="ib" data-rka="turun" data-i="${i}" ${i < R.length - 1 ? '' : 'disabled'} aria-label="Turun">▼</button><button class="ib" data-rka="hapus" data-i="${i}" aria-label="Hapus">✕</button></span></div>`
+        ).join(
+          ''
+        )}</div><div class="rekaksi"><button class="btn s" data-rka="tambah">+ Tambah rekening</button><button class="btn" data-rka="simpan">Simpan rekening</button><span id="rekst" class="mut">${REKUBAH ? 'Belum disimpan' : ''}</span></div></div>`;
+      }
+      const rekGambar = () => {
+        const b = $('#rekb');
+        if (b) b.outerHTML = rekHtml();
+      };
+      async function rekSimpan(btn) {
+        const R = rekAwal()
+          .map((r) => ({
+            nama: String(r.nama || '').trim(),
+            nomor: String(r.nomor || '').trim(),
+            paket: r.paket || '',
+          }))
+          .filter((r) => r.nama || r.nomor);
+        if (!R.length) return toast('Isi minimal satu rekening.');
+        const kosong = R.find((r) => !r.nama || !r.nomor);
+        if (kosong) return toast('Setiap rekening harus punya nama dan nomor.');
+        btn.disabled = true;
+        $('#rekst').textContent = 'Menyimpan…';
+        try {
+          const c = salin(TERBIT || {}),
+            v = Date.now(),
+            oleh = auth.currentUser.email,
+            ket = 'Rekening donasi diperbarui';
+          c.rekening = R;
+          const json = JSON.stringify(c),
+            ref = db.collection('config').doc('tampilan');
+          await ref.set({ json, v, t: v, oleh, ket });
+          await ref.collection('riwayat').add({ json, v, t: v, oleh, ket });
+          TERBIT = c;
+          TERBITV = v;
+          REK = salin(R);
+          REKUBAH = false;
+          if (DRAF) DRAF.rekening = salin(R);
+          rekGambar();
+          $('#rekst').textContent = 'Tersimpan';
+          toast('Rekening donasi tersimpan. Berlaku di aplikasi saat halaman Dukung kami dibuka berikutnya.');
+        } catch (e) {
+          btn.disabled = false;
+          $('#rekst').textContent = 'Gagal menyimpan';
+          toast(
+            'Gagal menyimpan: ' +
+              (e.code == 'permission-denied' ? 'akun ini tidak punya akses Tampilan' : e.message || e)
+          );
+        }
+      }
+      document.addEventListener('input', (e) => {
+        const f = e.target.closest && e.target.closest('[data-rkf]');
+        if (!f) return;
+        const r = rekAwal()[+f.dataset.i];
+        r[f.dataset.rkf] = f.value;
+        /* Pilih aplikasi saat nama masih kosong: nama diisi otomatis dari nama aplikasinya (mis. "BRI") */
+        if (f.dataset.rkf == 'paket' && !String(r.nama || '').trim() && f.value) {
+          const a = APP_BANK.find((x) => x[0] == f.value);
+          r.nama = a ? a[1].replace(/\s*\(.*$/, '') : '';
+          const n = $(`[data-rkf="nama"][data-i="${f.dataset.i}"]`);
+          if (n) n.value = r.nama;
+        }
+        REKUBAH = true;
+        const s = $('#rekst');
+        if (s) s.textContent = 'Belum disimpan';
+      });
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('[data-rka]');
+        if (!b) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const R = rekAwal(),
+          i = +b.dataset.i,
+          a = b.dataset.rka;
+        if (a == 'simpan') return rekSimpan(b);
+        if (a == 'tambah') R.push({ nama: '', nomor: '', paket: '' });
+        else if (a == 'hapus') R.splice(i, 1);
+        else if (a == 'naik' && i > 0) [R[i - 1], R[i]] = [R[i], R[i - 1]];
+        else if (a == 'turun' && i < R.length - 1) [R[i + 1], R[i]] = [R[i], R[i + 1]];
+        REKUBAH = true;
+        rekGambar();
+        if (a == 'tambah') $(`[data-rkf="nama"][data-i="${R.length - 1}"]`)?.focus();
+      });
       async function terbitkan() {
         const b = $('#terbit');
         b.disabled = true;
