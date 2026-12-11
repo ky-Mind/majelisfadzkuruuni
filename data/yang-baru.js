@@ -2,6 +2,10 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.1.0': [
+    'Bagikan ayat: pilih Gambar atau Teks. Gambar membuat kartu ayat dengan 30 pilihan latar (foto masjid, kubah, bunga, alam, dan Pondok Fadzkuruuni)',
+    'Kartu ayat bisa diatur: Arab, warna tajwid, Latin, terjemahan, lencana Majelis Fadzkuruuni, dan ukuran teks; lalu simpan ke galeri atau bagikan ke WhatsApp, status, Instagram',
+  ],
   '3.0.2': [
     'Al-Qur\'an: Riwayat dan "Terakhir dibaca" hanya berubah saat kamu menekan "Tandai sebagai terakhir dibaca", tidak lagi teracak karena membuka surah lain',
     'Pengaturan › Offline & Data › Data: daftar riwayat bacaan lengkap, bisa dihapus satu per satu atau semuanya',

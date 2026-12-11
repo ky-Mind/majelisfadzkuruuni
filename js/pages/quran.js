@@ -1087,11 +1087,9 @@ async function ayMenu(n, k, o = {}) {
       toast(`${NAMA[n - 1]} ayat ${k} ditandai sebagai terakhir dibaca`);
     } else if (a == 'copy') salin();
     else if (a == 'share') {
-      window.ANDROID
-        ? andPanggil('bagikan', teks)
-        : navigator.share
-          ? navigator.share({ text: teks }).catch(() => {})
-          : salin();
+      /* Jenis bagikan: Gambar (kartu ayat, js/pages/kartu-ayat.js) atau Teks */
+      e.remove();
+      bagikanAyat({ n, k, ar: x.a, lt: x.l, tr: x.t, ref: `QS. ${NAMA[n - 1]} ${n}: Ayat ${k}` }, teks);
     }
   };
 }

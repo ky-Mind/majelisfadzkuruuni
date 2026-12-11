@@ -1,4 +1,4 @@
-const V = 'fz-v298',
+const V = 'fz-v299',
   A = [
     './',
     'index.html',
@@ -72,6 +72,7 @@ const V = 'fz-v298',
     'js/pages/beranda.js',
     'js/pages/quran.js',
     'js/pages/quran-mushaf.js',
+    'js/pages/kartu-ayat.js',
     'font/hafs.woff2',
     'js/pages/wirid-doa.js',
     'js/pages/asmaul-husna.js',

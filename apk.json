@@ -1,11 +1,11 @@
 {
- "tag_name": "v2.6.41",
- "body": "- Tombol Buka di halaman Dukung kami kini mendukung lebih banyak aplikasi bank dan dompet digital (BRI, BCA, Mandiri, BNI, ShopeePay, dan lainnya)\n- Perbaikan kecil",
- "html_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/tag/v2.6.41",
+ "tag_name": "v2.6.42",
+ "body": "- Bagikan kartu ayat sebagai gambar: simpan ke galeri atau bagikan ke WhatsApp, status, dan Instagram langsung dari aplikasi\n- Perbaikan kecil",
+ "html_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/tag/v2.6.42",
  "assets": [
   {
    "name": "fadzkuruuni.apk",
-   "browser_download_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/download/v2.6.41/fadzkuruuni.apk"
+   "browser_download_url": "https://github.com/ky-Mind/majelisfadzkuruuni/releases/download/v2.6.42/fadzkuruuni.apk"
   }
  ]
 }
