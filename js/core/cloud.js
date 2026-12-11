@@ -37,6 +37,9 @@ const SYNC = [
   'dibuka',
   'foto',
   'jk',
+  /* Riwayat bacaan = tanda "terakhir dibaca" (js/pages/quran.js tbTandai) */
+  'tbh',
+  'tbaca',
   /* Sudah memasang/mengunduh aplikasi (APK, aplikasi komputer, Layar Utama): ajakan pasang tidak muncul lagi di perangkat
      lain dengan akun Google yang sama */
   'apkPunya',

@@ -2,6 +2,17 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.1.0': [
+    'Bagikan ayat: pilih Gambar atau Teks. Gambar membuat kartu ayat dengan 30 pilihan latar (foto masjid, kubah, bunga, alam, dan Pondok Fadzkuruuni)',
+    'Kartu ayat bisa diatur: Arab, warna tajwid, Latin, terjemahan, lencana Majelis Fadzkuruuni, dan ukuran teks; lalu simpan ke galeri atau bagikan ke WhatsApp, status, Instagram',
+  ],
+  '3.0.2': [
+    'Al-Qur\'an: Riwayat dan "Terakhir dibaca" hanya berubah saat kamu menekan "Tandai sebagai terakhir dibaca", tidak lagi teracak karena membuka surah lain',
+    'Pengaturan › Offline & Data › Data: daftar riwayat bacaan lengkap, bisa dihapus satu per satu atau semuanya',
+    "Tajwid: nama hukum mad diperbaiki. Oranye = mad 'aridh lissukun / mad lin (saat berhenti), merah = mad wajib muttashil atau mad jaiz munfashil (4–5 harakat); warnanya sesuai mushaf tajwid",
+    'Pengaturan baca: di mode Mushaf ukuran huruf memakai "Ukuran huruf mushaf", di mode Kartu memakai slider Arab (yang tidak berlaku diredupkan)',
+    'Mode gelap: tombol dan lembar "Hukum tajwid & warnanya" kini jelas terbaca',
+  ],
   '3.0.1': [
     'Sholawat › Fadzkuruuni: tambah Ya Ayyuhan Nabi, Ya Makkah, dan Khobbiri (juga bisa dipilih di halaman jeda Amaliyah)',
   ],

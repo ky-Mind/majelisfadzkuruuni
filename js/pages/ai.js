@@ -397,7 +397,8 @@ function aiProfil() {
           .map((k) => k.judul)
           .join(', ')
     );
-  if (S.hist && S.hist[0]) L.push('Terakhir membaca surah: ' + NAMA[S.hist[0] - 1]);
+  const tb = tbHist()[0];
+  if (tb) L.push('Terakhir dibaca (ditandai): ' + NAMA[tb.n - 1] + ' ayat ' + tb.a);
   return L.join('\n');
 }
 /* Mode online lewat server; aliran jawaban dibaca per potong agar teks muncul bertahap */

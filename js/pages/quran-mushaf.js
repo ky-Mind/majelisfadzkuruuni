@@ -214,7 +214,8 @@ function msInfo(R) {
   $('#qt').textContent = 'Halaman ' + p;
   $('#qa').textContent = NAMA[s - 1] + ' · Juz ' + msJuz(s, a);
 }
-/* Catat posisi (surah halaman ini) untuk Riwayat, Lanjutkan membaca, dan pindah ke mode Kartu */
+/* Catat posisi halaman (dipakai saat pindah ke mode Kartu & membuka lagi surah ini). Riwayat / terakhir dibaca tidak
+   berubah di sini: hanya lewat "Tandai sebagai terakhir dibaca" (tbTandai di js/pages/quran.js). */
 function msCatat(R) {
   const [s, a] = MSH[R.ms.p - 1];
   S.mpos = R.ms.p;
@@ -225,7 +226,7 @@ function msCatat(R) {
     history.replaceState(null, '', '#/quran/' + s);
     route.cur = location.hash;
     RIW[RIW.length - 1] = location.hash;
-    S.hist = [s, ...(S.hist || []).filter((x) => x != s)].slice(0, 20);
+    S.dibuka = [...new Set([...(S.dibuka || []), s])];
   }
   save();
 }

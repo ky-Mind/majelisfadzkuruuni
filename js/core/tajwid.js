@@ -17,8 +17,11 @@ const TJ_KEL = [
     s: 'Huruf abu-abu dilebur atau tidak dibaca',
   },
   { id: 'mad2', c: 5, nama: "Mad thabi'i", s: 'Panjang 2 harakat' },
-  { id: 'madjaiz', c: 4, nama: 'Mad jaiz', s: 'Boleh 2, 4, atau 5–6 harakat' },
-  { id: 'madwajib', c: 9, nama: 'Mad wajib muttashil', s: 'Wajib 4–5 harakat' },
+  /* Warna oranye di mushaf tajwid: mad 'aridh lissukun & mad lin (saat berhenti). Warna merah: mad wajib muttashil
+     DAN mad jaiz munfashil (dalam riwayat Hafs thariq Syathibiyyah keduanya 4–5 harakat). Diperiksa 2026-12-11 dengan
+     mencocokkan warna font mushaf (KFGQPC V4) dan kelas teks Quran Foundation di seluruh Al-Qur'an. */
+  { id: 'madjaiz', c: 4, nama: "Mad 'aridh lissukun & mad lin", s: 'Saat berhenti: boleh 2, 4, atau 6 harakat' },
+  { id: 'madwajib', c: 9, nama: 'Mad wajib muttashil & mad jaiz munfashil', s: '4–5 harakat' },
   { id: 'madlazim', c: 3, nama: 'Mad lazim', s: 'Wajib 6 harakat' },
   { id: 'qalqalah', c: 8, nama: 'Qalqalah', s: 'Dibaca memantul' },
   { id: 'tafkhim', c: 7, nama: 'Tafkhim', s: 'Huruf dibaca tebal' },
@@ -66,16 +69,33 @@ const TJ_HK = {
   ],
   slnt: ['idgham', 'Huruf tidak dibaca', 'Huruf yang ditulis tetapi tidak dibaca saat bacaan disambung.'],
   madda_normal: ['mad2', "Mad thabi'i", 'Mad asli, dibaca panjang 2 harakat.'],
+  /* Kelas sumber madda_permissible / madda_obligatory dipilah per kata oleh tjMad (lihat di bawah) */
+  madda_aridh: [
+    'madjaiz',
+    "Mad 'aridh lissukun",
+    "Huruf mad sebelum huruf terakhir yang dimatikan karena berhenti (waqaf), seperti di akhir ayat. Boleh dibaca 2, 4, atau 6 harakat. Bila bacaan disambung ke ayat berikutnya, dibaca seperti mad thabi'i (2 harakat).",
+  ],
+  madda_lin: [
+    'madjaiz',
+    'Mad lin',
+    'Wau atau ya sukun setelah huruf berharakat fathah, bertemu huruf yang dimatikan karena berhenti. Boleh dibaca 2, 4, atau 6 harakat.',
+  ],
   madda_permissible: [
     'madjaiz',
-    'Mad jaiz',
-    "Mad jaiz munfashil atau mad 'aridh lissukun: boleh dipanjangkan 2, 4, atau 5–6 harakat.",
+    "Mad 'aridh lissukun",
+    'Mad karena berhenti (waqaf). Boleh dibaca 2, 4, atau 6 harakat.',
   ],
-  madda_obligatory: [
+  madda_munfasil: [
+    'madwajib',
+    'Mad jaiz munfashil',
+    'Huruf mad di akhir kata bertemu hamzah di awal kata berikutnya. Dalam bacaan Hafs dari ‘Ashim (thariq Syathibiyyah) dipanjangkan 4–5 harakat, sama dengan mad wajib, sehingga warnanya sama.',
+  ],
+  madda_muttasil: [
     'madwajib',
     'Mad wajib muttashil',
     'Huruf mad bertemu hamzah dalam satu kata. Wajib dipanjangkan 4–5 harakat.',
   ],
+  madda_obligatory: ['madwajib', 'Mad wajib muttashil', 'Huruf mad bertemu hamzah. Dipanjangkan 4–5 harakat.'],
   madda_necessary: [
     'madlazim',
     'Mad lazim',
@@ -92,8 +112,8 @@ const TJ_CONTOH = {
   ghunnah: '2:6',
   idgham: '2:2',
   mad2: '1:4',
-  madjaiz: '2:4',
-  madwajib: '2:13',
+  madjaiz: '1:2',
+  madwajib: '2:4',
   madlazim: '1:7',
   qalqalah: '2:5',
   tafkhim: '1:2',
@@ -138,6 +158,37 @@ function tjWarna() {
   });
   document.body.classList.toggle('tjon', !!S.tj);
   window.msPalet && msPalet();
+}
+/* Pilah kelas mad sumber (Quran Foundation) per kata, untuk nama & penjelasan yang tepat (warnanya tetap):
+   - madda_permissible: wau/ya sukun setelah fathah = madda_lin; lainnya (kata terakhir ayat / sebelum tanda sajdah) =
+     madda_aridh (mad 'aridh lissukun).
+   - madda_obligatory: huruf mad di ujung kata dan kata berikutnya diawali hamzah = madda_munfasil (mad jaiz munfashil);
+     lainnya = madda_muttasil (mad wajib muttashil).
+   Diuji pada seluruh Al-Qur'an: 4.539 'aridh, 4 lin, 2.954 munfashil, 2.183 muttashil. Masukan: satu ayat utuh. */
+const TJ_HAMZAH = /^[ءأإؤئا]/,
+  TJ_HAR = /[ً-ٟۖ-ٰۭ]/g;
+function tjMad(t) {
+  const polos = (x) => String(x || '').replace(/<[^>]+>/g, '');
+  const kata = String(t).split(/ (?![^<]*>)/);
+  return kata
+    .map((k, i) => {
+      if (!/madda_(permissible|obligatory)/.test(k)) return k;
+      const sesudahnya = polos(kata[i + 1])
+        .replace(/<span[^>]*>.*$/, '')
+        .trim();
+      return k.replace(/<tajweed class=(madda_permissible|madda_obligatory)>([^<]*)<\/tajweed>/g, (m, c, seg, at) => {
+        const sebelum = polos(k.slice(0, at)),
+          sesudah = polos(k.slice(at + m.length));
+        let baru;
+        if (c == 'madda_permissible') baru = /َ$/.test(sebelum) && /^[وي]/.test(seg) ? 'madda_lin' : 'madda_aridh';
+        else {
+          const ujung = sesudah.replace(/ا[ْ۟]/g, '').replace(TJ_HAR, '') == '';
+          baru = ujung && TJ_HAMZAH.test(sesudahnya.replace(TJ_HAR, '')) ? 'madda_munfasil' : 'madda_muttasil';
+        }
+        return `<tajweed class=${baru}>${seg}</tajweed>`;
+      });
+    })
+    .join(' ');
 }
 /* Teks tajwid → HTML berwarna. Harakat/tanda tidak boleh terpisah dari hurufnya ke elemen lain (di Chrome Android
    jadi lingkaran putus-putus dan bertabrakan), jadi potongan berwarna diperluas ke huruf dasar sebelum tanda di awalnya,
@@ -218,16 +269,29 @@ function tjPop(el) {
   return true;
 }
 /* Lembar "Hukum tajwid": warna, saklar per hukum, penjelasan, dan contoh ayat */
+/* Warna teks yang terbaca di atas latar warna hukum (#rgb/#rrggbb): gelap untuk warna terang (mis. merah muda, biru
+   muda di tema gelap), putih untuk warna gelap */
+function tjTeksDi(w) {
+  let h = String(w || '').replace('#', '');
+  if (h.length == 3) h = [...h].map((c) => c + c).join('');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  if ([r, g, b].some(isNaN)) return '#fff';
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return L > 0.6 ? '#1b1b1b' : '#fff';
+}
 function tjLembar() {
   const e = document.createElement('div');
   e.className = 'back-d';
   const isi = TJ_KEL.map((k) => {
-    const hk = Object.values(TJ_HK).filter((v) => v[0] == k.id);
+    /* madda_permissible / madda_obligatory hanya cadangan untuk tanda yang tidak terpilah; tidak diulang di lembar */
+    const hk = Object.entries(TJ_HK)
+      .filter(([c, v]) => v[0] == k.id && c != 'madda_permissible' && c != 'madda_obligatory')
+      .map(([, v]) => v);
     const teks = hk.length
       ? hk.map((v) => `<p><b>${v[1]}:</b> ${v[2]}</p>`).join('')
       : `<p>${k.s}. Huruf isti'la (خ ص ض غ ط ق ظ), lam pada lafaz Allah sesudah fathah/dhammah, dan ra pada keadaan tertentu dibaca tebal.</p>`;
     const ex = TJ_CONTOH[k.id];
-    return `<div class="tjk"><div class="tjk-h" style="background:${tjWarnaKel(k.id)}"><span>${k.nama}</span><label class="sw"><input type="checkbox" data-tjk="${k.id}"${S.tjOff[k.id] ? '' : ' checked'}><i></i></label></div><div class="tjk-b">${teks}${ex ? `<div class="tjk-ex"><button type="button" class="ib2" data-tjex="${ex}" aria-label="Putar contoh">${ic('play', 18)}</button><span class="tjar" data-tjar="${ex}">…</span></div>` : ''}</div></div>`;
+    return `<div class="tjk"><div class="tjk-h" style="background:${tjWarnaKel(k.id)};color:${tjTeksDi(tjWarnaKel(k.id))}"><span>${k.nama}</span><label class="sw"><input type="checkbox" data-tjk="${k.id}"${S.tjOff[k.id] ? '' : ' checked'}><i></i></label></div><div class="tjk-b">${teks}${ex ? `<div class="tjk-ex"><button type="button" class="ib2" data-tjex="${ex}" aria-label="Putar contoh">${ic('play', 18)}</button><span class="tjar" data-tjar="${ex}">…</span></div>` : ''}</div></div>`;
   }).join('');
   e.innerHTML = `<div class="sheet tjsh" role="dialog" aria-label="Hukum tajwid"><div class="am-h"><b>Hukum tajwid</b><button class="ib2" data-x aria-label="Tutup">×</button></div><p class="mut" style="margin:0 0 4px">Warna mengikuti mushaf tajwid standar, sama di mode Mushaf dan Kartu. Matikan hukum yang tidak ingin diwarnai.</p>${isi}</div>`;
   document.body.append(e);
