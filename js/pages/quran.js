@@ -5,19 +5,39 @@ const MADANI = new Set([
 ]);
 const jn = (n) => `<span class="jn">${MADANI.has(n) ? 'Madaniyah' : 'Makkiyah'}</span>`;
 /* Kartu progres di tab Riwayat: surah terakhir dibaca dan jumlah surah yang sudah pernah dibuka */
-/* Ayat terakhir dibaca per surah: tanda manual (S.tbaca) diutamakan, lalu posisi gulir terakhir (S.qpos) */
+/* Riwayat bacaan = daftar tanda "Tandai sebagai terakhir dibaca" (S.tbh, terbaru di depan, satu per surah). Hanya
+   berubah lewat tombol itu, bukan karena sekadar membuka/menggulir surah (permintaan pengguna 2026-12-11: saat tadarus,
+   membuka surah lain tidak boleh mengacak posisi terakhir). S.tbaca = tanda terbaru (dipakai di tempat lain). */
+const tbHist = () => {
+  if (!Array.isArray(S.tbh)) S.tbh = S.tbaca ? [S.tbaca] : [];
+  return S.tbh;
+};
+function tbTandai(n, a) {
+  const x = { n, a, t: Date.now() };
+  S.tbaca = x;
+  S.tbh = [x, ...tbHist().filter((y) => y.n != n)].slice(0, 50);
+  save();
+}
+/* Hapus satu tanda (n) atau semuanya (tanpa n) */
+function tbHapus(n) {
+  S.tbh = n ? tbHist().filter((y) => y.n != n) : [];
+  S.tbaca = S.tbh[0] || null;
+  save();
+}
+const tbTgl = (t) =>
+  t ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const qKe = (n) => {
-  const tb = S.tbaca,
-    a = tb && tb.n == n ? tb.a : (S.qpos || {})[n];
+  const tb = tbHist().find((x) => x.n == n),
+    a = tb ? tb.a : (S.qpos || {})[n];
   return '#/quran/' + n + (a > 1 ? '/' + a : '');
 };
 const KH = () => {
-  const h = S.hist || [],
-    tb = S.tbaca;
-  if (!h.length && !tb) return '';
+  const tb = tbHist()[0];
+  if (!tb)
+    return `<div class="card kh"><small class="mut">Terakhir dibaca</small><p class="mut" style="margin:6px 0 0">Belum ada. Saat membaca, ketuk ayat lalu pilih <b>Tandai sebagai terakhir dibaca</b>; tandanya tersimpan di sini.</p></div>`;
   const k = new Set(S.dibuka || []).size,
     p = Math.round((k / 114) * 100);
-  return `<div class="card kh"><small class="mut">${tb ? 'Ditandai terakhir dibaca' : 'Terakhir dibaca'}</small><div class="kh-r"><b>${tb ? `${NAMA[tb.n - 1]} · ayat ${tb.a}` : NAMA[h[0] - 1]}</b><a class="btn s" href="${tb ? '#/quran/' + tb.n + '/' + tb.a : qKe(h[0])}">Lanjutkan</a></div><div class="pb"><i style="width:${p}%"></i></div><small class="mut">${k} dari 114 surah sudah dibuka (${p}%)</small></div>`;
+  return `<div class="card kh"><small class="mut">Ditandai terakhir dibaca · ${tbTgl(tb.t)}</small><div class="kh-r"><b>${NAMA[tb.n - 1]} · ayat ${tb.a}</b><a class="btn s" href="#/quran/${tb.n}/${tb.a}">Lanjutkan</a></div><div class="pb"><i style="width:${p}%"></i></div><small class="mut">${k} dari 114 surah sudah dibuka (${p}%)</small></div>`;
 };
 /* Tab terakhir di daftar Al-Qur'an diingat: kembali ke Al-Qur'an (lewat menu, geser, atau tombol kembali) tetap di
    tab yang sama */
@@ -29,7 +49,7 @@ function qDaftar(tab, cari) {
   const nrm = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, ''),
     q = nrm(cari || '');
   let a = NAMA.map((n, i) => i + 1);
-  if (tab == 2) a = S.hist;
+  if (tab == 2) a = tbHist().map((x) => x.n);
   else if (q) a = a.filter((i) => nrm(NAMA[i - 1] + i).includes(q));
   return (
     (tab == 2 ? KH() : '') +
@@ -41,10 +61,12 @@ function qDaftar(tab, cari) {
         )
       : a.length
         ? list(a, (i) => {
-            const ak = tab == 2 && (S.tbaca && S.tbaca.n == i ? S.tbaca.a : (S.qpos || {})[i]);
-            return `<a class="row" href="${tab == 2 ? qKe(i) : '#/quran/' + i}"><span class="num">${i}</span><span class="t">${NAMA[i - 1]}${jn(i)}<br><small>${ak > 1 ? `Terakhir dibaca: ayat ${ak} dari ${AYAT[i - 1]}` : `${ARTI[i - 1]} (${AYAT[i - 1]} Ayat)`}</small></span></a>`;
+            const tb = tab == 2 && tbHist().find((x) => x.n == i);
+            return `<a class="row" href="${tb ? `#/quran/${i}/${tb.a}` : '#/quran/' + i}"><span class="num">${i}</span><span class="t">${NAMA[i - 1]}${jn(i)}<br><small>${tb ? `Ayat ${tb.a} dari ${AYAT[i - 1]} · ditandai ${tbTgl(tb.t)}` : `${ARTI[i - 1]} (${AYAT[i - 1]} Ayat)`}</small></span></a>`;
           })
-        : '<div class="card mut">Belum ada riwayat.</div>')
+        : tab == 2
+          ? ''
+          : '<div class="card mut">Belum ada riwayat.</div>')
   );
 }
 PRATINJAU.quran = (b) =>
@@ -185,8 +207,8 @@ function qReader(n, sc) {
     const t = $('#a' + k);
     t && t.classList.add('aytuju');
   };
+  /* Membuka surah hanya dihitung untuk kemajuan (S.dibuka); riwayat & terakhir dibaca hanya lewat tbTandai */
   const catat = () => {
-    S.hist = [R.n, ...S.hist.filter((x) => x != R.n)].slice(0, 20);
     S.dibuka = [...new Set([...(S.dibuka || []), R.n])];
     save();
   };
@@ -819,7 +841,7 @@ ${qr && window.QR ? `<div class="ksh-l">Audio surah ini</div><div class="qsdl"><
 <div class="ksh-l">Tampilkan</div>
 <p class="mut ksh-mn">Mode Mushaf menampilkan halaman Mushaf Madinah 15 baris. Latin dan terjemah tampil saat ayat diketuk, atau pilih mode Kartu.</p>
 <div class="list sg ksh-c ksh-mt">${row('search', 'Teks Latin', 'Transliterasi di bawah teks Arab', tg('s5', S.lt))}${row('news', 'Terjemah', 'Arti dalam bahasa Indonesia', tg('s1', S.tr))}</div>
-<div class="ksh-l">Ukuran huruf</div>
+<div class="ksh-l">Ukuran huruf</div>${qr ? '<p class="mut fsn" id="fsn"></p>' : ''}
 <div class="list sg ksh-c">${sl('s2', 'Arab', 22, 52, S.fs)}<div class="ksh-mt">${sl('s6', 'Latin', 12, 26, S.fl || 15)}${sl('s7', 'Terjemah', 12, 26, S.fi || 14)}</div></div>
 <div class="ksh-l">Warna teks</div><div class="ksh-c kpad">${wteksUI()}</div>
 <div class="ksh-l">Jenis huruf Arab</div>${fontUI('af', FAR, 'بِسْمِ اللّٰهِ')}
@@ -898,6 +920,26 @@ ${qr && window.QR ? `<div class="ksh-l">Audio surah ini</div><div class="qsdl"><
     const on = tanpa || (qr ? !!S.full : S.mbaca == 'mushaf');
     e.querySelector('.sheet').classList.toggle('msf', on);
     $$('.ksh-mt input', e).forEach((i) => (i.disabled = on));
+    /* Al-Qur'an: di mode Mushaf ukuran huruf memakai "Ukuran huruf mushaf" (slider Arab dimatikan); di mode Kartu
+       sebaliknya, "Ukuran huruf mushaf" yang dimatikan */
+    if (qr) {
+      const mush = !!S.full,
+        s2 = $('#s2', e),
+        mu = $('.msuk', e),
+        fn = $('#fsn', e);
+      if (s2) {
+        s2.disabled = mush;
+        s2.closest('.ksl')?.classList.toggle('fsoff', mush);
+      }
+      if (mu) {
+        mu.classList.toggle('fsoff', !mush);
+        $$('#smu button', e).forEach((b) => (b.disabled = !mush));
+      }
+      if (fn)
+        fn.textContent = mush
+          ? 'Di mode Mushaf, ukuran huruf diatur lewat "Ukuran huruf mushaf" di atas. Ukuran di sini untuk mode Kartu.'
+          : '';
+    }
     const n = $('.ksh-mn', e);
     if (n)
       n.textContent = tanpa
@@ -1041,8 +1083,7 @@ async function ayMenu(n, k, o = {}) {
     else if (a == 'ulang') pmUlangLembar(n, k);
     else if (a == 'tjl') tjLembar();
     else if (a == 'tb') {
-      S.tbaca = { n, a: k, t: Date.now() };
-      save();
+      tbTandai(n, k);
       toast(`${NAMA[n - 1]} ayat ${k} ditandai sebagai terakhir dibaca`);
     } else if (a == 'copy') salin();
     else if (a == 'share') {

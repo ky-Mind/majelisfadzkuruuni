@@ -146,10 +146,13 @@ const BAG = {
   /* Kartu geser Beranda: bacaan khas Majelis Fadzkuruuni (kitab karya pondok, wirid & qasidah yang dibaca di majelis) */
   promo: () =>
     `<div class="carw"><button type="button" class="carb" data-carb="-1" aria-label="Kartu sebelumnya" hidden>${ic('back', 20)}</button><button type="button" class="carb kn" data-carb="1" aria-label="Kartu berikutnya">${ic('next', 20)}</button><div class="car"><a class="sl" href="#/kitab/ratib-alhaddad"><span class="sl-i">${ic('beads', 20)}</span><b>Ratib Al-Haddad</b><span>Wirid harian Majelis Fadzkuruuni</span></a><a class="sl s2" href="#/kitab/aqidatul-awam-fadzkuruuni"><span class="sl-i">${ic('book', 20)}</span><b>Aqidatul Awam</b><span>Matan akidah 50, disyarah Khadim Majelis Fadzkuruuni</span></a><a class="sl s3" href="#/maulid/ma-fil-wujud/0"><span class="sl-i">${ic('heart', 20)}</span><b>Qasidah Ma fil Wujud</b><span>Munajat Imam Al-Haddad, dengan terjemah</span></a><a class="sl s3" href="#/kitab/alhawi"><span class="sl-i">${ic('lib', 20)}</span><b>Al-Hawi</b><span>Sharaf &amp; nahwu, karya Abuya Mahbubillah, pimpinan Ponpes Fadzkuruuni</span></a></div></div>`,
-  lanjut: () =>
-    S.hist[0]
-      ? `<h2>Lanjutkan membaca</h2><a class="card" style="display:flex;gap:12px;align-items:center" href="#/quran/${S.hist[0]}">${ic('book', 22)}<span>${NAMA[S.hist[0] - 1]}<br><small class="mut">${ARTI[S.hist[0] - 1]} · ${AYAT[S.hist[0] - 1]} ayat</small></span></a>`
-      : '',
+  /* Lanjutkan membaca: ayat yang terakhir ditandai "terakhir dibaca" (bukan surah yang sekadar dibuka) */
+  lanjut: () => {
+    const tb = tbHist()[0];
+    return tb
+      ? `<h2>Lanjutkan membaca</h2><a class="card" style="display:flex;gap:12px;align-items:center" href="#/quran/${tb.n}/${tb.a}">${ic('book', 22)}<span>${NAMA[tb.n - 1]} · ayat ${tb.a}<br><small class="mut">${ARTI[tb.n - 1]} · ditandai ${tbTgl(tb.t)}</small></span></a>`
+      : '';
+  },
   doa: () => doaHariIni(),
 };
 /* Tiap bagian dibungkus <section data-ta> (display:contents) agar mode admin bisa memasang tombol geser; yang

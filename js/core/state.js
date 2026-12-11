@@ -228,7 +228,7 @@ const accent = () => {
 theme();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme);
 const P = {};
-const VER = '3.0.1';
+const VER = '3.0.2';
 const REPORT = { wa: '6289506138191', url: '', nocors: false };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let LAST = '#/',

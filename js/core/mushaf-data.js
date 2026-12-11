@@ -26,7 +26,7 @@ async function msData(p) {
         W = [];
       d.verses.forEach((v) => {
         /* Kata ke-i dipasangkan dengan potongan teks tajwid ke-i (dipisah spasi di luar tag) */
-        const bag = v.text_uthmani_tajweed.split(/ (?![^<]*>)/);
+        const bag = tjMad(v.text_uthmani_tajweed).split(/ (?![^<]*>)/);
         v.words.forEach((w, i) => {
           const akhir = w.char_type_name == 'end';
           W.push([w.code_v2, w.line_number, w.verse_key, akhir ? 1 : 0, akhir ? [] : tjKelas(bag[i] || '')]);
@@ -107,7 +107,7 @@ async function tjSurah(n) {
       const r = await fetch(TJ_URL(n));
       if (!r.ok) throw 0;
       const d = await r.json();
-      return (TJT[n] = d.verses.map((v) => v.text_uthmani_tajweed));
+      return (TJT[n] = d.verses.map((v) => tjMad(v.text_uthmani_tajweed)));
     } finally {
       delete TJJ[n];
     }

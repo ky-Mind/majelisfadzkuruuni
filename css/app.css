@@ -10998,10 +10998,14 @@ body,
 .tjon .tj-madda_normal {
   color: var(--tj5);
 }
-.tjon .tj-madda_permissible {
+.tjon .tj-madda_permissible,
+.tjon .tj-madda_aridh,
+.tjon .tj-madda_lin {
   color: var(--tj4);
 }
-.tjon .tj-madda_obligatory {
+.tjon .tj-madda_obligatory,
+.tjon .tj-madda_munfasil,
+.tjon .tj-madda_muttasil {
   color: var(--tj9);
 }
 .tjon .tj-madda_necessary {
@@ -11270,4 +11274,43 @@ body,
 .hdt-plj .note {
   font-size: 12.5px;
   margin: 6px 0 8px;
+}
+/* Pengaturan › Data: judul Riwayat bacaan dengan tombol Hapus semua di kanan */
+.rwh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#rwl .row .t {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+/* Pengaturan baca Al-Qur'an: kontrol ukuran yang tidak berlaku di mode sekarang diredupkan (Arab di mode Mushaf,
+   Ukuran huruf mushaf di mode Kartu) */
+.fsoff {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.fsn {
+  font-size: 12.5px;
+  margin: 0 2px 6px;
+}
+.fsn:empty {
+  display: none;
+}
+/* Baris pengaturan berupa <button> (mis. "Hukum tajwid & warnanya"): tanpa latar abu-abu bawaan browser, agar terbaca di
+   tema gelap */
+button.srw {
+  width: 100%;
+  border-width: 0 0 1px;
+  border-style: solid;
+  border-color: var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }

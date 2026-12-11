@@ -78,23 +78,40 @@ const OFFLINE_ISI = () => ({
   kunci: 'offline',
   html:
     OFFL() +
-    `<h2>Data</h2><div class="list sg">${lk('#/bookmark', 'star', 'Daftar penanda ayat')}${row('clock', "Riwayat bacaan Al-Qur'an", `<span id="hxk">${(S.hist || []).length ? (S.hist || []).length + ' surah di tab Riwayat, beserta posisi terakhir dibaca. Penanda ayat tidak ikut terhapus.' : 'Riwayat kosong.'}</span>`, `<button class="sb dng" id="hx" ${(S.hist || []).length ? '' : 'disabled'}>${ic('trash', 14)} Hapus</button>`)}</div>`,
+    `<h2>Data</h2><div class="list sg">${lk('#/bookmark', 'star', 'Daftar penanda ayat')}</div><h2 class="rwh">Riwayat bacaan Al-Qur'an<button class="sb dng" id="hx">${ic('trash', 14)} Hapus semua</button></h2><div id="rwl"></div>`,
   init() {
     offFill();
-    /* Hapus riwayat: mengosongkan tab Riwayat di Al-Qur'an dan posisi terakhir dibaca tiap surah; penanda ayat
-       (bintang) & tanda "terakhir dibaca" tetap */
+    /* Riwayat bacaan = tanda "terakhir dibaca" (sama dengan tab Riwayat di Al-Qur'an): hapus satu per satu atau
+       semuanya. Penanda ayat (bintang) tidak ikut terhapus. */
+    const gambar = () => {
+      const L = tbHist();
+      $('#hx').disabled = !L.length;
+      $('#rwl').innerHTML = L.length
+        ? `<div class="list">${L.map(
+            (x) =>
+              `<div class="row"><a class="t" href="#/quran/${x.n}/${x.a}">${esc(NAMA[x.n - 1])} · ayat ${x.a}<br><small>Ayat ${x.a} dari ${AYAT[x.n - 1]} · ditandai ${tbTgl(x.t)}</small></a><button class="sb dng" data-rwh="${x.n}" aria-label="Hapus ${esc(NAMA[x.n - 1])} dari riwayat">${ic('trash', 14)}</button></div>`
+          ).join('')}</div>`
+        : `<div class="card mut">Riwayat kosong. Saat membaca Al-Qur'an, ketuk ayat lalu pilih <b>Tandai sebagai terakhir dibaca</b>.</div>`;
+    };
+    gambar();
+    $('#rwl').onclick = (e) => {
+      const b = e.target.closest('[data-rwh]');
+      if (!b) return;
+      tbHapus(+b.dataset.rwh);
+      toast(NAMA[+b.dataset.rwh - 1] + ' dihapus dari riwayat');
+      gambar();
+    };
     $('#hx').onclick = () =>
       konfirmasi(
-        'Hapus riwayat bacaan?',
-        "Daftar surah di tab Riwayat Al-Qur'an dan posisi terakhir dibaca tiap surah akan dikosongkan. Penanda ayat tidak ikut terhapus.",
-        'Hapus',
+        'Hapus semua riwayat bacaan?',
+        "Semua tanda terakhir dibaca di tab Riwayat Al-Qur'an akan dihapus. Penanda ayat tidak ikut terhapus.",
+        'Hapus semua',
         () => {
+          tbHapus();
           S.hist = [];
-          S.qpos = {};
           save();
           toast('Riwayat bacaan dihapus');
-          $('#hxk') && ($('#hxk').textContent = 'Riwayat kosong.');
-          $('#hx') && ($('#hx').disabled = true);
+          gambar();
         }
       );
   },
