@@ -39,7 +39,7 @@ OFFKAT.forEach(
         .map((p) => p.id))
 );
 const OFFL = () =>
-  `<h2>Mode offline</h2><div class="card"><p class="mut" style="margin:0 0 10px">Unduh semua isi aplikasi sekaligus (teks Al-Qur'an, kitab, dan maulid) agar bisa dibuka tanpa internet. Bisa dibatalkan kapan saja; jadwal salat selalu tersedia offline.</p>${dlG('semua')}<p class="mut" id="ouk" style="margin:10px 0 0;font-size:12px"></p></div>` +
+  `<h2>Mode offline</h2><div class="card"><p class="mut" style="margin:0 0 10px">Unduh semua isi aplikasi sekaligus (teks Al-Qur'an, kitab, dan maulid) agar bisa dibuka tanpa internet. Bisa dibatalkan kapan saja; jadwal salat selalu tersedia offline.</p>${dlG('semua')}<p class="mut" id="ouk" style="margin:10px 0 0;font-size:12px"></p></div><div class="list sg" style="margin-top:10px">${row('down', 'Unduh otomatis saat Wi-Fi', 'Isi yang belum tersimpan diunduh sendiri setiap tersambung Wi-Fi, tidak memakai data seluler', tg('swo', S.wifiOto === true))}</div>` +
   OFFKAT.map(([k, t, i]) => {
     const I = DLG[k]();
     return I.length
@@ -81,6 +81,14 @@ const OFFLINE_ISI = () => ({
     `<h2>Data</h2><div class="list sg">${lk('#/bookmark', 'star', 'Daftar penanda ayat')}</div><h2 class="rwh">Riwayat bacaan Al-Qur'an<button class="sb dng" id="hx">${ic('trash', 14)} Hapus semua</button></h2><div id="rwl"></div>`,
   init() {
     offFill();
+    const swo = $('#swo');
+    if (swo)
+      swo.onchange = () => {
+        S.wifiOto = swo.checked;
+        save();
+        toast(swo.checked ? 'Unduh otomatis saat Wi-Fi dinyalakan' : 'Unduh otomatis saat Wi-Fi dimatikan');
+        if (swo.checked) wifiCek();
+      };
     /* Riwayat bacaan = tanda "terakhir dibaca" (sama dengan tab Riwayat di Al-Qur'an): hapus satu per satu atau
        semuanya. Penanda ayat (bintang) tidak ikut terhapus. */
     const gambar = () => {
@@ -143,6 +151,50 @@ function offTawar() {
      tetap mendapat isi baru otomatis; yang belum bisa menyalakannya di Pengaturan › Offline & Data. */
   if (S.offOn) dlSemua(sisa);
 }
+
+/* ===== Unduh otomatis saat Wi-Fi (seperti unduhan media otomatis di aplikasi chat) =====
+   S.wifiOto: null = belum pernah ditawarkan, true = nyala, false = mati. Nyala: isi offline yang belum tersimpan
+   (Al-Qur'an, kitab, maulid, mushaf; tanpa audio 1 GB) diunduh sendiri setiap tersambung Wi-Fi, tidak pernah lewat
+   data seluler. Belum pernah ditawarkan: saat pertama tersambung Wi-Fi di Beranda, muncul tawaran sekali. Jenis jaringan
+   dari Network Information API; bila tidak diketahui di HP, dianggap bukan Wi-Fi (aman untuk kuota). */
+function wifiAktif() {
+  if (!navigator.onLine) return false;
+  const c = navigator.connection,
+    t = c && c.type;
+  if (t) return t == 'wifi' || t == 'ethernet';
+  return !/android|iphone|ipad|mobile/i.test(navigator.userAgent);
+}
+const wifiSisa = () => (typeof DLG != 'undefined' && DLG.semua ? DLG.semua().filter((i) => !dlSudah(i)) : []);
+function wifiCek() {
+  if (TPRATINJAU || !wifiAktif()) return;
+  const sisa = wifiSisa();
+  if (!sisa.length) return;
+  if (S.wifiOto === true) return dlSemua(sisa);
+  if (S.wifiOto != null) return;
+  /* Tawaran sekali: hanya di Beranda dan bila tidak ada lembar lain */
+  if ($('.back-d') || !['', '#', '#/'].includes(location.hash)) return setTimeout(wifiCek, 8000);
+  const e = document.createElement('div');
+  e.className = 'back-d';
+  e.innerHTML = `<div class="sheet offt" role="dialog" aria-label="Unduh otomatis saat Wi-Fi"><div class="offt-i">${ic('down', 28)}</div><b style="font-size:18px">Kamu tersambung Wi-Fi</b>
+  <p class="mut" style="margin:8px 0 12px">Unduh Al-Qur'an, kitab kuning, dan maulid sekarang supaya bisa dibuka tanpa internet? Isi baru juga akan diunduh otomatis setiap tersambung Wi-Fi, tidak pernah memakai data seluler. Bisa diubah di Pengaturan › Offline & Data.</p>
+  <button class="btn" style="width:100%" data-wfy>${ic('down', 16)} Ya, unduh otomatis saat Wi-Fi</button><button class="btn s" style="width:100%;margin-top:8px;background:transparent;color:var(--mut)" data-wfn>Nanti saja</button></div>`;
+  document.body.append(e);
+  e.onclick = (x) => {
+    const ya = x.target.closest('[data-wfy]');
+    if (!ya && x.target != e && !x.target.closest('[data-wfn]')) return;
+    S.wifiOto = !!ya;
+    save();
+    e.remove();
+    if (ya) {
+      toast('Mengunduh lewat Wi-Fi. Bisa dipantau di Pengaturan › Offline & Data.');
+      dlSemua(wifiSisa());
+    }
+  };
+}
+setTimeout(wifiCek, 9000);
+addEventListener('online', () => setTimeout(wifiCek, 3000));
+if (navigator.connection && navigator.connection.addEventListener)
+  navigator.connection.addEventListener('change', () => setTimeout(wifiCek, 3000));
 /* ===== "Yang baru": isi & tampilan (web) diperbarui otomatis; sekali tiap versi baru ditampilkan ringkasan perubahannya =====
    Daftar ringkas per versi ada di YANG_BARU (data/yang-baru.js). Pemasangan pertama tidak ditampilkan. */
 function yangBaruCek() {

@@ -5,6 +5,7 @@ const YANG_BARU = {
   '3.1.1': [
     'Bagikan ayat › Gambar: pilihan latar langsung muncul semua (tidak lagi satu per satu)',
     'Kartu ayat bisa dibuat tanpa internet: semua latar ikut tersimpan di perangkat',
+    "Unduh otomatis saat Wi-Fi: Al-Qur'an, kitab, dan maulid diunduh sendiri setiap tersambung Wi-Fi, tidak memakai data seluler (Pengaturan › Offline & Data)",
   ],
   '3.1.0': [
     'Bagikan ayat: pilih Gambar atau Teks. Gambar membuat kartu ayat dengan 30 pilihan latar (foto masjid, kubah, bunga, alam, dan Pondok Fadzkuruuni)',
