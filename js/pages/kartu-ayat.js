@@ -506,8 +506,15 @@ ${o.tj ? TJ_CSS() : ''}`;
           LATAR.find((l) => l.id == b.dataset.k2l)
         );
     };
-    for (const b of $$('[data-k2l]', e))
-      b.querySelector('img').src = await latarUrl(LATAR.find((l) => l.id == b.dataset.k2l));
+    /* Semua kotak dimuat bersamaan: foto langsung dari berkasnya (disimpan service worker, jadi juga jalan tanpa
+       internet), latar gambar kode digambar seketika. Data URL baru dibuat untuk latar yang dipilih. */
+    $$('[data-k2l]', e).forEach((b) => {
+      const l = LATAR.find((x) => x.id == b.dataset.k2l),
+        img = b.querySelector('img');
+      img.decoding = 'async';
+      if (l.foto) img.src = l.foto;
+      else latarUrl(l).then((u) => (img.src = u));
+    });
   }
   async function atur(e, d, latar) {
     const o = { ar: true, tj: true, lt: true, tr: true, badge: true, z: 1 };
