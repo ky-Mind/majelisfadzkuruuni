@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Vercel%20Functions-000000?logo=vercel&logoColor=white" alt="Vercel Functions">
   <img src="https://img.shields.io/badge/Groq%20AI-F55036?logoColor=white" alt="Groq">
   <img src="https://img.shields.io/badge/LiveKit-1F1F1F?logoColor=white" alt="LiveKit">
+  <img src="https://img.shields.io/badge/lisensi-MIT-5c8a45" alt="MIT">
 </p>
 
 **Fadzkuruuni** adalah aplikasi dzikir, Al-Qur'an, dan ibadah harian dari Majelis Fadzkuruuni. Isinya Al-Qur'an dengan mode kartu dan mushaf, wirid & doa, tahlil, maulid, jadwal salat dan arah kiblat, kitab kuning, hadits, sampai kalkulator zakat dan waris. Jalan di browser sebagai PWA (bisa offline) dan tersedia sebagai aplikasi Android.
@@ -103,8 +104,4 @@ Dokumentasi lanjutan:
 
 ## Lisensi
 
-Lisensi kode belum ditetapkan, dan teks keagamaan di dalamnya berasal dari berbagai sumber dengan hak masing-masing. Rinciannya ada di folder [lisensi/](lisensi/).
-
----
-
-<p align="center"><sub>Dibuat oleh <a href="https://github.com/ky-Mind">ky-Mind</a> · <a href="https://kymind.web.id">kymind.web.id</a></sub></p>
+Kode sumber dirilis di bawah lisensi [MIT](LICENSE) © 2026 ky-Mind. Teks keagamaan di dalamnya berasal dari berbagai sumber dengan hak masing-masing; rinciannya ada di folder [lisensi/](lisensi/).
