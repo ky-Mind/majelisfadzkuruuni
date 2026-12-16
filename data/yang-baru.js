@@ -2,6 +2,9 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.1.2': [
+    "Al-Qur'an mode Kartu & kartu ayat: alif kecil di 1.268 ayat (misalnya ash-shirath di Al-Fatihah) kini tampil benar, tidak lagi berupa bulatan emas",
+  ],
   '3.1.1': [
     'Bagikan ayat › Gambar: pilihan latar langsung muncul semua (tidak lagi satu per satu)',
     'Kartu ayat bisa dibuat tanpa internet: semua latar ikut tersimpan di perangkat',
