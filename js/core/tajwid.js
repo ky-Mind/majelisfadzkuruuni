@@ -159,6 +159,12 @@ function tjWarna() {
   document.body.classList.toggle('tjon', !!S.tj);
   window.msPalet && msPalet();
 }
+/* Alif khanjariyah: teks tajwid sumber memakai U+0672 (huruf lain, tampil sebagai bulatan emas di font Hafs) di 1.561
+   tempat pada 1.268 ayat. Dicocokkan 2026-12-16 dengan text_uthmani dari sumber yang sama: semuanya U+0670, kecuali
+   sesudah alif berhamzah (hanya 43:58) yang ditulis tatweel + U+0670. Dijalankan saat teks dibaca, jadi data yang sudah
+   tersimpan offline ikut benar. */
+const tjAlif = (t) =>
+  String(t).replace(/(\u0623(?:<[^>]*>)*[\u064B-\u065F]*)?\u0672/g, (m, h) => (h ? h + '\u0640' : '') + '\u0670');
 /* Pilah kelas mad sumber (Quran Foundation) per kata, untuk nama & penjelasan yang tepat (warnanya tetap):
    - madda_permissible: wau/ya sukun setelah fathah = madda_lin; lainnya (kata terakhir ayat / sebelum tanda sajdah) =
      madda_aridh (mad 'aridh lissukun).
@@ -168,6 +174,7 @@ function tjWarna() {
 const TJ_HAMZAH = /^[ءأإؤئا]/,
   TJ_HAR = /[ً-ٟۖ-ٰۭ]/g;
 function tjMad(t) {
+  t = tjAlif(t);
   const polos = (x) => String(x || '').replace(/<[^>]+>/g, '');
   const kata = String(t).split(/ (?![^<]*>)/);
   return kata
@@ -221,7 +228,9 @@ const tjTeks = (t) => {
       }
     }
     const b = P[k + 1];
-    if (b) {
+    /* Alif khanjariyah berwarna mad tidak diserap hukum sebelumnya (wau tak dibaca pada ash-shalah, atau tanwin yang
+       bertemu dzalika); huruf dasarnya yang ikut warna mad pada putaran berikutnya */
+    if (b && !(/^madda_/.test(b.c) && /^\p{M}*\u0670/u.test(b.t))) {
       const g = b.t.match(/^\p{M}+/u);
       if (g) {
         b.t = b.t.slice(g[0].length);
@@ -229,7 +238,8 @@ const tjTeks = (t) => {
       }
     }
   }
-  return P.map((x) => (x.c ? `<span class="tj tj-${x.c}" data-tj="${x.c}">${x.t}</span>` : x.t))
+  return P.filter((x) => x.t)
+    .map((x) => (x.c ? `<span class="tj tj-${x.c}" data-tj="${x.c}">${x.t}</span>` : x.t))
     .join('')
     .trim();
 };
