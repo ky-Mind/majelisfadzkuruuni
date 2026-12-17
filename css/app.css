@@ -474,6 +474,8 @@ label {
   scroll-snap-type: x mandatory;
   margin: 14px -16px 0;
   padding: 0 16px;
+  /* kartu berhenti sejajar tepi isi, tidak menempel ke pinggir layar */
+  scroll-padding: 0 16px;
   scrollbar-width: none;
 }
 .car::-webkit-scrollbar {
@@ -2315,6 +2317,7 @@ html,
   .car {
     margin: 14px 0 0;
     padding: 0;
+    scroll-padding: 0;
   }
   .sl {
     flex-basis: calc(33% - 8px);

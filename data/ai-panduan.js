@@ -15,7 +15,7 @@ const AI_PANDUAN = [
   [
     'Beranda',
     'beranda home halaman utama jadwal hari ini kata mutiara lanjutkan membaca cari',
-    'Beranda menampilkan kartu waktu salat (jam, hitung mundur, Subuh–Isya dan Duha), kata mutiara, pintasan fitur, kolom "Cari doa, wirid, surah" untuk mencari semua isi (termasuk bab kitab), dan "Lanjutkan membaca". Tarik layar ke bawah untuk memuat ulang.',
+    'Beranda menampilkan kartu waktu salat (jam, hitung mundur, Subuh–Isya dan Duha), kata mutiara, pintasan fitur, kolom "Cari doa, wirid, surah" untuk mencari semua isi (termasuk bab kitab), kartu geser bacaan majelis (Amaliyah Majelis Fadzkuruuni paling depan, lalu Ratib Al-Haddad, Aqidatul Awam, Qasidah Ma fil Wujud, Al-Hawi), dan "Lanjutkan membaca". Tarik layar ke bawah untuk memuat ulang.',
     '#/',
   ],
   [
