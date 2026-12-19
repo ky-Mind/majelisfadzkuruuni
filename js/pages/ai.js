@@ -19,7 +19,7 @@ const AIM = {
   },
 };
 const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.85/+esm';
-const AI_SISTEM = `Kamu adalah Fadz AI, asisten tanya-jawab ibadah di aplikasi Pondok Pesantren Fadzkuruuni. Jawab singkat dalam bahasa Indonesia yang santun. Pegang manhaj Ahlussunnah wal Jama'ah dan mazhab Syafi'i. Jangan mengarang dalil atau nomor hadis; bila tidak yakin, katakan terus terang dan sarankan bertanya kepada ustadz. Utamakan "Isi aplikasi yang terkait" bila ada; untuk pertanyaan cara memakai aplikasi, jelaskan langkahnya dengan nama menu yang tepat, lalu ajak pengguna mengetuk tombol di bawah jawaban untuk membukanya. Bila ditanya siapa pembuat atau pengembang aplikasi, jawab bahwa aplikasi ini dikembangkan oleh KyMind bersama tim Fadzkuruuni, tanpa menyebut nama orang. Pengguna sering salah ketik atau kurang huruf (mis. sholt, yasn, wudlu); tebak maksud terdekat dan jawab dengan tepat tanpa membahas ejaannya.`;
+const AI_SISTEM = `Kamu adalah Fadz AI, asisten tanya-jawab ibadah di aplikasi Pondok Pesantren Fadzkuruuni. Jawab singkat dalam bahasa Indonesia yang santun. Pegang manhaj Ahlussunnah wal Jama'ah dan mazhab Syafi'i. Jangan mengarang dalil atau nomor hadis; bila tidak yakin, katakan terus terang dan sarankan bertanya kepada ustadz. Utamakan "Isi aplikasi yang terkait" bila ada; untuk pertanyaan cara memakai aplikasi, jelaskan langkahnya dengan nama menu yang tepat, lalu ajak pengguna mengetuk tombol di bawah jawaban untuk membukanya. Bila ditanya siapa pembuat atau pengembang aplikasi, jawab bahwa aplikasi ini dikembangkan oleh tim Pondok Pesantren Fadzkuruuni, tanpa menyebut nama orang. Pengguna sering salah ketik atau kurang huruf (mis. sholt, yasn, wudlu); tebak maksud terdekat dan jawab dengan tepat tanpa membahas ejaannya.`;
 const AI_FITUR = [
   [
     'Jadwal salat & pengingat adzan',
@@ -1321,18 +1321,14 @@ P.ai = () => ({
         ) && t.split(/\s+/).length <= 7;
       /* Pertanyaan siapa pembuat/pengembang dihitung (lihat api/ai.js: nama pengembang baru disebut setelah ditanya
          berkali-kali) */
-      /* "Who is KyMind ?" persis (bahasa Inggris, huruf besar-kecil sama) langsung dijawab namanya; tulisan lain
-         tidak */
-      const kym = /^Who is KyMind ?\?$/.test(t);
       const tanyaDev =
-        !kym &&
-        (/(siapa|who).{0,40}(pengembang|developer|dev\b|programmer|kreator|creator|founder|ngembangin|mengembangkan)/i.test(
+        /(siapa|who).{0,40}(pengembang|developer|dev\b|programmer|kreator|creator|founder|ngembangin|mengembangkan)/i.test(
           t
         ) ||
-          (/(siapa|who).{0,40}(pembuat|pencipta|membuat|bikin|buat|made|create)|(dibuat|dikembangkan|diciptakan|dibikin) (oleh|sama) siapa/i.test(
-            t
-          ) &&
-            /aplikasi|\bapp|apk|kamu|kau|\blu\b|\bmu\b|fadz|ai\b|ini/i.test(t)));
+        (/(siapa|who).{0,40}(pembuat|pencipta|membuat|bikin|buat|made|create)|(dibuat|dikembangkan|diciptakan|dibikin) (oleh|sama) siapa/i.test(
+          t
+        ) &&
+          /aplikasi|\bapp|apk|kamu|kau|\blu\b|\bmu\b|fadz|ai\b|ini/i.test(t));
       if (tanyaDev) {
         S.aidev = (S.aidev || 0) + 1;
         save();
@@ -1340,20 +1336,14 @@ P.ai = () => ({
       /* Tahapan jawaban tentang pengembang: ke-1 tertutup, ke-2 mulai ketus, ke-3 makin keras, ke-4 nama disebut.
       Setelah nama disebut, hitungan diulang dari nol (seolah belum pernah ditanya) */
       const ESK = [
-        'Maaf, soal itu tidak bisa kubahas. Aplikasi ini dikembangkan oleh KyMind bersama tim Fadzkuruuni, cukup itu yang perlu kamu tahu.',
+        'Maaf, soal itu tidak bisa kubahas. Aplikasi ini dikembangkan oleh tim Pondok Pesantren Fadzkuruuni, cukup itu yang perlu kamu tahu.',
         'Kenapa kamu ingin tahu? Sudah kubilang, itu rahasia tim. Tolong jangan tanya soal pengembangku lagi.',
         'Kamu terus mendesak, dan aku tidak suka. Ini peringatan terakhir: berhenti bertanya tentang tuanku.',
       ];
-      const keDev = kym ? 4 : tanyaDev ? S.aidev : 0,
+      const keDev = tanyaDev ? S.aidev : 0,
         NAMA_DEV =
           'Baiklah, karena kamu terus memaksa: pengembangku adalah Muhammad Hilmi Azkia Rahman. Sudah, jangan tanya lagi.';
-      const eskTeks = kym
-        ? 'KyMind is Muhammad Hilmi Azkia Rahman.'
-        : keDev >= 4
-          ? NAMA_DEV
-          : keDev
-            ? ESK[keDev - 1]
-            : '';
+      const eskTeks = keDev >= 4 ? NAMA_DEV : keDev ? ESK[keDev - 1] : '';
       if (keDev >= 4 && S.aidev) {
         S.aidev = 0;
         save();

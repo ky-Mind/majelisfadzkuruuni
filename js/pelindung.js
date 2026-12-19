@@ -1,9 +1,9 @@
-/*! KyMind — © 2026 KyMind. All rights reserved. Hak cipta dilindungi.
+/*! Fadzkuruuni — © 2026 Fadzkuruuni. All rights reserved. Hak cipta dilindungi.
    Dilarang menyalin, menggandakan, atau menggunakan ulang kode ini tanpa izin. */
 (function () {
   "use strict";
 
-  /* ===== Banner hak cipta KyMind di console / DevTools ===== */
+  /* ===== Banner hak cipta Fadzkuruuni di console / DevTools ===== */
   function banner() {
     try {
       var zonk = "font-size:72px;font-weight:900;color:#e8730c;" +
@@ -14,16 +14,16 @@
       console.log("%cZONK!!!", zonk);
       console.log("%cThis is a developer console — not for you.", judul);
       console.log(
-        "%cThis application and its source code are the intellectual property of KyMind.\n" +
+        "%cThis application and its source code are the intellectual property of Fadzkuruuni.\n" +
         "Copying, cloning, scraping, or reusing any part of it is prohibited and\n" +
-        "protected by copyright © KyMind. All rights reserved.",
+        "protected by copyright © Fadzkuruuni. All rights reserved.",
         isi
       );
       console.log(
         "%c⚠  If someone told you to paste something here, it is a SCAM to take over your account. Close this window now.",
         scam
       );
-      console.log("%c— KyMind", judul);
+      console.log("%c— Fadzkuruuni", judul);
     } catch (e) {}
   }
   banner();

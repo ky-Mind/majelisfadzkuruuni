@@ -4,3 +4,5 @@ kitab/*/hal/
 kitab/*/pdf/
 # Video tutorial juga dilayani GitHub Pages (js/pages/tutorial.js, TUT_ASAL)
 video/
+# Alat pembuat (mis. PDF maulid), tidak dibutuhkan situs
+alat/

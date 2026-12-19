@@ -683,6 +683,27 @@ const ftUpd = () => {
   if (S.ftp) place(S.ftp.x, S.ftp.y);
   tUpd();
 };
+/* Tombol "Tampilkan tasbih melayang" di bacaan (mis. Tasbih, tahmid, takbir): tasbih muncul di halaman itu juga, tanpa
+   pindah ke halaman Tasbih */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest && e.target.closest('[data-tslay]');
+  if (!t) return;
+  const baru = S.ft === false;
+  S.ft = true;
+  save();
+  ftUpd();
+  ftb.animate &&
+    ftb.animate(
+      [{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1.08)' }, { transform: 'scale(1)', opacity: 1 }],
+      {
+        duration: 420,
+        easing: 'cubic-bezier(0.22, 0.8, 0.3, 1)',
+      }
+    );
+  const sp = t.querySelector('span');
+  if (sp) sp.textContent = 'Tasbih melayang sudah tampil';
+  toast(baru ? 'Tasbih melayang ditampilkan. Ketuk untuk menghitung.' : 'Ketuk tasbih melayang untuk menghitung');
+});
 /* Halaman Tasbih: seluruh area di bawah bilah atas adalah tombol hitung (ketuk di mana saja).
    Bilah atas: reset dan pengaturan (getar, pola getar, target, tasbih melayang). */
 const TSMODE = [

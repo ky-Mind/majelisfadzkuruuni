@@ -2,6 +2,20 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.2.0': [
+    'Amaliyah: koreksi teks (Inna Fatahna ditambah ayat Al-Ahzab 56, a‘dhim, wa yunâdûna, faghfir lî dzunûbî, Ya Makkah) dan jeda sholawat setelah Bagian IV dihapus, langsung ke Mahallul Qiyam',
+    'Sholawat Fadzkuruuni: Qad Kafani (Allâhu Allâh) ditambahkan',
+    'Posisi baca diingat: mengubah pengaturan atau geser ke halaman sebelah lalu kembali tidak mengulang dari atas',
+    'Tombol Sebelumnya/Berikutnya dan Ganti sholawat/Lanjut selalu di bawah layar dengan ukuran setara',
+    'Tetap masuk akun walau dibuka offline; tidak lagi tiba-tiba muncul "Masuk dengan Google"',
+    'Simpan ke perangkat: PDF maulid dibuat ulang persis sama dengan isi aplikasi, tombol Tersimpan/Ke perangkat/Hapus rapi sejajar',
+    'Kelas online: kitab jamaah selalu mengikuti halaman pengajar, ada titik penunjuk pengajar (bisa dimatikan), kecuali pengajar memilih kitab bebas',
+    'Tasbih melayang bisa langsung dimunculkan dari bacaan Tasbih, tahmid, takbir; pilihan bacaan tasbih tidak meluber lagi',
+    'Kitab: pilihan Geser/Gulir hanya aktif di mode layar penuh',
+    'Kolom Rp di kalkulator zakat terbingkai utuh saat diisi',
+    'Sentuhan lebih halus: tombol seolah masuk ke dalam saat disentuh lalu memantul keluar, dan halaman yang dibuka masuk lembut (memudar dan naik sedikit) tanpa hentakan',
+    'Tampilan di berbagai HP Android: tidak ada lagi celah kosong di bawah menu',
+  ],
   '3.1.3': [
     'Beranda: kartu Amaliyah Majelis Fadzkuruuni ada di urutan paling depan',
     'Beranda: kartu geser di HP tidak lagi menempel ke pinggir layar',

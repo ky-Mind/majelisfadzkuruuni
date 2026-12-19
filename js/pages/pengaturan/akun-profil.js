@@ -334,6 +334,7 @@ document.addEventListener('click', (x) => {
           .delete()
           .catch(() => {});
         await u.delete();
+        window.fbKeluar && fbKeluar();
         FBU = null;
         S.foto = null;
         S.nm = '';

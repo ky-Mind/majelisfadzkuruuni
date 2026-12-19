@@ -685,8 +685,10 @@ addEventListener('keydown', (e) => {
   }
   if ((k == 'ArrowLeft' || k == 'ArrowRight') && $('#kzk') && !$('#kzk').hidden) {
     e.preventDefault();
+    /* Jamaah yang mengikuti pengajar: panah tidak memutus (halaman tetap mengikuti pengajar) */
+    if (kJamaahTerkunci()) return kKitabTerkunciInfo();
     const c = S.kzk || {};
-    return kKitab({ n: (c.n || 1) + (k == 'ArrowLeft' ? 1 : -1) });
+    return kKitab({ n: (c.n || 1) + (k == 'ArrowLeft' ? 1 : -1) }, kPengajarKitab() ? 0 : 1);
   }
   if (k == '?') {
     e.preventDefault();
@@ -822,6 +824,9 @@ async function kelasMasuk(id, paksaLK) {
         tr.detach().forEach((el) => el.parentNode && el.parentNode.removeChild(el));
       })
       .on(L.RoomEvent.ParticipantConnected, ub)
+      /* Pengajar: jamaah baru tersambung langsung menerima posisi kitab terakhir */
+      .on(L.RoomEvent.ParticipantConnected, () => setTimeout(() => KR && KR.room === R && kKitabSiarUlang(), 800))
+      .on(L.RoomEvent.DataReceived, (payload, p, kind, topik) => KR && KR.room === R && kDataTerima(payload, p, topik))
       .on(L.RoomEvent.ParticipantDisconnected, ub)
       .on(L.RoomEvent.ActiveSpeakersChanged, ub)
       .on(L.RoomEvent.ParticipantAttributesChanged, ub)
@@ -1237,21 +1242,62 @@ function kKitabPetunjuk() {
   st.append(h);
   setTimeout(() => h.remove(), 7000);
 }
-/* KIKUT: jamaah mengikuti halaman pengajar (bawaan ya; berhenti bila jamaah membalik sendiri). KPENG: posisi terakhir
-   dari pengajar */
+/* KIKUT: jamaah mengikuti halaman pengajar (bawaan ya; berhenti hanya bila jamaah sengaja mengetuk tombol halaman atau
+   memilih kitab, bukan karena geser/cubit/panah). KPENG: posisi terakhir dari pengajar.
+   KGBEBAS: pengajar memilih "Kitab bebas" (jamaah boleh membaca sendiri); bila tidak, jamaah selalu dikembalikan ke
+   halaman pengajar setiap kali pengajar bergerak. KBEBASP: pilihan "Kitab bebas" milik pengajar sendiri. */
 let KIKUT = true,
   KPENG = null,
-  KKIRIM = 0;
+  KGBEBAS = false,
+  KBEBASP = null,
+  KKSEQ = 0;
 const kPengajarKitab = () => !!(KR && KR.admin);
+const kKursorIkut = () => S.kzkursor !== false;
+/* Gulir panel kitab ke rasio 0..1 (posisi gulir pengajar) */
+function kKitabGulirKe(sy) {
+  const b = $('#kzk .kzkb');
+  if (!b || sy == null || !isFinite(sy)) return;
+  const atur = () => {
+    const m = b.scrollHeight - b.clientHeight;
+    if (m > 0) b.scrollTop = Math.round(Math.max(0, Math.min(1, sy)) * m);
+  };
+  atur();
+  const im = b.querySelector('img');
+  if (im && !im.complete) im.addEventListener('load', atur, { once: true });
+}
+/* Rasio gulir panel kitab (0..1) */
+function kKitabGulirRasio() {
+  const b = $('#kzk .kzkb');
+  if (!b) return 0;
+  const m = b.scrollHeight - b.clientHeight;
+  return m > 0 ? Math.round((b.scrollTop / m) * 1000) / 1000 : 0;
+}
 function kKitabDariPengajar(k) {
+  if (kPengajarKitab()) {
+    /* Pengajar: pulihkan pilihan "Kitab bebas" dari dokumen kelas sekali saja */
+    if (KBEBASP == null) KBEBASP = !!(k && k.bebas);
+    return;
+  }
+  KGBEBAS = !!(k && k.bebas);
+  const lama = KPENG;
   KPENG = k && k.id ? k : null;
-  if (kPengajarKitab()) return;
+  /* Pesan lama (mis. snapshot Firestore yang tertinggal dari pesan LiveKit) tidak boleh memundurkan halaman */
+  if (KPENG && lama && lama.id && (lama.t || 0) > (KPENG.t || 0)) KPENG = lama;
+  if (KPENG && lama && lama.diberitahu) KPENG.diberitahu = 1;
+  if (KPENG && !KGBEBAS) {
+    KIKUT = true;
+    KBEBAS = false;
+  }
   const el = $('#kzk');
   if (KPENG && KIKUT) {
     const c = S.kzk || {};
     if (el && !el.hidden) {
-      if (!KBEBAS && (c.id != KPENG.id || c.j != KPENG.j || c.n != KPENG.n))
-        kKitab({ id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 }, 1);
+      if (!KBEBAS && (c.id != KPENG.id || c.j != (KPENG.j || 0) || c.n != (KPENG.n || 1)))
+        kKitab({ id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 }, 1).then(() => kKitabGulirKe(KPENG && KPENG.sy));
+      else {
+        kKitabGulirKe(KPENG.sy);
+        kKitabIkutTombol();
+      }
     } else {
       S.kzk = { id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 };
       if (!KPENG.tutup && el && !$('#kz.dgkitab') && !KPENG.diberitahu) {
@@ -1261,51 +1307,138 @@ function kKitabDariPengajar(k) {
     }
   } else if (el && !el.hidden) kKitabIkutTombol();
 }
-/* Tombol di kepala panel: pengajar = "Dibagikan ke jamaah"; jamaah = "Mengikuti pengajar" / "Ikuti pengajar" */
+/* Tombol di kepala panel: pengajar = "Dibagikan" + "Kitab bebas"; jamaah = "Mengikuti pengajar" / "Ikuti pengajar" +
+   "Ikuti kursor"; pita "Kembali ikuti pengajar" saat jamaah membaca sendiri */
 function kKitabIkutTombol() {
-  const b = $('#kzkikut');
+  const b = $('#kzkikut'),
+    bb = $('#kzkbebas'),
+    bk = $('#kzkkursor'),
+    kb = $('#kzkbali'),
+    lain = $('#kzk .kzklain');
   if (!b) return;
   if (kPengajarKitab()) {
     b.hidden = false;
     b.className = 'kzki on';
     b.innerHTML = `${ic('share', 14)}<span>Dibagikan</span>`;
     b.title = 'Halaman yang kamu buka ikut tampil di layar jamaah';
+    if (bb) {
+      bb.hidden = false;
+      bb.className = 'kzki' + (KBEBASP ? ' on' : '');
+      bb.innerHTML = `${ic('lib', 14)}<span>Kitab bebas: ${KBEBASP ? 'ya' : 'tidak'}</span>`;
+      bb.title = KBEBASP
+        ? 'Jamaah boleh membaca halaman atau kitab lain sendiri'
+        : 'Jamaah selalu mengikuti halaman kitab yang kamu buka';
+    }
+    if (bk) bk.hidden = true;
+    if (kb) kb.hidden = true;
     return;
   }
+  if (bb) bb.hidden = true;
   b.hidden = !KPENG;
   b.className = 'kzki' + (KIKUT ? ' on' : '');
   b.innerHTML = KIKUT
     ? `${ic('check', 14)}<span>Mengikuti pengajar</span>`
     : `${ic('users', 14)}<span>Ikuti pengajar</span>`;
   b.title = KIKUT
-    ? 'Halaman mengikuti pengajar. Membalik sendiri akan berhenti mengikuti.'
+    ? 'Halaman mengikuti pengajar. Mengetuk tombol halaman akan berhenti mengikuti.'
     : 'Kembali ke halaman yang dibuka pengajar';
+  if (bk) {
+    bk.hidden = !KPENG;
+    bk.className = 'kzki' + (kKursorIkut() ? ' on' : '');
+    bk.innerHTML = `${ic('panah', 14)}<span>Ikuti kursor</span>`;
+    bk.title = kKursorIkut() ? 'Penunjuk pengajar tampil di halaman kitab' : 'Penunjuk pengajar disembunyikan';
+    bk.setAttribute('aria-pressed', kKursorIkut() ? 'true' : 'false');
+  }
+  if (kb) kb.hidden = !(KPENG && KPENG.id && (!KIKUT || KBEBAS));
+  /* "Baca kitab lain sendiri" hanya ada bila pengajar memilih Kitab bebas */
+  if (lain) lain.hidden = !!(KPENG && KPENG.id) && !KGBEBAS && !KBEBAS;
 }
-/* Pengajar: kirim posisi kitab ke dokumen kelas (dijeda sebentar agar membalik cepat tidak memenuhi kuota tulis) */
-function kKitabKirim(c, tutup) {
-  if (!kPengajarKitab() || typeof FBD == 'undefined' || !FBD) return;
-  clearTimeout(KKIRIM);
-  const id = KR.id;
-  KKIRIM = setTimeout(
-    () => {
-      const u = { kitab: tutup ? { tutup: 1, t: Date.now() } : { id: c.id, j: c.j || 0, n: c.n || 1, t: Date.now() } };
-      if (!tutup && c.id != kKitabKelas()) {
-        u.kitabKelas = c.id;
-        const k = (KELAS || []).find((x) => x.id == id);
-        if (k) k.kitabKelas = c.id;
-      }
-      FBD.collection('kelas')
-        .doc(id)
-        .update(u)
-        .catch(() => {});
-    },
-    tutup ? 0 : 500
-  );
+/* ---------- Pengajar menyiarkan posisi kitab ----------
+   Satu pintu: kKitabSiar({id, j, n, sy} | {tutup:1}).
+   - LiveKit: langsung lewat publishData (topik 'kitab', andal) agar jamaah berpindah seketika.
+   - Firestore: kelas/{id}.kitab ditulis paling sering 1×/detik (keadaan terakhir selalu tertulis), untuk jamaah yang
+     baru masuk dan untuk mode mesh (tanpa LiveKit).
+   Pesan: {id, j, n, sy (rasio gulir 0..1), bebas, t} atau {tutup:1, bebas, t}. */
+const KSIAR = { tw: 0, tm: 0, akhir: null, galat: 0 };
+function kKirimData(topik, m, andal) {
+  const R = KR && KR.room,
+    lp = R && R.localParticipant;
+  if (!lp || typeof lp.publishData != 'function' || KR.mode == 'mesh') return;
+  try {
+    const p = lp.publishData(new TextEncoder().encode(JSON.stringify(m)), { reliable: !!andal, topic: topik });
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
 }
+function kKitabTulis() {
+  KSIAR.tm = 0;
+  const m = KSIAR.akhir;
+  if (!m || !KR || !kPengajarKitab() || typeof FBD == 'undefined' || !FBD) return;
+  KSIAR.tw = Date.now();
+  const id = KR.id,
+    u = { kitab: m };
+  if (m.id && m.id != kKitabKelas()) {
+    u.kitabKelas = m.id;
+    const k = (KELAS || []).find((x) => x.id == id);
+    if (k) k.kitabKelas = m.id;
+  }
+  FBD.collection('kelas')
+    .doc(id)
+    .update(u)
+    .catch((e) => {
+      if (KSIAR.galat++) return;
+      toast('Posisi kitab gagal dikirim ke jamaah' + (e && e.code ? ' (' + e.code + ')' : '') + '. Periksa internet.');
+    });
+}
+function kKitabSiar(st) {
+  if (!kPengajarKitab() || !st) return;
+  const t = Date.now(),
+    m = st.tutup
+      ? { tutup: 1, bebas: !!KBEBASP, t }
+      : {
+          id: st.id,
+          j: st.j || 0,
+          n: st.n || 1,
+          sy: Math.round(Math.max(0, Math.min(1, +st.sy || 0)) * 1000) / 1000,
+          bebas: !!KBEBASP,
+          t,
+        };
+  KSIAR.akhir = m;
+  kKirimData('kitab', m, true);
+  clearTimeout(KSIAR.tm);
+  KSIAR.tm = setTimeout(kKitabTulis, st.tutup ? 0 : Math.max(0, 1000 - (t - KSIAR.tw)));
+}
+/* Dipakai juga oleh pembaca kitab penuh (js/pages/kitab.js): pengajar yang membalik/menggulir di #/kitab ikut tersiar.
+   Panel kelas pengajar ikut dicatat agar saat dibuka lagi menunjukkan halaman yang sama. */
+function kKitabSiarLuar(st) {
+  if (!kPengajarKitab() || !st || !st.id) return;
+  S.kzk = { id: st.id, j: st.j || 0, n: st.n || 1 };
+  kKitabSiar(st);
+}
+/* Pengajar: kirim ulang keadaan terakhir (untuk jamaah yang baru tersambung) */
+function kKitabSiarUlang() {
+  if (kPengajarKitab() && KSIAR.akhir) kKirimData('kitab', Object.assign({}, KSIAR.akhir, { t: Date.now() }), true);
+}
+/* Jamaah: pesan data dari LiveKit (topik 'kitab' dan 'kpn'), hanya dari peserta berperan ustaz */
+function kDataTerima(payload, p, topik) {
+  if (kPengajarKitab() || (topik != 'kitab' && topik != 'kpn')) return;
+  if (p && (p.attributes || {}).peran != 'ustaz') return;
+  let m = null;
+  try {
+    m = JSON.parse(new TextDecoder().decode(payload));
+  } catch (e) {
+    return;
+  }
+  if (!m || typeof m != 'object') return;
+  if (topik == 'kitab') kKitabDariPengajar(m);
+  else kPenunjukTerima(m);
+}
+/* ubah: perubahan {id, j, n}; dariPengajar: 1 bila mengikuti pengajar (tidak memutus "Mengikuti pengajar").
+   Perubahan lain oleh jamaah (tombol halaman, nomor halaman, pilih kitab/juz) = sengaja membaca sendiri. */
 async function kKitab(ubah, dariPengajar) {
   if (ubah && !dariPengajar && KPENG && !kPengajarKitab()) KIKUT = false;
   const el = $('#kzk');
   if (!el) return;
+  const seq = ++KKSEQ;
   const L = kKitabList();
   if (!L.length) {
     el.innerHTML = '<p class="mut">Kitab belum tersedia.</p>';
@@ -1322,6 +1455,8 @@ async function kKitab(ubah, dariPengajar) {
   try {
     k = await kitabAmbil(c.id);
   } catch (e) {}
+  /* Ada perintah yang lebih baru selama kitab dimuat: yang ini tidak perlu digambar */
+  if (seq != KKSEQ) return;
   const J = (k && k.juz) || [],
     j = J[c.j] || J[0];
   if (j && !J[c.j]) c.j = 0;
@@ -1331,11 +1466,12 @@ async function kKitab(ubah, dariPengajar) {
   const pilih = kunci
     ? `<button type="button" class="kzkt" data-kzkbesar title="Kitab kelas ini"><span class="kzkt1">${ic('book', 16)}<b>${esc(kKitabJudul(c.id))}</b></span><small class="kzkhal">Kitab kelas · hal. ${n}/${j ? j.halaman : 1}</small></button>`
     : `<select class="in" data-kzksel aria-label="Pilih kitab">${L.map((x) => `<option value="${x.id}"${x.id == c.id ? ' selected' : ''}>${esc(x.judul)}${x.id == kk ? ' (kitab kelas)' : ''}</option>`).join('')}</select>`;
-  el.innerHTML = `<div class="kzkh">${pilih}${J.length > 1 ? `<select class="in kzkj" data-kzkjuz aria-label="Pilih juz">${J.map((x, i) => `<option value="${i}"${i == c.j ? ' selected' : ''}>Juz ${x.no}</option>`).join('')}</select>` : ''}<button type="button" class="kzki" id="kzkikut" data-kzkikut hidden></button><button type="button" class="kzkx kzkmin" data-kzkecil aria-label="Kecilkan kitab" title="Kecilkan">${ic(el.classList.contains('kecil') ? 'besar' : 'kecil', 16)}</button><button type="button" class="kzkx" data-kzkitab aria-label="Tutup kitab" title="Tutup kitab">✕</button></div>
- <div class="kzkb" data-kzkgeser>${j ? `<img src="${pgUrl(j, n)}" alt="${esc(k.judul)} halaman ${n}" decoding="async">` : '<p class="mut">Kitab ini belum bisa dimuat. Periksa internet.</p>'}</div>
+  el.innerHTML = `<div class="kzkh">${pilih}${J.length > 1 ? `<select class="in kzkj" data-kzkjuz aria-label="Pilih juz">${J.map((x, i) => `<option value="${i}"${i == c.j ? ' selected' : ''}>Juz ${x.no}</option>`).join('')}</select>` : ''}<button type="button" class="kzki" id="kzkikut" data-kzkikut hidden></button><button type="button" class="kzki" id="kzkbebas" data-kzkbebas hidden></button><button type="button" class="kzki" id="kzkkursor" data-kzkkursor hidden></button><button type="button" class="kzkx kzkmin" data-kzkecil aria-label="Kecilkan kitab" title="Kecilkan">${ic(el.classList.contains('kecil') ? 'besar' : 'kecil', 16)}</button><button type="button" class="kzkx" data-kzkitab aria-label="Tutup kitab" title="Tutup kitab">✕</button></div>
+ <div class="kzkb" data-kzkgeser>${j ? `<img src="${pgUrl(j, n)}" alt="${esc(k.judul)} halaman ${n}" decoding="async"><i class="kzpn" id="kzpn" hidden></i>` : '<p class="mut">Kitab ini belum bisa dimuat. Periksa internet.</p>'}</div>
+ <div class="kzkbali" id="kzkbali" hidden><button type="button" class="sb" data-kzkikutlagi>${ic('users', 14)} Kembali ikuti pengajar</button></div>
  <div class="kzkf"><button type="button" class="btn s" data-kzkn="-1" ${n <= 1 ? 'disabled' : ''} aria-label="Halaman sebelumnya">${ic('back', 16)}</button><label class="kzkp"><input class="in" type="number" inputmode="numeric" min="1" max="${j ? j.halaman : 1}" value="${n}" data-kzkhal aria-label="Nomor halaman"><span>/ ${j ? j.halaman : 1}</span></label><button type="button" class="btn s" data-kzkn="1" ${j && n >= j.halaman ? 'disabled' : ''} aria-label="Halaman berikutnya">${ic('next', 16)}</button></div>${kk && !kPengajarKitab() ? `<div class="kzklain">${KBEBAS ? `<button type="button" class="sb" data-kzkkelas>${ic('book', 14)} Kembali ke kitab kelas</button>` : `<button type="button" class="sb" data-kzklain>Baca kitab lain sendiri</button>`}</div>` : ''}`;
   kKitabIkutTombol();
-  if (j) kKitabKirim(c);
+  if (j) kKitabSiar({ id: c.id, j: c.j, n: c.n, sy: 0 });
   /* Halaman berikutnya dimuat lebih dulu agar membalik terasa cepat */
   if (j && n < j.halaman) {
     const im = new Image();
@@ -1356,14 +1492,12 @@ function kKitabTampil(on) {
     z.classList.remove('kitabkecil');
     $$('.kzhint').forEach((h) => h.remove());
   }
-  if (on)
-    kKitab(
-      KPENG && KIKUT && !kPengajarKitab() && KPENG.id && !KBEBAS
-        ? { id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 }
-        : null,
-      1
+  if (on) {
+    const ikut = KPENG && KIKUT && !kPengajarKitab() && KPENG.id && !KBEBAS;
+    kKitab(ikut ? { id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 } : null, 1).then(
+      () => ikut && KPENG && kKitabGulirKe(KPENG.sy)
     );
-  else if (kPengajarKitab()) kKitabKirim(null, 1);
+  } else if (kPengajarKitab()) kKitabSiar({ tutup: 1 });
   kKitabAjak();
 }
 /* Kecilkan panel kitab: tinggal judul & nomor halaman (tetap mengikuti pengajar); ketuk lagi untuk membesarkan */
@@ -1399,22 +1533,39 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (t.closest('[data-kzklain]')) {
+    if (!KGBEBAS && KPENG) return toast('Pengajar meminta semua jamaah mengikuti kitab yang sama');
     KBEBAS = true;
     KIKUT = false;
     return kKitab();
   }
-  if (t.closest('[data-kzkkelas]')) {
+  if (t.closest('[data-kzkkelas]') || t.closest('[data-kzkikutlagi]')) {
     KBEBAS = false;
     KIKUT = true;
     return kKitab(
       KPENG && KPENG.id ? { id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 } : { id: kKitabKelas(), j: 0, n: 1 },
       1
-    );
+    ).then(() => KPENG && kKitabGulirKe(KPENG.sy));
   }
   if (t.closest('[data-kzkikut]')) {
     if (kPengajarKitab()) return toast('Halaman kitab yang kamu buka ikut tampil di layar jamaah');
     KIKUT = !KIKUT;
-    if (KIKUT && KPENG && KPENG.id) return kKitab({ id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 }, 1);
+    if (KIKUT && KPENG && KPENG.id)
+      return kKitab({ id: KPENG.id, j: KPENG.j || 0, n: KPENG.n || 1 }, 1).then(() => kKitabGulirKe(KPENG.sy));
+    return kKitabIkutTombol();
+  }
+  if (t.closest('[data-kzkbebas]')) {
+    if (!kPengajarKitab()) return;
+    KBEBASP = !KBEBASP;
+    toast(KBEBASP ? 'Kitab bebas: jamaah boleh membaca sendiri' : 'Semua jamaah mengikuti halaman kitabmu');
+    kKitabIkutTombol();
+    const c = S.kzk || {};
+    return kKitabSiar(c.id ? { id: c.id, j: c.j, n: c.n, sy: kKitabGulirRasio() } : { tutup: 1 });
+  }
+  if (t.closest('[data-kzkkursor]')) {
+    S.kzkursor = !kKursorIkut();
+    save();
+    if (!S.kzkursor) kPenunjukSembunyi();
+    toast(S.kzkursor ? 'Penunjuk pengajar ditampilkan' : 'Penunjuk pengajar disembunyikan');
     return kKitabIkutTombol();
   }
   if (t.closest('[data-kzorang]')) {
@@ -1443,6 +1594,14 @@ document.addEventListener('change', (e) => {
   if (t.matches('[data-kzkjuz]')) return kKitab({ j: +t.value, n: 1 });
   if (t.matches('[data-kzkhal]')) return kKitab({ n: +t.value || 1 });
 });
+/* Jamaah yang sedang mengikuti pengajar: geser & panah tidak membalik halaman (agar tidak terlepas tanpa sengaja) */
+const kJamaahTerkunci = () => !kPengajarKitab() && KIKUT && !KBEBAS && !!(KPENG && KPENG.id);
+let KTKINFO = 0;
+function kKitabTerkunciInfo() {
+  if (Date.now() - KTKINFO < 8000) return;
+  KTKINFO = Date.now();
+  toast('Halaman mengikuti pengajar. Ketuk tombol halaman di bawah untuk membaca sendiri.');
+}
 /* Geser kiri/kanan pada halaman kitab = balik halaman (kitab Arab: geser ke kanan = halaman berikutnya) */
 /* ---------- Cubit untuk memperbesar: halaman kitab di panel kelas, dan video/layar di panggung ----------
    Dua jari = perbesar/perkecil (1–5×) dengan titik di antara jari tetap di tempat; satu jari = geser saat diperbesar;
@@ -1622,8 +1781,10 @@ const kCubitReset = (w) => {
       const dx = e.changedTouches[0].clientX - x0;
       x0 = null;
       if (Math.abs(dx) < 50) return;
+      /* Geser tidak memutus "Mengikuti pengajar": selama mengikuti, geser diabaikan */
+      if (kJamaahTerkunci()) return kKitabTerkunciInfo();
       const c = S.kzk || {};
-      kKitab({ n: (c.n || 1) + (dx > 0 ? 1 : -1) });
+      kKitab({ n: (c.n || 1) + (dx > 0 ? 1 : -1) }, kPengajarKitab() ? 0 : 1);
     },
     { passive: true }
   );
@@ -2328,6 +2489,7 @@ const KPN = { x: 0, y: 0, t: 0, tekan: false };
       KPN.y = (e.clientY - r.top) / r.height;
       KPN.t = performance.now();
       if (n == 'pointerdown') KPN.tekan = true;
+      kPenunjukSiar(KPN.x, KPN.y, (S.kzk || {}).n || 1);
     },
     { passive: true, capture: true }
   )
@@ -2335,6 +2497,81 @@ const KPN = { x: 0, y: 0, t: 0, tekan: false };
 ['pointerup', 'pointercancel'].forEach((n) =>
   document.addEventListener(n, () => (KPN.tekan = false), { passive: true, capture: true })
 );
+/* ---------- Penunjuk pengajar untuk jamaah ----------
+   Pengajar: posisi kursor/sentuhan di halaman kitab (panel kelas atau pembaca kitab penuh) dikirim ±15×/detik lewat
+   LiveKit publishData (topik 'kpn', tidak andal = cepat). Pesan: {x, y (0..1 terhadap gambar halaman), id, j, n, t}.
+   Mode mesh tidak mengirim penunjuk (hanya halaman & gulir lewat Firestore).
+   Jamaah: titik lembut di atas halaman yang sama, pudar setelah 1,5 detik diam; "Ikuti kursor" (S.kzkursor) =
+   titik tampil dan panel menggulir agar titik tetap terlihat. */
+let KPNKIRIM = 0;
+function kPenunjukSiar(x, y, n, st) {
+  if (!kPengajarKitab() || !KR || KR.mode == 'mesh') return;
+  const now = Date.now();
+  if (now - KPNKIRIM < 66) return;
+  KPNKIRIM = now;
+  const c = st || S.kzk || {};
+  kKirimData(
+    'kpn',
+    {
+      x: Math.round(Math.max(0, Math.min(1, x)) * 1000) / 1000,
+      y: Math.round(Math.max(0, Math.min(1, y)) * 1000) / 1000,
+      id: c.id,
+      j: c.j || 0,
+      n: n || c.n || 1,
+      t: now,
+    },
+    false
+  );
+}
+let KPNPUDAR = 0;
+function kPenunjukSembunyi() {
+  const d = $('#kzpn');
+  if (d) {
+    d.classList.remove('on');
+    d.hidden = true;
+  }
+}
+function kPenunjukTerima(m) {
+  if (!kKursorIkut() || KBEBAS || !KIKUT) return kPenunjukSembunyi();
+  const c = S.kzk || {},
+    el = $('#kzk');
+  if (!el || el.hidden || m.id != c.id || (m.j || 0) != (c.j || 0) || (m.n || 1) != (c.n || 1)) return;
+  const b = el.querySelector('.kzkb'),
+    im = b && b.querySelector('img'),
+    d = $('#kzpn');
+  if (!im || !d || !im.complete || !im.naturalWidth) return;
+  const br = b.getBoundingClientRect(),
+    ir = im.getBoundingClientRect(),
+    x = ir.left - br.left + b.scrollLeft + Math.max(0, Math.min(1, +m.x || 0)) * ir.width,
+    y = ir.top - br.top + b.scrollTop + Math.max(0, Math.min(1, +m.y || 0)) * ir.height;
+  d.hidden = false;
+  d.style.transform = `translate(${x}px, ${y}px)`;
+  d.classList.add('on');
+  clearTimeout(KPNPUDAR);
+  KPNPUDAR = setTimeout(() => d.classList.remove('on'), 1500);
+  /* Jaga titik tetap terlihat di panel */
+  const tepi = 40;
+  if (y < b.scrollTop + tepi || y > b.scrollTop + b.clientHeight - tepi)
+    b.scrollTop = Math.max(0, y - b.clientHeight / 2);
+}
+/* Pengajar menggulir panel kitab: rasio gulir ikut tersiar (dijeda ±150 ms) */
+{
+  let tg = 0;
+  document.addEventListener(
+    'scroll',
+    (e) => {
+      const b = e.target;
+      if (!kPengajarKitab() || !b || !b.matches || !b.matches('#kzk .kzkb')) return;
+      if (tg) return;
+      tg = setTimeout(() => {
+        tg = 0;
+        const c = S.kzk || {};
+        if (c.id) kKitabSiar({ id: c.id, j: c.j, n: c.n, sy: kKitabGulirRasio() });
+      }, 150);
+    },
+    { passive: true, capture: true }
+  );
+}
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-kkursor]')) return;
   const L = Object.keys(KPN_NAMA);

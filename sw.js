@@ -1,4 +1,4 @@
-const V = 'fz-v302',
+const V = 'fz-v303',
   A = [
     './',
     'index.html',
@@ -158,7 +158,9 @@ self.addEventListener('activate', (e) => {
       .then((k) =>
         Promise.all(
           k
-            .filter((x) => x != V && x != 'fz-data' && x != 'fz-off' && x != 'fz-font' && x != 'fz-mushaf')
+            .filter(
+              (x) => x != V && x != 'fz-data' && x != 'fz-off' && x != 'fz-font' && x != 'fz-fb' && x != 'fz-mushaf'
+            )
             .map((x) => caches.delete(x))
         )
       )
@@ -261,6 +263,26 @@ self.addEventListener('fetch', (e) => {
         .catch(() => caches.match(r).then((h) => h || Response.error()))
     );
     return;
+  }
+  /* Pustaka akun (Firebase) disimpan setelah pertama dimuat: aplikasi tetap mengenali akun yang masuk saat offline */
+  {
+    const fu = new URL(r.url);
+    if (fu.hostname == 'www.gstatic.com' && fu.pathname.startsWith('/firebasejs/')) {
+      e.respondWith(
+        caches.match(r).then(
+          (h) =>
+            h ||
+            fetch(r).then((n) => {
+              if (n.ok || n.type == 'opaque') {
+                const c = n.clone();
+                caches.open('fz-fb').then((x) => x.put(r, c));
+              }
+              return n;
+            })
+        )
+      );
+      return;
+    }
   }
   /* Huruf dari Google Fonts (mis. Amiri, huruf Arab bawaan) disimpan setelah pertama dimuat agar tetap tampil tanpa
      internet */

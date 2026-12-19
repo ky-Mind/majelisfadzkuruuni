@@ -107,7 +107,7 @@ P.bacaan = (t, i, j) => {
               .map((l) => `<div class="ar2">${l}</div>`)
               .join('')
           : ''
-      }<div id="ref"></div>${x[2] ? `<p class="tr" style="margin:8px 0 0">${x[2]}</p>` : ''}${x[3] == '#/tasbih' ? `<a class="btn s" style="display:inline-block;margin-top:10px" href="#/tasbih">Buka penghitung tasbih</a>` : ''}</div>${KOREKSI}${bacaanNav(t, i, j)}`,
+      }<div id="ref"></div>${x[2] ? `<p class="tr" style="margin:8px 0 0">${x[2]}</p>` : ''}${x[3] == '#/tasbih' ? `<button class="btn s" style="display:inline-flex;align-items:center;gap:8px;margin-top:10px" data-tslay>${ic('count', 16)}<span>${S.ft === false ? 'Tampilkan tasbih melayang' : 'Tasbih melayang sudah tampil'}</span></button>` : ''}</div>${KOREKSI}${bacaanNav(t, i, j)}`,
     init() {
       const m = (x[3] || '').match(/quran\/(\d+)\/(\d+)/);
       if (m)
