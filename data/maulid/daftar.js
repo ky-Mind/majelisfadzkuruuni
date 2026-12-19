@@ -18,5 +18,6 @@ const MAULID_DAFTAR=[
  {id:'birasulillah-wal-badawi',majelis:'sholawat',judul:'Birasulillah wal Badawi',arab:'بِرَسُوْلِ اللهِ وَالْبَدَوِيْ',ket:'Qasidah tawassul & sholawat · 14 bait',bagian:1,berkas:'data/sholawat/birasulillah-wal-badawi.js',rute:'#/shf/birasulillah-wal-badawi'},
  {id:'ya-ayyuhan-nabi',majelis:'sholawat',judul:'Ya Ayyuhan Nabi',arab:'يَا أَيُّهَا النَّبِيُّ',ket:'Qasidah sholawat · 8 bait',bagian:1,berkas:'data/sholawat/ya-ayyuhan-nabi.js',rute:'#/shf/ya-ayyuhan-nabi'},
  {id:'ya-makkah',majelis:'sholawat',judul:'Ya Makkah',arab:'يَا مَكَّةُ',ket:'Qasidah kerinduan pada Tanah Haram · 11 bait',bagian:1,berkas:'data/sholawat/ya-makkah.js',rute:'#/shf/ya-makkah'},
+ {id:'qad-kafani',majelis:'sholawat',judul:'Qad Kafani',arab:'قَدْ كَفَانِيْ',ket:'Allâhu Allâh · qasidah munajat · 9 bait',bagian:1,berkas:'data/sholawat/qad-kafani.js',rute:'#/shf/qad-kafani'},
  {id:'khobbiri',majelis:'sholawat',judul:'Khobbiri',arab:'خَبِّرِيْ',ket:'Qasidah kerinduan kepada Nabi · 7 bait',bagian:1,berkas:'data/sholawat/khobbiri.js',rute:'#/shf/khobbiri'}];
 const SHOLAWAT_FZ=()=>MAULID_DAFTAR.filter(m=>m.majelis=='sholawat').map(m=>({...m,di:'sholawat'}));

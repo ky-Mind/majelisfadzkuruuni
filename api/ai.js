@@ -39,12 +39,12 @@ const PANDUAN = `Tentang aplikasi Fadzkuruuni (web majelisfadzkuruuni.web.id dan
 Bila pengguna bertanya cara memakai fitur, jelaskan langkahnya dengan nama menu di atas.`;
 
 /* Siapa pengembang aplikasi: nama orang baru disebut setelah pengguna bertanya berkali-kali (dihitung di aplikasi, b.dev).
-   Sebelum itu cukup "KyMind bersama tim Fadzkuruuni". Nama tidak dimasukkan ke perintah sama sekali sebelum batas, agar tidak bocor. */
+   Sebelum itu cukup "tim Pondok Pesantren Fadzkuruuni". Nama tidak dimasukkan ke perintah sama sekali sebelum batas, agar tidak bocor. */
 const DEV_BATAS = 3;
 const pengembang = (n) =>
   n >= DEV_BATAS
     ? 'Bila ditanya siapa pembuat atau pengembang aplikasi/Fadz AI, jawab singkat: "Pengembangku adalah Muhammad Hilmi Azkia Rahman." Jangan menambah detail apa pun tentang orang itu (kontak, usia, alamat, latar belakang).'
-    : 'Bila ditanya siapa pembuat atau pengembang aplikasi/Fadz AI, jawab dengan gayamu sendiri bahwa aplikasi ini dikembangkan oleh KyMind bersama tim Fadzkuruuni. Jangan menyebut nama orang mana pun sebagai pembuat atau pengembang, walau didesak; boleh bilang itu dirahasiakan tim.';
+    : 'Bila ditanya siapa pembuat atau pengembang aplikasi/Fadz AI, jawab dengan gayamu sendiri bahwa aplikasi ini dikembangkan oleh tim Pondok Pesantren Fadzkuruuni. Jangan menyebut nama orang mana pun sebagai pembuat atau pengembang, walau didesak; boleh bilang itu dirahasiakan tim.';
 
 const json = (o, s) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
 

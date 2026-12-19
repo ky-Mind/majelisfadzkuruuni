@@ -48,8 +48,6 @@ const TATA_BAWAAN = {
   bawaan: {},
   urutU: {},
   teks: {},
-  /* Watermark pembuat "KyMind" di layar pembuka aplikasi Android (diatur admin: Tampilan › Layar pembuka) */
-  tanda: true,
   /* Rekening donasi di Dukung kami (diatur admin: Tampilan › Rekening donasi); null = daftar BANK di js/pages/dukung.js.
      Bentuk: [{ nama, nomor, paket }] */
   rekening: null,
@@ -198,14 +196,10 @@ async function tataAmbil(paksa) {
   } catch (e) {}
 }
 tataBawaan();
-/* Kirim pilihan watermark pembuat ke aplikasi Android (disimpan di HP, dipakai di layar pembuka berikutnya). APK lama
-   tanpa aturTanda dilewati. */
-function tandaKirim() {
-  try {
-    if (!TPRATINJAU && window.FadzAndroid && FadzAndroid.aturTanda) FadzAndroid.aturTanda(TATA.tanda !== false);
-  } catch (e) {}
-}
-tandaKirim();
+/* Watermark pembuat di layar pembuka sudah dihapus. APK 2.6.39–2.6.42 masih memasangnya sendiri: matikan di sana. */
+try {
+  if (!TPRATINJAU && window.FadzAndroid && FadzAndroid.aturTanda) FadzAndroid.aturTanda(false);
+} catch (e) {}
 /* Data untuk dashboard admin (dibaca dari iframe pratinjau, sama asal) */
 if (TPRATINJAU)
   window.TATAINFO = {

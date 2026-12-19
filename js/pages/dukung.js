@@ -94,7 +94,7 @@ P.dukung = () => ({
   html:
     head('Dukung kami', 'back') +
     `<div class="card dkh"><span class="dki">${ic('heart', 26)}</span><b>Bantu Fadzkuruuni terus berkembang</b>
-<p class="mut">Fadzkuruuni gratis dan tanpa iklan, dikembangkan oleh <a class="kym" href="kymind/"><b>KyMind</b></a> bersama tim Pondok Pesantren Fadzkuruuni. Dukunganmu dipakai untuk biaya server dan Fadz AI, membuat fitur-fitur baru, dan menyemangati pengembang agar terus memperbaiki aplikasi ini.</p></div>
+<p class="mut">Fadzkuruuni gratis dan tanpa iklan, dikembangkan oleh tim Pondok Pesantren Fadzkuruuni. Dukunganmu dipakai untuk biaya server dan Fadz AI, membuat fitur-fitur baru, dan menyemangati pengembang agar terus memperbaiki aplikasi ini.</p></div>
 <h3 class="sec">Donasi untuk pengembangan</h3>
 <div class="list">${rekeningDonasi()
       .map(
