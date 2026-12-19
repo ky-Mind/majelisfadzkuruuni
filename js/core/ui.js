@@ -161,15 +161,9 @@ document.addEventListener('click', (e) => {
     ganti = lama && !lama.hidden;
   if (P1) P1.hidden = i != 0;
   if (P2) P2.hidden = i != 1;
-  /* Isi baru meluncur pelan dari arah tombol yang dipilih (Umum dari kanan, Fadzkuruuni dari kiri) */
+  /* Isi baru muncul lembut (memudar masuk singkat), tanpa geser */
   if (ganti && baru && baru.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-    baru.animate(
-      [
-        { opacity: 0, transform: `translateX(${i == 1 ? 26 : -26}px)` },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-    );
+    baru.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
 });
 /* Pilihan Fadzkuruuni | Umum selalu diingat: isi tab yang dipasang ulang (pindah tab Wirid ↔ Doa, geser, pratinjau
    geser) mengikuti pilihan terakhir */

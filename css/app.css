@@ -3732,21 +3732,12 @@ input[type='range'] {
 
 /* Masuk: seluruh halaman bergeser pendek (tanpa memudar, lihat masuk() di js/router.js) */
 #view.ent {
-  animation: entKanan 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: entLembut 0.22s ease-out both;
 }
-#view.ent.entb {
-  animation-name: entKiri;
-}
-@keyframes entKanan {
+/* Halaman baru muncul lembut di tempat (memudar masuk singkat), tanpa geser dan tanpa bayangan halaman lama */
+@keyframes entLembut {
   from {
-    transform: translate3d(22px, 0, 0);
-    opacity: 0.55;
-  }
-}
-@keyframes entKiri {
-  from {
-    transform: translate3d(-22px, 0, 0);
-    opacity: 0.55;
+    opacity: 0.45;
   }
 }
 /* Keluar bertahap sebelum pindah halaman */
@@ -11607,57 +11598,6 @@ button.srw {
 }
 .kzk.kecil .kzkbali {
   display: none;
-}
-/* Pindah halaman lewat ketukan (js/router.js, data-vtt): halaman lama bergeser sedikit ke kiri sambil memudar, halaman baru
-   meluncur dari kanan dengan perlambatan halus. Kembali: arah sebaliknya. Bagian lain (menu bawah, tasbih) diam. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-html[data-vtt]::view-transition-image-pair(page) {
-  isolation: auto;
-}
-html[data-vtt]::view-transition-old(page),
-html[data-vtt]::view-transition-new(page) {
-  mix-blend-mode: normal;
-  height: 100%;
-  overflow: clip;
-}
-html[data-vtt='fwd']::view-transition-old(page) {
-  animation: vtt-kiri-keluar 0.3s cubic-bezier(0.4, 0, 0.6, 1) both;
-}
-html[data-vtt='fwd']::view-transition-new(page) {
-  animation: vtt-kanan-masuk 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-html[data-vtt='back']::view-transition-old(page) {
-  animation: vtt-kanan-keluar 0.3s cubic-bezier(0.4, 0, 0.6, 1) both;
-}
-html[data-vtt='back']::view-transition-new(page) {
-  animation: vtt-kiri-masuk 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes vtt-kiri-keluar {
-  to {
-    opacity: 0;
-    transform: translateX(-12%);
-  }
-}
-@keyframes vtt-kanan-keluar {
-  to {
-    opacity: 0;
-    transform: translateX(12%);
-  }
-}
-@keyframes vtt-kanan-masuk {
-  from {
-    opacity: 0;
-    transform: translateX(18%);
-  }
-}
-@keyframes vtt-kiri-masuk {
-  from {
-    opacity: 0;
-    transform: translateX(-18%);
-  }
 }
 /* Pilihan berbentuk tombol (Fadzkuruuni | Umum, pilihan bersegmen): warna aktif berpindah halus, bukan berkedip */
 .pbar button,
