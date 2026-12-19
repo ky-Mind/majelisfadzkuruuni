@@ -1,3 +1,13 @@
+/* Jarak aman tepi layar (poni/bilah navigasi). Di aplikasi Android bilah status & navigasi sudah diberi ruang sendiri oleh
+   aplikasi, jadi di sana 0: tanpa ini sebagian HP (mis. Oppo CPH2371) mendapat celah kosong ganda di bawah menu. */
+:root {
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+}
+html.android {
+  --sab: 0px;
+  --sat: 0px;
+}
 /* css/app.css - Gaya utama Fadzkuruuni
    Urutan: 1 token · 2 dasar · 3 kerangka (nav & view) · 4 tipografi · 5 komponen · 6 halaman khusus · 7 responsif · 8 aksesibilitas */
 
@@ -146,7 +156,7 @@ audio {
   display: flex;
   background: var(--card);
   border-top: 1px solid var(--line);
-  padding: 8px 4px calc(6px + env(safe-area-inset-bottom));
+  padding: 8px 4px calc(6px + var(--sab));
   backdrop-filter: blur(10px);
 }
 #nav a {
@@ -1033,7 +1043,7 @@ textarea.in {
   width: 100%;
   max-width: 560px;
   margin: 0 auto;
-  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  padding: 18px 16px calc(18px + var(--sab));
   background: var(--card);
   border-radius: 14px 14px 0 0;
   animation: up 0.2s ease;
@@ -1096,7 +1106,7 @@ textarea.in {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(64px + env(safe-area-inset-bottom));
+  bottom: calc(64px + var(--sab));
   z-index: 6;
   display: flex;
   align-items: center;
@@ -1136,7 +1146,7 @@ textarea.in {
 #ftb {
   position: fixed;
   right: 14px;
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(76px + var(--sab));
   z-index: 9;
   display: flex;
 }
@@ -1639,7 +1649,7 @@ html,
 .kfull .kfo {
   position: fixed;
   z-index: 16;
-  top: calc(10px + env(safe-area-inset-top));
+  top: calc(10px + var(--sat));
   left: 50%;
   display: flex;
   align-items: center;
@@ -1722,7 +1732,7 @@ html,
   cursor: pointer;
 }
 .ksh-b {
-  padding: 4px 16px calc(18px + env(safe-area-inset-bottom));
+  padding: 4px 16px calc(18px + var(--sab));
   overflow-y: auto;
 }
 .ksh-l {
@@ -2181,10 +2191,10 @@ html,
     display: none;
   }
   body.subhal #ftb {
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(16px + var(--sab));
   }
   body.subhal .pl {
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(16px + var(--sab));
   }
 }
 
@@ -2337,10 +2347,10 @@ html,
   }
 }
 .full .pl {
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + var(--sab));
 }
 .full #ftb {
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + var(--sab));
 }
 .full #nav {
   display: none;
@@ -2541,7 +2551,7 @@ html,
   right: auto;
   width: min(520px, calc(100% - 32px));
   transform: translateX(-50%);
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: calc(16px + var(--sab));
   padding: 8px 14px 8px 8px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -3246,7 +3256,7 @@ html[data-vt='back']::view-transition-new(page) {
 /* Tarik untuk memuat ulang: putaran + tulisan di celah atas, halaman ikut turun */
 #ptr {
   position: fixed;
-  top: env(safe-area-inset-top);
+  top: var(--sat);
   left: 50%;
   z-index: 1;
   display: flex;
@@ -3437,7 +3447,7 @@ html[data-vt='back']::view-transition-new(page) {
   align-items: center;
   justify-content: center;
   gap: 6px 12px;
-  padding: calc(8px + env(safe-area-inset-top)) 12px 8px 14px;
+  padding: calc(8px + var(--sat)) 12px 8px 14px;
   background: rgba(10, 14, 12, 0.86);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2);
@@ -5058,7 +5068,7 @@ section.tb {
   position: fixed;
   z-index: 30;
   left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom));
+  bottom: calc(84px + var(--sab));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -5721,10 +5731,10 @@ body:has(#aic) #view {
   transition: transform 0.2s;
 }
 #ftb {
-  bottom: calc(68px + env(safe-area-inset-bottom));
+  bottom: calc(68px + var(--sab));
 }
 body.subhal #ftb {
-  bottom: calc(8px + env(safe-area-inset-bottom));
+  bottom: calc(8px + var(--sab));
 }
 @media (min-width: 600px) {
   #ftb {
@@ -7470,7 +7480,7 @@ body.sreton * {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(76px + var(--sab));
   z-index: 40;
   display: flex;
   align-items: center;
@@ -7872,7 +7882,7 @@ body.sreton * {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(12px + env(safe-area-inset-top));
+  top: calc(12px + var(--sat));
   z-index: 60;
   display: flex;
   gap: 10px;
@@ -8348,7 +8358,7 @@ button.jdpj:active {
 .qmini {
   position: fixed;
   left: 50%;
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(76px + var(--sab));
   z-index: 6;
   display: flex;
   align-items: center;
@@ -8386,7 +8396,7 @@ button.jdpj:active {
 }
 body.subhal .qmini,
 .full .qmini {
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(18px + var(--sab));
 }
 @media (min-width: 900px) {
   .qmini {
@@ -8806,7 +8816,7 @@ button.jnk {
   display: grid;
   gap: 8px;
   margin: 8px -24px -24px;
-  padding: 12px 24px calc(14px + env(safe-area-inset-bottom));
+  padding: 12px 24px calc(14px + var(--sab));
   background: linear-gradient(to top, var(--bg) 72%, color-mix(in srgb, var(--bg) 0%, transparent));
 }
 .jd-bar.dua {
@@ -10375,7 +10385,7 @@ body,
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  padding: calc(10px + var(--sat)) 12px 10px;
 }
 .fplb b {
   flex: 1;
@@ -10401,7 +10411,7 @@ body,
   text-align: center;
 }
 #fped .fpzl {
-  margin: 0 auto calc(22px + env(safe-area-inset-bottom));
+  margin: 0 auto calc(22px + var(--sab));
   color: #fff;
 }
 .fpc {
@@ -10582,7 +10592,7 @@ body,
   pointer-events: none;
 }
 #fped .fplt {
-  margin-bottom: calc(26px + env(safe-area-inset-bottom));
+  margin-bottom: calc(26px + var(--sab));
 }
 
 /* Redup di luar lingkaran: lapisan gradien (box-shadow raksasa tidak tergambar di WebView Android) */
@@ -11398,7 +11408,7 @@ button.srw {
 .kt2-aksi {
   display: flex;
   gap: 10px;
-  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(12px + var(--sab));
   border-top: 1px solid var(--line);
 }
 .kt2-aksi .btn {
@@ -11423,4 +11433,184 @@ button.srw {
   padding: 14px 6px;
   cursor: pointer;
   text-align: left;
+}
+/* Tombol bawah (Sebelumnya | Berikutnya, bilah jeda sholawat) selalu di dasar layar, terjangkau jempol, berapa pun panjang
+   isinya: isi pendek mendorongnya ke bawah, isi panjang membuatnya menempel saat menggulir */
+:is(#view, .vpeek):has(.pnav, .jd-bar) {
+  display: flex;
+  flex-direction: column;
+}
+:is(#view, .vpeek):has(.pnav, .jd-bar) > * {
+  flex-shrink: 0;
+}
+:is(#view, .vpeek) > :has(> .pnav, > .jd-bar) {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+:is(#view, .vpeek) .pnav,
+:is(#view, .vpeek) .jd-bar {
+  margin-top: auto;
+}
+:is(#view, .vpeek) .pnav {
+  position: sticky;
+  bottom: -24px;
+  z-index: 5;
+  margin-bottom: -24px;
+  margin-left: -16px;
+  margin-right: -16px;
+  padding: 14px 16px calc(14px + var(--sab));
+  background: linear-gradient(to top, var(--bg) 72%, color-mix(in srgb, var(--bg) 0%, transparent));
+}
+/* Ada bilah jeda: dia yang menempel, navigasi halaman tetap di alur */
+:is(#view, .vpeek) .pnav:has(+ .jd-bar) {
+  position: static;
+  margin: auto 0 12px;
+  padding: 0;
+  background: none;
+}
+:is(#view, .vpeek) .pnav:has(+ .jd-bar) + .jd-bar {
+  margin-top: 0;
+}
+.jd-bar.dua {
+  grid-template-columns: 1fr 1fr;
+}
+/* Pilihan "Bacaan yang muncul" (6 pilihan) di pengaturan tasbih: dua baris rapi 3 × 2, tidak meluber keluar kotak */
+#tsdz.seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#tsdz.seg button {
+  padding: 10px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+/* Kolom ber-satuan (Rp, gram, kg …): bingkai fokus melingkari seluruh kolom termasuk satuannya, bukan hanya angkanya */
+.zin .in:focus,
+.zin .in:focus-visible {
+  outline: 0;
+  border-color: transparent;
+  box-shadow: none;
+}
+.zk .zin:focus-within {
+  border-color: var(--g);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--g) 18%, transparent);
+}
+.zk .zin.rp .zu {
+  color: var(--ink);
+}
+/* Pilihan yang belum berlaku (mis. Cara membaca kitab tanpa layar penuh): redup dan tidak bisa diketuk */
+.seg.mati {
+  opacity: 0.45;
+  pointer-events: none;
+  filter: saturate(0.4);
+}
+/* Sentuhan lembut: tombol mengecil halus saat ditekan lalu kembali dengan pegas pelan, tanpa kilatan abu-abu bawaan
+   peramban. Durasi tekan cepat (terasa responsif), lepas sedikit lebih lambat (terasa empuk). */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.btn, .lgb, .seg button, .pnav a, .jd-bar .btn, .jd-c, .chip, .row[href], a.row, .carb, .tl, [data-tslay]) {
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25),
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.25s ease,
+    filter 0.2s ease;
+}
+:is(.btn, .lgb, .seg button, .pnav a, .jd-bar .btn, .jd-c, .chip, .row[href], a.row, .carb, .tl, [data-tslay]):active {
+  transform: scale(0.965);
+  filter: brightness(0.96);
+  transition-duration: 0.09s;
+  transition-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .lgb, .seg button, .pnav a, .jd-bar .btn, .jd-c, .chip, .row[href], a.row, .carb, .tl, [data-tslay]):active {
+    transform: none;
+  }
+}
+/* Paket tersimpan: Tersimpan offline | Ke perangkat | Hapus dalam tiga kolom sama lebar dan sama tinggi */
+.dlw:has(> .dlsiap) {
+  flex-basis: 100%;
+  margin-left: 0;
+}
+.dlsiap {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.dlsiap.dua {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dlsiap > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dlsiap .dlok {
+  background: color-mix(in srgb, var(--g) 10%, transparent);
+  color: var(--g);
+}
+.dlsiap .sb.dng {
+  background: color-mix(in srgb, #b3382a 9%, transparent);
+}
+
+/* Kelas online: penunjuk pengajar di halaman kitab jamaah, dan pita "Kembali ikuti pengajar" */
+#kzk .kzkb {
+  position: relative;
+}
+.kzpn {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: rgba(229, 57, 53, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(229, 57, 53, 0.22),
+    0 0 12px rgba(229, 57, 53, 0.5);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.4s ease,
+    transform 0.08s linear;
+}
+.kzpn.on {
+  opacity: 1;
+}
+.kzpn[hidden] {
+  display: none;
+}
+.kzkbali {
+  display: flex;
+  justify-content: center;
+  padding: 6px 8px 0;
+}
+.kzkbali[hidden],
+.kzklain[hidden] {
+  display: none;
+}
+.kzkbali .sb {
+  border-color: var(--g);
+  background: var(--g);
+  color: var(--on);
+  font-weight: 600;
+}
+.kzk.kecil .kzkbali {
+  display: none;
 }

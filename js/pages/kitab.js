@@ -224,6 +224,45 @@ ${pnav(jn(j.no - 1) && [`#/kitab/${k.id}/${j.no - 1}`, 'Juz ' + (j.no - 1)], jn(
   /* Hanya guliran oleh pengguna (jari, roda, tombol) yang menyembunyikan bilah; geseran karena gambar dimuat atau
      lompat halaman tidak */
   const vw = $('#view');
+  const kp0 = $('#kp');
+  /* Kelas online: pengajar yang membalik/menggulir kitab di sini ikut tersiar ke jamaah (lihat kKitabSiarLuar di
+     js/pages/kelas.js). Tanpa kelas aktif atau bukan pengajar, tidak terjadi apa-apa. */
+  const kelasPengajar = () =>
+    typeof KR != 'undefined' && KR && KR.admin && typeof kKitabSiarLuar == 'function' && $('#kp') === kp0;
+  const jIdx = Math.max(0, (k.juz || []).indexOf(j));
+  let ksTm = 0;
+  const kelasSiar = () => {
+    if (ksTm || !kelasPengajar()) return;
+    ksTm = setTimeout(() => {
+      ksTm = 0;
+      if (!kelasPengajar()) return;
+      const im = $('#kp img[data-p="' + cur + '"]');
+      let sy = 0;
+      if (im && !kGeser()) {
+        const ir = im.getBoundingClientRect(),
+          vr = vw.getBoundingClientRect();
+        sy = Math.max(0, Math.min(1, (vr.top - ir.top) / Math.max(1, ir.height - vr.height)));
+      }
+      kKitabSiarLuar({ id: k.id, j: jIdx, n: cur, sy });
+    }, 250);
+  };
+  /* Penunjuk pengajar di halaman kitab (kursor tetikus, atau jari saat menekan) */
+  let ksTekan = false;
+  const kelasTunjuk = (e) => {
+    if (e.type == 'pointerdown') ksTekan = true;
+    if (!kelasPengajar() || typeof kPenunjukSiar != 'function') return;
+    if (e.pointerType != 'mouse' && !ksTekan) return;
+    const im = e.target.closest && e.target.closest('#kp img[data-p]');
+    if (!im) return;
+    const r = im.getBoundingClientRect();
+    kPenunjukSiar((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, +im.dataset.p, {
+      id: k.id,
+      j: jIdx,
+    });
+  };
+  kp0.addEventListener('pointerdown', kelasTunjuk, { passive: true });
+  kp0.addEventListener('pointermove', kelasTunjuk, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((n) => kp0.addEventListener(n, () => (ksTekan = false), { passive: true }));
   let y0 = vw.scrollTop,
     usr = 0;
   ['touchmove', 'wheel', 'keydown'].forEach((n) => halDengar(vw, n, () => (usr = Date.now()), { passive: true }));
@@ -231,6 +270,7 @@ ${pnav(jn(j.no - 1) && [`#/kitab/${k.id}/${j.no - 1}`, 'Juz ' + (j.no - 1)], jn(
     const y = vw.scrollTop,
       d = y - y0;
     ktb.classList.toggle('lyg', y > 4);
+    kelasSiar();
     if (Math.abs(d) > 6) {
       if (Date.now() - usr < 400)
         ktb.classList.toggle('smb', d > 0 && y > 140 && !ktb.contains(document.activeElement));
@@ -273,7 +313,7 @@ ${seg(
 <div class="ksh-l">Membaca</div>
 <div class="list sg ksh-c">${row('book', 'Lanjutkan dari halaman terakhir', 'Buka kitab di halaman yang terakhir dibaca', tg('klj', S.klj !== false))}${row('full', 'Mode layar penuh', 'Halaman memenuhi layar; menu disembunyikan', tg('kfs', !!S.kfull))}</div>
 <div class="ksh-l">Cara membaca (semua kitab)</div>
-<div class="seg" id="kmd">${[
+<div class="seg${S.kfull ? '' : ' mati'}" id="kmd"${S.kfull ? '' : ' aria-disabled="true"'}>${[
       ['geser', 'Geser per halaman'],
       ['gulir', 'Gulir ke bawah'],
     ]
@@ -282,6 +322,7 @@ ${seg(
           `<button type="button" data-kmd data-v="${x[0]}" class="${(S.kmode || 'geser') == x[0] ? 'on' : ''}">${x[1]}</button>`
       )
       .join('')}</div>
+<p class="mut ksh-n" id="kmdn"${S.kfull ? ' hidden' : ''}>Nyalakan <b>Mode layar penuh</b> di atas untuk memilih cara membaca.</p>
 <p class="mut ksh-n">Cubit dengan dua jari untuk memperbesar atau memperkecil. Di mode Geser, halaman yang diperbesar tidak berpindah; ketuk dua kali untuk menstabilkannya, lalu geser untuk pindah halaman.</p>
 ${tanpaJuz(k) ? `<div class="ksh-l">Unduh</div><div class="ksh-c kdl"><div class="kdl-t"><span class="si">${ic('down', 18)}</span><span><b>Simpan kitab ini</b><small class="mut">Baca tanpa internet, atau simpan PDF-nya ke perangkat untuk dicetak.</small></span></div>${dlW('kitab:' + k.id)}</div>` : ''}
 </div></div>`;
@@ -307,8 +348,22 @@ ${tanpaJuz(k) ? `<div class="ksh-l">Unduh</div><div class="ksh-c kdl"><div class
       S.klj = x.target.checked;
       save();
     };
-    $('#kfs', e).onchange = (x) => kitabFull(x.target.checked);
+    /* Cara membaca (Geser / Gulir) hanya berlaku di mode layar penuh: tanpa layar penuh pilihannya diredupkan dan tidak bisa
+       diketuk */
+    const kmdAtur = () => {
+      const on = !!S.kfull,
+        m = $('#kmd', e);
+      m.classList.toggle('mati', !on);
+      on ? m.removeAttribute('aria-disabled') : m.setAttribute('aria-disabled', 'true');
+      $$('button', m).forEach((b) => (b.disabled = !on));
+      $('#kmdn', e).hidden = on;
+    };
+    $('#kfs', e).onchange = (x) => {
+      kitabFull(x.target.checked);
+      kmdAtur();
+    };
     segBind('kmd', kitabMode);
+    kmdAtur();
   });
   /* Layar penuh: satu halaman memenuhi layar, geser kanan/kiri untuk pindah halaman (urutan kanan-ke-kiri seperti kitab Arab).
     Ketuk halaman untuk memunculkan nomor halaman & tombol keluar sebentar. */
@@ -355,6 +410,7 @@ ${tanpaJuz(k) ? `<div class="ksh-l">Unduh</div><div class="ksh-c kdl"><div class
       $('#kgo').value = p;
       $('#kpb').style.width = (p / j.halaman) * 100 + '%';
       (S.kh = S.kh || {})[key] = p;
+      kelasSiar();
       clearTimeout(ts);
       ts = setTimeout(save, 700);
     },
@@ -382,6 +438,7 @@ ${tanpaJuz(k) ? `<div class="ksh-l">Unduh</div><div class="ksh-c kdl"><div class
           if (document.activeElement != $('#kgo')) $('#kgo').value = p;
           $('#kpb').style.width = (p / j.halaman) * 100 + '%';
           (S.kh = S.kh || {})[key] = p;
+          kelasSiar();
           clearTimeout(tm);
           tm = setTimeout(save, 700);
         }

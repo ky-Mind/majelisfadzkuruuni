@@ -1325,10 +1325,10 @@ P.ai = () => ({
         /(siapa|who).{0,40}(pengembang|developer|dev\b|programmer|kreator|creator|founder|ngembangin|mengembangkan)/i.test(
           t
         ) ||
-          (/(siapa|who).{0,40}(pembuat|pencipta|membuat|bikin|buat|made|create)|(dibuat|dikembangkan|diciptakan|dibikin) (oleh|sama) siapa/i.test(
-            t
-          ) &&
-            /aplikasi|\bapp|apk|kamu|kau|\blu\b|\bmu\b|fadz|ai\b|ini/i.test(t));
+        (/(siapa|who).{0,40}(pembuat|pencipta|membuat|bikin|buat|made|create)|(dibuat|dikembangkan|diciptakan|dibikin) (oleh|sama) siapa/i.test(
+          t
+        ) &&
+          /aplikasi|\bapp|apk|kamu|kau|\blu\b|\bmu\b|fadz|ai\b|ini/i.test(t));
       if (tanyaDev) {
         S.aidev = (S.aidev || 0) + 1;
         save();
@@ -1343,12 +1343,7 @@ P.ai = () => ({
       const keDev = tanyaDev ? S.aidev : 0,
         NAMA_DEV =
           'Baiklah, karena kamu terus memaksa: pengembangku adalah Muhammad Hilmi Azkia Rahman. Sudah, jangan tanya lagi.';
-      const eskTeks =
-        keDev >= 4
-          ? NAMA_DEV
-          : keDev
-            ? ESK[keDev - 1]
-            : '';
+      const eskTeks = keDev >= 4 ? NAMA_DEV : keDev ? ESK[keDev - 1] : '';
       if (keDev >= 4 && S.aidev) {
         S.aidev = 0;
         save();

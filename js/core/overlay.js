@@ -88,7 +88,7 @@ function konfirmasi(t, m, ya, fn) {
     }
   };
 }
-/* Fitur KyMind sudah dihapus: bersihkan penanda lama yang mungkin masih tersimpan di perangkat */
+/* Bersihkan penanda tampilan lama (sudah dihapus) yang mungkin masih tersimpan di perangkat */
 try {
   localStorage.removeItem('fzKym');
   sessionStorage.removeItem('fzKymIzin');

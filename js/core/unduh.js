@@ -40,7 +40,7 @@ function dlIsi(id) {
   if (j && j.st == 'pilih')
     return `<div class="dlc"><button class="sb pri" data-dlgo="${id}" data-lokal="1">Simpan ke perangkat &amp; offline<small>File PDF masuk ke folder Download (bisa dicetak), sekaligus tersimpan di aplikasi</small></button><button class="sb" data-dlgo="${id}">Hanya untuk offline<small>Tersimpan di dalam aplikasi, bisa dibaca tanpa internet</small></button></div><button class="sb" data-dlno="${id}">Batal</button>`;
   if (dlSudah(id))
-    return `<small class="dlok">${ic('check', 14)} Tersimpan offline</small>${p.berkas ? `<button class="sb" data-dlsv="${id}">${ic('down', 14)} Ke perangkat</button>` : ''}<button class="sb dng" data-dldel="${id}">Hapus</button>`;
+    return `<div class="dlsiap${p.berkas ? '' : ' dua'}"><span class="dlok" title="Tersimpan offline">${ic('check', 14)} Tersimpan</span>${p.berkas ? `<button class="sb" data-dlsv="${id}">${ic('down', 14)} Ke perangkat</button>` : ''}<button class="sb dng" data-dldel="${id}">${ic('trash', 14)} Hapus</button></div>`;
   return `<button class="sb pri" data-dl="${id}">${ic('down', 14)} Unduh</button>`;
 }
 
@@ -272,3 +272,24 @@ setTimeout(() => {
   const I = Object.keys(L).filter((i) => PAKET[i]);
   if (I.length) dlSemua(I);
 }, 5000);
+
+/* Teks maulid/qasidah yang tersimpan offline diperbarui sekali setiap versi aplikasi baru (saat online), agar isi offline
+   selalu identik dengan isi terbaru di aplikasi (mis. setelah koreksi harakat) */
+addEventListener('load', () =>
+  setTimeout(async () => {
+    try {
+      if (!navigator.onLine || localStorage.fzoffV == VER) return;
+      const T = dlTersimpan();
+      for (const id of Object.keys(T)) {
+        const p = PAKET[id];
+        if (!p || p.kat != 'maulid') continue;
+        const c = await caches.open(p.cache);
+        for (const u of (await p.urls()).map(dlAbs)) {
+          const r = await fetch(u, { cache: 'no-store' });
+          if (r.ok) await c.put(u, r);
+        }
+      }
+      localStorage.fzoffV = VER;
+    } catch (e) {}
+  }, 4000)
+);

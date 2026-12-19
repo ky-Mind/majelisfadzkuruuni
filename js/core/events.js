@@ -223,21 +223,23 @@ document.addEventListener('click', async (e) => {
       'Keluar dari akun?',
       'Foto profil dan nama panggilan tersimpan di akunmu dan akan kembali saat kamu masuk lagi.',
       'Keluar',
-      () =>
-        firebase
-          .auth()
-          .signOut()
-          .then(() => {
-            FBU = null;
-            S.foto = null;
-            S.nm = '';
-            S.ct = 0;
-            try {
-              localStorage.fz = JSON.stringify(S);
-            } catch (e) {}
-            tataNav();
-            route();
-          })
+      () => {
+        window.fbKeluar();
+        const selesai = () => {
+          FBU = null;
+          S.foto = null;
+          S.nm = '';
+          S.ct = 0;
+          try {
+            localStorage.fz = JSON.stringify(S);
+          } catch (e) {}
+          tataNav();
+          route();
+        };
+        /* Offline (Firebase belum termuat): keluar di perangkat dulu, sesi Firebase ikut keluar saat termuat */
+        if (window.firebase?.apps?.length) firebase.auth().signOut().then(selesai, selesai);
+        else selesai();
+      }
     );
   if (t.closest('[data-nsave]')) {
     S.nm = ($('#nm').value || '').trim().slice(0, 24);
@@ -527,6 +529,7 @@ function gsTabHtml(nb) {
         visibility: '',
       });
       if (peek.querySelector('#aic .aim')) peek.scrollTop = peek.scrollHeight;
+      else if (window.gulirDi) peek.scrollTop = gulirDi(tujuan);
       return;
     }
     peek = document.createElement('div');
@@ -552,6 +555,7 @@ function gsTabHtml(nb) {
     window.mbacaPratinjau && mbacaPratinjau(peek);
     /* Fadz AI dibuka di pesan terbaru (bawah): pratinjaunya juga ditampilkan dari bawah */
     if (peek.querySelector('#aic .aim')) peek.scrollTop = peek.scrollHeight;
+    else if (window.gulirDi) peek.scrollTop = gulirDi(tujuan);
   };
   /* Tab sebelah: lapisan seukuran isi tab, tepat di sampingnya */
   /* Tab sebelah disiapkan saat senggang: isinya diambil dan lapisannya dibangun tersembunyi (sudah ditata), seperti halaman sebelah (VEL).

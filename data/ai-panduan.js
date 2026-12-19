@@ -162,6 +162,19 @@ const AI_PANDUAN = [
     'Menu Kata Mutiara berisi kumpulan nasihat yang juga bergulir di Beranda; bisa disalin.',
     '#/mutiara',
   ],
+  /* ---------- Posisi baca & kitab di kelas ---------- */
+  [
+    'Posisi baca tidak kembali ke atas',
+    'posisi baca terakhir gulir scroll ulang dari atas pengaturan geser halaman sebelah lupa',
+    'Aplikasi mengingat posisi gulir tiap halaman: mengubah Pengaturan baca (ukuran huruf, tajwid, dll.) tetap di baris yang sedang dibaca, dan halaman yang ditinggal lewat geser atau tombol kembali dibuka lagi di posisi terakhir. Tombol Sebelumnya/Berikutnya serta Ganti sholawat/Lanjut selalu ada di bawah layar agar mudah dijangkau jempol.',
+    '#/wirid',
+  ],
+  [
+    'Kitab mengikuti pengajar di kelas',
+    'kelas kitab ikut pengajar halaman kursor penunjuk kitab bebas jamaah',
+    'Saat kelas online berlangsung, kitab di layar jamaah selalu mengikuti kitab, halaman, dan posisi gulir pengajar. Titik penunjuk pengajar tampil di kitab; matikan lewat sakelar "Ikuti kursor". Bila pengajar menyalakan "Kitab bebas", jamaah boleh membuka halaman atau kitab lain dan bisa kembali dengan "Kembali ikuti pengajar".',
+    '#/kelas',
+  ],
   /* ---------- Kelas online ---------- */
   [
     'Kelas online',

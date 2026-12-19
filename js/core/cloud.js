@@ -9,9 +9,45 @@ const FBCFG = {
 };
 /* Di pratinjau dashboard tidak memakai akun/sinkron (agar tidak menimpa pengaturan pratinjau) */
 const cloudOn = () => !PRAT && !!(FBCFG.apiKey && FBCFG.projectId);
+/* Salinan akun terakhir (fzU) agar aplikasi langsung tampil "sudah masuk" sejak dibuka, online maupun offline, tanpa
+   menunggu Firebase dimuat dari internet. Hanya dihapus saat pengguna sendiri keluar / menghapus akun, atau saat Firebase
+   (sambil online) memastikan tidak ada sesi lagi. Untuk menulis ke cloud tetap memakai akun Firebase yang asli. */
+const fbSalin = (u) => ({
+  uid: u.uid,
+  email: u.email,
+  displayName: u.displayName,
+  photoURL: u.photoURL,
+  providerData: (u.providerData || []).map((p) => ({ providerId: p.providerId })),
+  salinan: 1,
+  getIdToken: (f) => {
+    const c = window.firebase?.apps?.length && firebase.auth().currentUser;
+    return c ? c.getIdToken(f) : Promise.reject(new Error('Belum tersambung ke akun. Periksa koneksi.'));
+  },
+});
 let FBU = null,
   FBD = null,
   cpt = 0;
+try {
+  const u = JSON.parse(localStorage.fzU || 'null');
+  if (u && u.uid) FBU = fbSalin(u);
+} catch (e) {}
+const fbSimpanU = (u) => {
+  try {
+    if (u) localStorage.fzU = JSON.stringify(fbSalin(u));
+    else localStorage.removeItem('fzU');
+  } catch (e) {}
+};
+/* Keluar atas kehendak pengguna: salinan ikut dihapus walau sedang offline */
+window.fbKeluar = () => {
+  window.FB_KELUAR = 1;
+  fbSimpanU(null);
+  FBU = null;
+  /* Bila Firebase belum termuat (offline), sesi Firebase dikeluarkan saat nanti termuat */
+  if (!window.firebase?.apps?.length)
+    try {
+      localStorage.fzKeluar = 1;
+    } catch (e) {}
+};
 const SYNC = [
   'bm',
   'tc',
@@ -61,21 +97,36 @@ async function fbInit() {
     await ldjs(b + 'firebase-firestore-compat.js');
     firebase.initializeApp(FBCFG);
     FBD = firebase.firestore();
-    firebase.auth().onAuthStateChanged(async (u) => {
+    if (localStorage.fzKeluar) {
+      localStorage.removeItem('fzKeluar');
+      window.FB_KELUAR = 1;
+      await firebase
+        .auth()
+        .signOut()
+        .catch(() => {});
+    }
+    firebase.auth().onAuthStateChanged((u) => {
+      /* Offline, Firebase bisa melapor "tidak ada akun" walau sesinya masih ada: salinan dipertahankan */
+      if (!u && FBU && FBU.salinan && !window.FB_KELUAR && !navigator.onLine) return;
+      const sama = !!u && !!FBU && FBU.uid == u.uid;
       FBU = u;
+      fbSimpanU(u);
       try {
         tataNav();
       } catch (e) {}
       window.tataAuth && tataAuth(u);
-      if (u) {
-        if (!S.nm && u.displayName) {
-          S.nm = u.displayName.split(' ')[0];
-          save();
-        }
-        await cloudPull();
+      if (u && !S.nm && u.displayName) {
+        S.nm = u.displayName.split(' ')[0];
+        save();
       }
-      if ($('#cl')) route();
+      /* Halaman tidak digambar ulang bila akunnya sama dengan salinan (sudah tampil benar); unduhan cloud berjalan di
+         belakang lalu menggambar ulang sekali bila ada data baru */
+      if (!sama && $('#cl')) route();
       dispatchEvent(new Event('fbu'));
+      if (u)
+        cloudPull().then((baru) => {
+          if (baru && $('#cl')) route();
+        });
     });
   } catch (e) {}
 }
@@ -97,14 +148,17 @@ async function cloudPull() {
         S.ct = r.t;
         localStorage.fz = JSON.stringify(S);
         theme();
+        return true;
       }
     } else cloudSend();
   } catch (e) {
-    toast('Sinkron gagal. Periksa koneksi.');
+    /* Offline: diam saja, data di perangkat tetap dipakai dan dikirim saat online */
+    if (navigator.onLine) toast('Sinkron gagal. Periksa koneksi.');
   }
+  return false;
 }
 const cloudSend = async () => {
-  if (!FBU) return;
+  if (!FBU || !FBD) return;
   const s = {};
   SYNC.forEach((k) => (s[k] = S[k] ?? null));
   const t = Date.now();
@@ -120,3 +174,5 @@ window.cloudPush = () => {
   cpt = setTimeout(cloudSend, 2500);
 };
 cloudOn() && fbInit();
+/* Kembali online: muat Firebase bila tadi gagal karena offline */
+addEventListener('online', () => cloudOn() && !window.firebase?.apps?.length && fbInit());

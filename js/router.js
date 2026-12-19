@@ -45,6 +45,14 @@ function halDengar(t, n, f, o) {
   t.addEventListener(n, f, o);
 }
 const halBersih = (f) => HALBS.push(f);
+/* Posisi gulir terakhir tiap halaman (alamat), paling banyak 80 halaman, juga dipakai pratinjau geser */
+const GULIR = new Map();
+function gulirIngat(h, y) {
+  GULIR.delete(h);
+  if (y > 0) GULIR.set(h, y);
+  if (GULIR.size > 80) GULIR.delete(GULIR.keys().next().value);
+}
+window.gulirDi = (h) => GULIR.get(h) || 0;
 function halSelesai() {
   HALAB.abort();
   HALAB = new AbortController();
@@ -81,6 +89,12 @@ function route() {
   v.querySelectorAll('.tpeek').forEach((e) => e.remove());
   if (baru && route.cur != null && v.children.length && !v.classList.contains('kel') && !v.classList.contains('kelb'))
     vSnap(route.cur || '#/', v.innerHTML);
+  /* Posisi gulir diingat per halaman: pindah pengaturan (halaman yang sama digambar ulang) tidak kembali ke atas, dan
+     halaman yang ditinggal lewat geser/kembali dibuka lagi di posisi terakhir dibaca */
+  const syLama = v.scrollTop,
+    shLama = v.scrollHeight - v.clientHeight;
+  if (route.cur != null && v.children.length && !v.classList.contains('kel') && !v.classList.contains('kelb'))
+    gulirIngat(route.cur || '#/', syLama);
   route.cur = location.hash;
   /* Alamat halaman yang dipasang render ini (dikirim di fz-dipasang). Bukan location.hash saat sinyal dikirim: alamat bisa
      sudah berganti ke tujuan geseran berikutnya, dan sinyal halaman lama lalu dikira milik halaman baru */
@@ -138,7 +152,31 @@ function route() {
     }
     v.classList.remove('kel', 'kelb');
     v.classList.toggle('phal', vKelas(location.hash) == 'phal');
-    v.scrollTop = 0;
+    {
+      const vt = arah || '',
+        lewat = ['geser', 'nav', 'back'].includes(vt),
+        /* Halaman sama digambar ulang (ganti pengaturan): posisi dipertahankan sebanding panjang isi, sehingga baris
+           yang sedang dibaca tetap di layar walau ukuran huruf berubah */
+        mau = () =>
+          !baru
+            ? shLama > 0
+              ? Math.round((syLama / shLama) * Math.max(0, v.scrollHeight - v.clientHeight))
+              : syLama
+            : lewat
+              ? GULIR.get(hIni) || 0
+              : 0,
+        t0 = Date.now();
+      v.scrollTop = mau();
+      /* Isi yang dimuat belakangan (bacaan Maulid, kitab, surah) membuat halaman cukup panjang sesudah init: posisi
+         dipasang lagi selama pengguna belum menggulir sendiri */
+      if ((!baru && syLama > 0) || (baru && lewat && GULIR.get(hIni)))
+        [40, 150, 400, 900].forEach((t) =>
+          setTimeout(() => {
+            const y = mau();
+            if (tok == RT && BLU < t0 && y > 0 && Math.abs(v.scrollTop - y) > 2) v.scrollTop = y;
+          }, t)
+        );
+    }
     $$('#nav a[data-r]').forEach((l) =>
       l.classList.toggle('on', l.dataset.r == (tataNavR().includes(a) && a ? a : ['', 'menu'].includes(a) ? '' : 'x'))
     );
