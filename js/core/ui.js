@@ -156,8 +156,20 @@ document.addEventListener('click', (e) => {
   [...bar.children].forEach((x, j) => x.classList.toggle('on', j == i));
   const P1 = bar.nextElementSibling,
     P2 = P1 && P1.nextElementSibling;
+  const lama = i == 0 ? P2 : P1,
+    baru = i == 0 ? P1 : P2,
+    ganti = lama && !lama.hidden;
   if (P1) P1.hidden = i != 0;
   if (P2) P2.hidden = i != 1;
+  /* Isi baru meluncur pelan dari arah tombol yang dipilih (Umum dari kanan, Fadzkuruuni dari kiri) */
+  if (ganti && baru && baru.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    baru.animate(
+      [
+        { opacity: 0, transform: `translateX(${i == 1 ? 26 : -26}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
 });
 /* Pilihan Fadzkuruuni | Umum selalu diingat: isi tab yang dipasang ulang (pindah tab Wirid ↔ Doa, geser, pratinjau
    geser) mengikuti pilihan terakhir */
@@ -320,14 +332,19 @@ function seretMelayang(el, kunci) {
     x0 = 0,
     y0 = 0,
     t = 0;
+  let tm = 0;
   const lepas = () => {
     if (!el) return;
     const e = el;
     el = null;
     clearTimeout(t);
-    e.classList.remove('tkn');
-    e.classList.add('tkl');
-    setTimeout(() => e.classList.remove('tkl'), 560);
+    /* Ketukan cepat tetap terlihat "masuk" sebentar (±140 ms) sebelum memantul keluar */
+    const sisa = Math.max(0, 140 - (performance.now() - tm));
+    setTimeout(() => {
+      e.classList.remove('tkn');
+      e.classList.add('tkl');
+      setTimeout(() => e.classList.remove('tkl'), 560);
+    }, sisa);
   };
   addEventListener(
     'pointerdown',
@@ -338,7 +355,8 @@ function seretMelayang(el, kunci) {
       if (getComputedStyle(e).transform != 'none' && !e.classList.contains('tkl')) return;
       lepas();
       const w = e.getBoundingClientRect().width || 100;
-      e.style.setProperty('--tk', String(Math.max(0.95, Math.min(0.985, 1 - 5 / w))));
+      e.style.setProperty('--tk', String(Math.max(0.93, Math.min(0.975, 1 - 9 / w))));
+      tm = performance.now();
       e.classList.remove('tkl');
       e.classList.add('tkn');
       el = e;

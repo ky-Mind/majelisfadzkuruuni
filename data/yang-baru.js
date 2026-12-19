@@ -13,7 +13,7 @@ const YANG_BARU = {
     'Tasbih melayang bisa langsung dimunculkan dari bacaan Tasbih, tahmid, takbir; pilihan bacaan tasbih tidak meluber lagi',
     'Kitab: pilihan Geser/Gulir hanya aktif di mode layar penuh',
     'Kolom Rp di kalkulator zakat terbingkai utuh saat diisi',
-    'Sentuhan lebih halus: tombol langsung merespons saat disentuh lalu memantul lembut, dan perpindahan halaman lebih mulus',
+    'Sentuhan lebih halus: tombol seolah masuk ke dalam saat disentuh lalu memantul keluar; membuka halaman (Zakat, Maulid, Lainnya, dll.) kini meluncur mulus, begitu juga pindah Fadzkuruuni | Umum',
     'Tampilan di berbagai HP Android: tidak ada lagi celah kosong di bawah menu',
   ],
   '3.1.3': [

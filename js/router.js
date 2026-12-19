@@ -65,6 +65,7 @@ function halSelesai() {
   });
 }
 function route() {
+  route.mundur = 0;
   const lw = /^#\/tutorial/;
   if (lw.test(location.hash)) {
   } else if (!location.hash.startsWith('#/lapor')) LAST = location.hash || '#/';
@@ -106,8 +107,10 @@ function route() {
     const sh = sesiBaca(h),
       st = t ? RIWS : '';
     RIWS = sh;
-    if (RIW[RIW.length - 2] == h && !(st && st == sh)) RIW.pop();
-    else if (t != h) {
+    if (RIW[RIW.length - 2] == h && !(st && st == sh)) {
+      RIW.pop();
+      route.mundur = 1;
+    } else if (t != h) {
       /* Halaman saudara (surah/bacaan/subhalaman berikutnya), atau halaman dalam satu sesi baca (Maulid: bagian →
          jeda sholawat → bagian berikutnya), mengganti entri terakhir: kembali langsung keluar dari bacaan, seperti
          Al-Qur'an */
@@ -187,7 +190,7 @@ function route() {
     tataAdminPasang();
     if (baru) tataCatat(a);
     layarBaca(a == 'kitab' && !!b);
-    baru && !geser && masuk(v, arah);
+    baru && !geser && !route.vt && masuk(v, arah);
     /* Hasil geser: pratinjau tetap menutupi sampai isi asli selesai dimuat (init async, mis. Maulid/kitab/surah),
        lalu dilepas tanpa kedip */
     setTimeout(() => {
@@ -211,6 +214,34 @@ function route() {
     ftUpd();
     $$('[data-soon]').forEach((e) => (e.onclick = () => toast('Konten ini segera hadir')));
   };
+  /* Pindah halaman lewat ketukan (bukan geser, bukan menu bawah): halaman lama bergeser keluar sambil memudar dan halaman
+     baru meluncur masuk dari kanan (kembali: dari kiri), memakai View Transitions agar mulus di GPU dan tidak menahan
+     ketukan. Peramban tanpa dukungan memakai animasi masuk biasa (masuk()). */
+  const vtBisa =
+    baru &&
+    !geser &&
+    !ganti &&
+    !!document.startViewTransition &&
+    !gerakOff() &&
+    v.children.length > 0 &&
+    !v.classList.contains('kel') &&
+    !v.classList.contains('kelb') &&
+    !document.hidden;
+  if (vtBisa) {
+    de.dataset.vtt = arah == 'back' || route.mundur ? 'back' : 'fwd';
+    route.vt = 1;
+    try {
+      const t = document.startViewTransition(paint);
+      t.finished.finally(() => {
+        route.vt = 0;
+        delete de.dataset.vtt;
+      });
+      return;
+    } catch (e) {
+      route.vt = 0;
+      delete de.dataset.vtt;
+    }
+  }
   ganti ? keluar(v, arah).then(paint) : paint();
 }
 /* Isi lama keluar bergiliran dari atas; saat kembali, bergeser ke kanan */
