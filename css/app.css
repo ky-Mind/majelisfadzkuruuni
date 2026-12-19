@@ -3732,12 +3732,14 @@ input[type='range'] {
 
 /* Masuk: seluruh halaman bergeser pendek (tanpa memudar, lihat masuk() di js/router.js) */
 #view.ent {
-  animation: entLembut 0.22s ease-out both;
+  animation: entLembut 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-/* Halaman baru muncul lembut di tempat (memudar masuk singkat), tanpa geser dan tanpa bayangan halaman lama */
+/* Halaman baru masuk lembut di tempat: naik sedikit sambil memudar masuk dan membesar halus. Halaman lama langsung
+   diganti (tanpa bayangan/silang memudar), jadi tidak ada dua halaman bertumpuk */
 @keyframes entLembut {
   from {
-    opacity: 0.45;
+    opacity: 0.1;
+    transform: translate3d(0, 12px, 0) scale(0.985);
   }
 }
 /* Keluar bertahap sebelum pindah halaman */
