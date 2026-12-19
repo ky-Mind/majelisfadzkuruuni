@@ -3762,19 +3762,21 @@ input[type='range'] {
 
 /* Masuk: seluruh halaman bergeser pendek (tanpa memudar, lihat masuk() di js/router.js) */
 #view.ent {
-  animation: entKanan 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  animation: entKanan 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 #view.ent.entb {
   animation-name: entKiri;
 }
 @keyframes entKanan {
   from {
-    transform: translate3d(28px, 0, 0);
+    transform: translate3d(22px, 0, 0);
+    opacity: 0.55;
   }
 }
 @keyframes entKiri {
   from {
-    transform: translate3d(-28px, 0, 0);
+    transform: translate3d(-22px, 0, 0);
+    opacity: 0.55;
   }
 }
 /* Keluar bertahap sebelum pindah halaman */
@@ -11536,29 +11538,21 @@ button.srw {
   pointer-events: none;
   filter: saturate(0.4);
 }
-/* Sentuhan lembut: tombol mengecil halus saat ditekan lalu kembali dengan pegas pelan, tanpa kilatan abu-abu bawaan
-   peramban. Durasi tekan cepat (terasa responsif), lepas sedikit lebih lambat (terasa empuk). */
+/* Sentuhan lembut (js/core/ui.js tekanLembut): kelas .tkn dipasang tepat saat jari menyentuh (tanpa jeda :active bawaan
+   Chrome HP), tombol mengecil sebanding ukurannya, lalu kembali dengan pegas halus saat dilepas. Hanya transform & opacity
+   (diolah GPU), tanpa filter yang berat. */
 * {
   -webkit-tap-highlight-color: transparent;
 }
-:is(.btn, .lgb, .seg button, .pnav a, .jd-bar .btn, .jd-c, .chip, .row[href], a.row, .carb, .tl, [data-tslay]) {
-  transition:
-    transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25),
-    background-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.25s ease,
-    filter 0.2s ease;
+.tkl {
+  transition: transform 0.55s cubic-bezier(0.25, 1.6, 0.4, 1) !important;
 }
-:is(.btn, .lgb, .seg button, .pnav a, .jd-bar .btn, .jd-c, .chip, .row[href], a.row, .carb, .tl, [data-tslay]):active {
-  transform: scale(0.965);
-  filter: brightness(0.96);
-  transition-duration: 0.09s;
-  transition-timing-function: ease-out;
+.tkn {
+  transform: scale(var(--tk, 0.97)) !important;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  :is(.btn, .lgb, .seg button, .pnav a, .jd-bar .btn, .jd-c, .chip, .row[href], a.row, .carb, .tl, [data-tslay]):active {
-    transform: none;
-  }
+.tkn:not(.pri):not(.on) {
+  opacity: 0.88;
 }
 /* Paket tersimpan: Tersimpan offline | Ke perangkat | Hapus dalam tiga kolom sama lebar dan sama tinggi */
 .dlw:has(> .dlsiap) {

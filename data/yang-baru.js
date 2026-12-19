@@ -12,7 +12,8 @@ const YANG_BARU = {
     'Kelas online: kitab jamaah selalu mengikuti halaman pengajar, ada titik penunjuk pengajar (bisa dimatikan), kecuali pengajar memilih kitab bebas',
     'Tasbih melayang bisa langsung dimunculkan dari bacaan Tasbih, tahmid, takbir; pilihan bacaan tasbih tidak meluber lagi',
     'Kitab: pilihan Geser/Gulir hanya aktif di mode layar penuh',
-    'Kolom Rp di kalkulator zakat terbingkai utuh saat diisi; tombol terasa lebih lembut saat ditekan',
+    'Kolom Rp di kalkulator zakat terbingkai utuh saat diisi',
+    'Sentuhan lebih halus: tombol langsung merespons saat disentuh lalu memantul lembut, dan perpindahan halaman lebih mulus',
     'Tampilan di berbagai HP Android: tidak ada lagi celah kosong di bawah menu',
   ],
   '3.1.3': [

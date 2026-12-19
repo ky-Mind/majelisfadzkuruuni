@@ -230,7 +230,7 @@ function masuk(v, arah) {
   v.classList.add('ent');
   arah == 'back' && v.classList.add('entb');
   clearTimeout(masuk.t);
-  masuk.t = setTimeout(() => v.classList.remove('ent', 'entb'), 260);
+  masuk.t = setTimeout(() => v.classList.remove('ent', 'entb'), 380);
 }
 /* Kepala halaman baca (yang punya tombol Pengaturan baca, dan kepala surah) menempel di atas,
    bersembunyi saat pengguna menggulir ke bawah dan muncul lagi saat menggulir ke atas, sama seperti bilah kitab */

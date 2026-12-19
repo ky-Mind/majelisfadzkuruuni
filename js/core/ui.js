@@ -308,3 +308,54 @@ function seretMelayang(el, kunci) {
     true
   );
 }
+
+/* Sentuhan lembut: begitu jari menyentuh tombol/tautan/baris, elemen langsung mengecil halus (besarnya menyesuaikan
+   ukuran: tombol kecil lebih terasa, kartu lebar sedikit saja), lalu memantul kembali saat dilepas. Dibatalkan bila jari
+   bergerak (menggulir/menggeser), jadi tidak mengganggu geser halaman. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const SEL =
+    'button, a[href], [role="button"], .row, .chip, .sb, .seg button, .jd-c, .carb, label.tg, [data-dl], [data-tslay]';
+  let el = null,
+    x0 = 0,
+    y0 = 0,
+    t = 0;
+  const lepas = () => {
+    if (!el) return;
+    const e = el;
+    el = null;
+    clearTimeout(t);
+    e.classList.remove('tkn');
+    e.classList.add('tkl');
+    setTimeout(() => e.classList.remove('tkl'), 560);
+  };
+  addEventListener(
+    'pointerdown',
+    (ev) => {
+      if (ev.button > 0) return;
+      const e = ev.target.closest && ev.target.closest(SEL);
+      if (!e || e.disabled || e.closest('#ftb, .vpeek, [data-tkoff]')) return;
+      if (getComputedStyle(e).transform != 'none' && !e.classList.contains('tkl')) return;
+      lepas();
+      const w = e.getBoundingClientRect().width || 100;
+      e.style.setProperty('--tk', String(Math.max(0.95, Math.min(0.985, 1 - 5 / w))));
+      e.classList.remove('tkl');
+      e.classList.add('tkn');
+      el = e;
+      x0 = ev.clientX;
+      y0 = ev.clientY;
+      /* Ditahan lama (mis. menekan sambil membaca): tetap lepas otomatis */
+      t = setTimeout(lepas, 1200);
+    },
+    { passive: true, capture: true }
+  );
+  addEventListener(
+    'pointermove',
+    (ev) => {
+      if (el && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) lepas();
+    },
+    { passive: true, capture: true }
+  );
+  ['pointerup', 'pointercancel', 'blur'].forEach((n) => addEventListener(n, lepas, { passive: true, capture: true }));
+  document.addEventListener('scroll', lepas, { passive: true, capture: true });
+})();
