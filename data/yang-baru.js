@@ -2,6 +2,9 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.2.1': [
+    'Amaliyah: setelah An-Nabi Ya Man Hadhar langsung ke halaman pilih sholawat, lalu Doa (Qad Kafani, Ma fil Wujud, Ya Ayyuhan Nabi, Ya Makkah, Hama Qalbi, dan Khobbiri tidak lagi berurutan di Amaliyah; sholawatnya tetap bisa dipilih di halaman jeda)',
+  ],
   '3.2.0': [
     'Amaliyah: koreksi teks (Inna Fatahna ditambah ayat Al-Ahzab 56, a‘dhim, wa yunâdûna, faghfir lî dzunûbî, Ya Makkah) dan jeda sholawat setelah Bagian IV dihapus, langsung ke Mahallul Qiyam',
     'Sholawat Fadzkuruuni: Qad Kafani (Allâhu Allâh) ditambahkan',
