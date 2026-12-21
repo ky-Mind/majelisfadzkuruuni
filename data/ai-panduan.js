@@ -84,7 +84,7 @@ const AI_PANDUAN = [
   [
     'Amaliyah Majelis Fadzkuruuni',
     'amaliyah majelis fadzkuruuni bagian jeda sholawat ma fil wujud',
-    'Amaliyah dibaca per bagian. Setelah Bagian I–IV ada halaman jeda untuk memilih sholawat (termasuk Sholawat Fadzkuruuni), lalu lanjut ke bagian berikutnya. Urutan akhirnya: Mahallul Qiyam, An-Nabi Ya Man Hadhar, Qad Kafani, Qasidah Ma fil Wujud, Ya Ayyuhan Nabi, Ya Makkah, Hama Qalbi, Khobbiri, lalu Doa.',
+    'Amaliyah dibaca per bagian. Setelah Bagian I, II, dan III ada halaman jeda untuk memilih sholawat (termasuk Sholawat Fadzkuruuni), lalu lanjut ke bagian berikutnya. Urutan akhirnya: Bagian IV, Mahallul Qiyam, An-Nabi Ya Man Hadhar, halaman jeda pilih sholawat, lalu Doa.',
     '#/maulid',
   ],
   /* ---------- Salat & ibadah ---------- */
