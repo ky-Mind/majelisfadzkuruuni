@@ -2,6 +2,11 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.2.4': [
+    'Geser di halaman bacaan (Maulid, sholawat, doa bersambung, Asmaul Husna) tidak lagi berkedip: hanya isi bacaan yang bergeser mengikuti jari, judul dan tombol bawah tetap diam',
+    'Tombol Sebelumnya/Berikutnya dan geser memakai gerakan yang sama; di bagian pertama/terakhir isi memantul sedikit sebagai tanda mentok',
+    'Pindah tab (mis. Tahlil/Yasin) lebih ringan, isinya tidak lagi dipasang ulang berkali-kali',
+  ],
   '3.2.3': [
     'Efek sentuhan diperbaiki: riak kini tepat di tombol, baris, atau ikon yang ditekan di semua Ukuran tampilan (sebelumnya kotak abu-abu bisa meleset ke kiri atau ke baris di atasnya)',
     'Ikon menu memakai riak berbentuk lingkaran pas di bulatan ikon; tombol tidak lagi mengecil atau berubah warna saat ditekan',

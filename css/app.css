@@ -11734,3 +11734,24 @@ button.srw {
 .back-d.tgh .sheet.goyang {
   animation: goyang 0.32s ease;
 }
+/* Pager halaman bacaan (js/core/events.js, pgr): hanya area bacaan yang bergeser mengikuti jari (--gx); judul halaman dan
+   bilah tombol bawah (Sebelumnya/Berikutnya, Ganti sholawat/Lanjut) diam. Halaman sebelah tampil di bawahnya tanpa judul
+   dan bilah bawahnya sendiri. Kitab: bilah judulnya (.ktb) ada di dalam wadah isi, jadi ikut digeser balik. */
+#view.pgr > :not(.bar):not(.rh):not(.aibar):not(.pnav):not(.jd-bar) {
+  transform: translate3d(var(--gx, 0px), 0, 0);
+  transition: var(--gtr, none);
+}
+/* Bilah bawah di dalam isi yang bergeser: digeser balik agar diam (bilah yang anak langsung #view memang tidak bergeser) */
+#view.pgr > * .pnav,
+#view.pgr > * .jd-bar,
+#view.pgr > * .ktb {
+  transform: translate3d(calc(-1 * var(--gx, 0px)), 0, 0);
+  transition: var(--gtr, none);
+}
+.vpeek.pgr-peek > .bar,
+.vpeek.pgr-peek > .rh,
+.vpeek.pgr-peek .pnav,
+.vpeek.pgr-peek .jd-bar,
+.vpeek.pgr-peek .ktb {
+  visibility: hidden;
+}
