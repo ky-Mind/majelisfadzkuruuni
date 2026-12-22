@@ -1,4 +1,4 @@
-const V = 'fz-v303',
+const V = 'fz-v304',
   A = [
     './',
     'index.html',
@@ -89,6 +89,7 @@ const V = 'fz-v303',
     'js/core/adzan.js',
     'js/core/android.js',
     'js/core/overlay.js',
+    'js/core/gerak.js',
     'js/core/pemutar.js',
     'js/core/pemutar-video.js',
     'js/core/unduh.js',

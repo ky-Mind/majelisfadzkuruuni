@@ -1,8 +1,7 @@
 /* js/router.js - Router, dan pendaftaran service worker */
 const applyNav = () => document.body.classList.toggle('nav-off', S.sb === false);
-/* Pindah halaman: isi lama keluar bertahap satu per satu, lalu isi baru masuk bertahap. Muat ulang halaman yang sama
-   tidak dianimasikan. */
-const gerakOff = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Pindah halaman: lihat dorongHalaman di js/core/gerak.js. Muat ulang halaman yang sama tidak dianimasikan. */
+const gerakOff = gerakKurang;
 let RT = 0;
 /* Riwayat halaman di dalam aplikasi: tombol kembali (di aplikasi maupun tombol kembali HP) menuju halaman asal, mis.
    Kalkulator zakat → Semua Menu bila dibuka dari Semua Menu, → Beranda bila dibuka dari Beranda */
@@ -78,12 +77,13 @@ function route() {
     return;
   }
   const pg = a == 'quran' && b ? surah(b, c) : (P[a] || P[''])(b, c, d);
+  /* Transisi sebelumnya yang masih berjalan diselesaikan dulu (pindah lagi di tengah transisi) */
+  dorongSelesai();
   const v = $('#view'),
     tok = ++RT,
     baru = route.cur != location.hash,
     geser = ['geser', 'nav'].includes(document.documentElement.dataset.vt),
-    /* Tanpa animasi keluar: dulu isi lama memudar bergiliran (±0,4 detik, ketukan diabaikan) sebelum halaman baru
-       dipasang, sehingga di HP terlihat layar putih / macet seperti dimuat ulang */
+    /* Halaman lama tidak lagi dihapus lebih dulu: ia tetap terlihat dan bergeser keluar bersama halaman baru (gerak.js) */
     ganti = false;
   /* Potret halaman yang ditinggalkan, untuk ditampilkan saat geser samping (lihat geser di js/core/events.js) */
   v.querySelectorAll('.tpeek').forEach((e) => e.remove());
@@ -95,6 +95,8 @@ function route() {
     shLama = v.scrollHeight - v.clientHeight;
   if (route.cur != null && v.children.length && !v.classList.contains('kel') && !v.classList.contains('kelb'))
     gulirIngat(route.cur || '#/', syLama);
+  const dari = route.cur,
+    kembaliRiw = RIW[RIW.length - 2] == (location.hash || '#/');
   route.cur = location.hash;
   /* Alamat halaman yang dipasang render ini (dikirim di fz-dipasang). Bukan location.hash saat sinyal dikirim: alamat bisa
      sudah berganti ke tujuan geseran berikutnya, dan sinyal halaman lama lalu dikira milik halaman baru */
@@ -124,9 +126,22 @@ function route() {
   const de = document.documentElement,
     arah = de.dataset.vt;
   delete de.dataset.vt;
+  /* Jenis transisi (gaya WhatsApp Android, lihat js/core/gerak.js):
+     - 'dorong': maju 440 ms (halaman baru dari kanan, lama bergeser 25% ke kiri & meredup), kembali 300 ms kebalikannya
+     - 'tab': antar halaman menu bawah, isi langsung berganti, menu bawah diam (ikon aktif memantul)
+     - '': tanpa animasi (muat ulang halaman sama, hasil geser jari yang sudah beranimasi, gerak dikurangi, desktop) */
+  const navDulu = !document.body.classList.contains('subhal'),
+    jenis =
+      !baru || geser || arah == 'geser' || dari == null || !v.children.length || gerakKurang() || !gsHP()
+        ? ''
+        : arah == 'nav' || (navDulu && tataNavR().includes(a) && !b && window.DARIMENU !== a)
+          ? 'tab'
+          : 'dorong',
+    mundur = arah == 'back' || (arah != 'fwd' && kembaliRiw);
   /* Isi halaman dipasang lalu inisialisasinya dijalankan */
   const paint = () => {
     if (tok != RT) return;
+    const lama = jenis == 'dorong' ? lapisLama(v) : null;
     document.body.classList.toggle(
       'full',
       !!S.full && a == 'quran' && !!b
@@ -177,9 +192,11 @@ function route() {
           }, t)
         );
     }
-    $$('#nav a[data-r]').forEach((l) =>
-      l.classList.toggle('on', l.dataset.r == (tataNavR().includes(a) && a ? a : ['', 'menu'].includes(a) ? '' : 'x'))
-    );
+    $$('#nav a[data-r]').forEach((l) => {
+      const on = l.dataset.r == (tataNavR().includes(a) && a ? a : ['', 'menu'].includes(a) ? '' : 'x');
+      if (on && !l.classList.contains('on') && jenis == 'tab') navPop(l);
+      l.classList.toggle('on', on);
+    });
     const ip = pg.init && pg.init();
     barLekat();
     tabPil();
@@ -187,7 +204,10 @@ function route() {
     tataAdminPasang();
     if (baru) tataCatat(a);
     layarBaca(a == 'kitab' && !!b);
-    baru && !geser && masuk(v, arah);
+    if (lama) {
+      const navKini = !document.body.classList.contains('subhal');
+      dorongHalaman(v, lama, mundur, navDulu == navKini ? '' : navDulu ? 'lama' : 'baru');
+    }
     /* Hasil geser: pratinjau tetap menutupi sampai isi asli selesai dimuat (init async, mis. Maulid/kitab/surah),
        lalu dilepas tanpa kedip */
     setTimeout(() => {
@@ -211,26 +231,7 @@ function route() {
     ftUpd();
     $$('[data-soon]').forEach((e) => (e.onclick = () => toast('Konten ini segera hadir')));
   };
-  ganti ? keluar(v, arah).then(paint) : paint();
-}
-/* Isi lama keluar bergiliran dari atas; saat kembali, bergeser ke kanan */
-function keluar(v, arah) {
-  const K = [...v.children];
-  v.classList.remove('ent', 'entb');
-  K.forEach((c, i) => c.style.setProperty('--o', Math.min(i, 8)));
-  v.classList.add(arah == 'back' ? 'kelb' : 'kel');
-  return new Promise((r) => setTimeout(r, 180 + Math.min(K.length - 1, 8) * 24));
-}
-/* Halaman baru masuk dengan geser pendek seluruh halaman (dari kanan; saat kembali dari kiri), tanpa memudar.
-   Dulu tiap bagian memudar masuk bergiliran (±1 detik): di HP terlihat seperti halaman dimuat ulang. */
-function masuk(v, arah) {
-  if (gerakOff()) return;
-  v.classList.remove('ent', 'entb');
-  void v.offsetWidth;
-  v.classList.add('ent');
-  arah == 'back' && v.classList.add('entb');
-  clearTimeout(masuk.t);
-  masuk.t = setTimeout(() => v.classList.remove('ent', 'entb'), 400);
+  paint();
 }
 /* Kepala halaman baca (yang punya tombol Pengaturan baca, dan kepala surah) menempel di atas,
    bersembunyi saat pengguna menggulir ke bawah dan muncul lagi saat menggulir ke atas, sama seperti bilah kitab */

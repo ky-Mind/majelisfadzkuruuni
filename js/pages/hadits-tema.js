@@ -17,7 +17,7 @@
   const kategori = async () => (KAT = KAT || (await ambil('categories/list/?language=id')));
   const jml = (n) => (+n).toLocaleString('id-ID');
   const sumber = `<p class="mut hdt-src">Sumber: <a href="https://hadeethenc.com/id/home" target="_blank" rel="noopener">HadeethEnc.com</a> (Ensiklopedia Hadis Nabi, terjemah Indonesia).</p>`;
-  const muat = '<div class="card mut" style="text-align:center">Memuat…</div>';
+  const muat = MUAT();
   const gagal =
     '<div class="card mut">Gagal memuat. Periksa internet lalu coba lagi.<br><button class="btn s" data-hdtulang style="margin-top:10px">Coba lagi</button></div>';
   const derajat = (g) => {

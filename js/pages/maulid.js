@@ -64,7 +64,7 @@ P.jeda = (id, k) => {
   return {
     html:
       head('Sholawat', '#/maulid/' + id + '/' + k, RS) +
-      `<div id="jd">${ok ? jedaIsi(id, k, m) : '<p class="mut">Memuat…</p>'}</div>`,
+      `<div id="jd">${ok ? jedaIsi(id, k, m) : MUAT()}</div>`,
     async init() {
       let mm = m;
       if (!ok) {
@@ -106,7 +106,7 @@ P.shf = (id) => {
   return {
     html:
       head(d.judul, J ? `#/jeda/${J.id}/${J.k - 1}` : '#/baca/w/1', RS) +
-      `<div id="md">${m ? isi(m) : '<p class="mut">Memuat…</p>'}</div>`,
+      `<div id="md">${m ? isi(m) : MUAT()}</div>`,
     async init() {
       if (m) return;
       let mm = null;
@@ -162,7 +162,7 @@ P.maulid = (id, k) => {
   return {
     html:
       head(k != null ? '' : d.judul, k != null ? '#/maulid/' + id : '#/maulid', k != null ? RS : '') +
-      '<div id="md"><p class="mut">Memuat…</p></div>',
+      '<div id="md">' + MUAT() + '</div>',
     async init() {
       const el = $('#md');
       let m = null;

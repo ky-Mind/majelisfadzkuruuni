@@ -3,8 +3,8 @@
    Juga bisa dengan geser dua jari di trackpad. Tidak aktif di dalam lembar, isian, kalender, carousel, atau halaman kitab. */
 const tabSemua = () => $$('#view .tabs [data-tab]'),
   tabIsi = () => $('#tb') || $('#view .tabs')?.nextElementSibling;
-/* Pindah tab dengan gerak yang sama seperti geser halaman Al-Qur'an (kelas sl-out dan sl-in di css): keluar 0,17 s,
-   masuk 0,28 s */
+/* Pindah tab (ketuk tombol tab / roda trackpad): isi lama dan isi baru bergeser bersama 280 ms (GERAK.tab, js/core/gerak.js),
+   seperti ViewPager WhatsApp. Isi lama disalin ke lapisan .tpeek di tempatnya, jadi tidak ada jeda kosong di antaranya. */
 let tabSibuk = 0;
 const tabGanti = (d) => {
   const T = tabSemua(),
@@ -16,40 +16,54 @@ const tabGanti = (d) => {
 };
 function tabKe(nb, d) {
   const el = tabIsi();
-  if (!el) {
+  if (!el || gerakKurang()) {
     nb.click();
+    tabPil();
     return;
   }
   tabSibuk = 1;
-  const kurang = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  /* Lanjutkan dari posisi jari (bila sedang digeser) menuju posisi keluar, dengan kurva & durasi yang sama */
-  const dari = el.style.transform;
-  el.classList.remove('sl-in-l', 'sl-in-r');
-  el.style.transition = '';
-  if (dari && !kurang) {
-    el.style.transition = 'transform .17s ease-in,opacity .17s ease-in';
-    void el.offsetWidth;
-    el.style.transform = `translateX(${d > 0 ? -36 : 36}px)`;
-    el.style.opacity = 0;
-  } else el.classList.add(d > 0 ? 'sl-out-l' : 'sl-out-r');
-  setTimeout(
-    () => {
-      nb.click();
-      tabPil();
-      const t = tabIsi() || el;
-      [el, t].forEach((x) => {
-        x.style.transition = x.style.transform = x.style.opacity = '';
-        x.classList.remove('sl-out-l', 'sl-out-r');
-      });
-      void t.offsetWidth;
-      t.classList.add(d > 0 ? 'sl-in-r' : 'sl-in-l');
-      setTimeout(() => {
-        t.classList.remove('sl-in-l', 'sl-in-r');
-        tabSibuk = 0;
-      }, 290);
-    },
-    kurang ? 0 : 170
-  );
+  el.style.transition = el.style.transform = el.style.opacity = '';
+  /* Salinan isi lama (dibatasi: isi sangat panjang cukup memudar masuk) */
+  let lama = null;
+  const pos = { left: el.offsetLeft + 'px', top: el.offsetTop + 'px', width: el.offsetWidth + 'px' },
+    v = $('#view'),
+    tinggi = Math.min(el.offsetHeight, v.clientHeight + v.scrollTop - el.offsetTop + 40);
+  if (el.childElementCount < 1500) {
+    lama = document.createElement('div');
+    lama.className = 'tpeek';
+    lama.setAttribute('aria-hidden', 'true');
+    lama.inert = true;
+    lama.append(...el.cloneNode(true).childNodes);
+    Object.assign(lama.style, pos, { height: Math.max(0, tinggi) + 'px', overflow: 'hidden' });
+  }
+  nb.click();
+  tabPil();
+  const t = tabIsi() || el,
+    o = { duration: GERAK.tab, easing: GERAK.ease },
+    A = [];
+  if (lama) {
+    t.after(lama);
+    A.push(t.animate([{ transform: `translate3d(${d * 100}%,0,0)` }, { transform: 'none' }], o));
+    A.push(lama.animate([{ transform: 'none' }, { transform: `translate3d(${-d * 100}%,0,0)` }], o));
+  } else
+    A.push(
+      t.animate(
+        [
+          { transform: `translate3d(${d * 24}px,0,0)`, opacity: 0.4 },
+          { transform: 'none', opacity: 1 },
+        ],
+        o
+      )
+    );
+  let sdh = 0;
+  const beres = () => {
+    if (sdh) return;
+    sdh = 1;
+    lama && lama.remove();
+    tabSibuk = 0;
+  };
+  A[0].finished.then(beres, beres);
+  setTimeout(beres, GERAK.tab + 300);
 }
 /* Ketukan tombol tab juga memakai gerak yang sama; klik dari kode (bukan pengguna) dibiarkan lewat */
 document.addEventListener(
