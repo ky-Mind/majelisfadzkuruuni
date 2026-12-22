@@ -16,7 +16,7 @@ data/                 DATA saja (mudah diperbarui tanpa menyentuh kode)
   maulid/adl.js         Maulid Adl-Dliya'ul Lami' lengkap (174 bait: Arab, Latin, terjemah)
   zakat-ilmu.js         ayat, hadits, anjuran, adab untuk halaman Zakat & Sedekah (mudah diedit)
 js/core/              fondasi bersama
-  state.js icons.js ui.js waktu.js quran-api.js cloud.js adzan.js overlay.js(tombol kembali bertahap) unduh.js(unduhan offline & ke perangkat) events.js
+  state.js icons.js ui.js waktu.js quran-api.js cloud.js adzan.js overlay.js(tombol kembali bertahap) gerak.js(sistem gerak terpusat: transisi halaman, riak sentuh, tutup dialog, kerangka memuat) unduh.js(unduhan offline & ke perangkat) events.js
 js/pages/             SATU BERKAS PER HALAMAN
   beranda quran wirid-doa asmaul-husna tahlil maulid salat(jadwal+kiblat) zakat waris kalender
   tasbih kitab hadits ai(Tanya AI) menu segera tentang lapor kata-kata

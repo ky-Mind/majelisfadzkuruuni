@@ -2,6 +2,11 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.2.2': [
+    'Pindah halaman semulus WhatsApp: halaman baru bergeser masuk dari kanan sementara halaman lama bergeser ke kiri dan meredup, tanpa layar putih; kembali kebalikannya',
+    'Menu bawah tidak lagi hilang mendadak: ikut tertutup bersama halaman lama, dan berpindah menu terasa langsung',
+    'Efek sentuhan (riak) di baris, kartu, ikon, dan tombol; tab dalam halaman bergeser bersamaan; dialog membuka dan menutup dengan halus',
+  ],
   '3.2.1': [
     'Amaliyah: setelah An-Nabi Ya Man Hadhar langsung ke halaman pilih sholawat, lalu Doa (Qad Kafani, Ma fil Wujud, Ya Ayyuhan Nabi, Ya Makkah, Hama Qalbi, dan Khobbiri tidak lagi berurutan di Amaliyah; sholawatnya tetap bisa dipilih di halaman jeda)',
   ],

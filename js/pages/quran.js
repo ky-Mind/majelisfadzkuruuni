@@ -313,7 +313,7 @@ function qReader(n, sc) {
     R.ms = null;
     segOn();
     if (s != R.n || !R.A) {
-      el.innerHTML = '<p class="mut">Memuat…</p>';
+      el.innerHTML = MUAT();
       try {
         R.A = window.QAYAT = await qGet(s);
       } catch (e) {
@@ -426,7 +426,7 @@ function qReader(n, sc) {
         const m = R.n + dd,
           B = SBL[m];
         if (m < 1 || m > 114) h = '';
-        else if (!B) return '<p class="mut" style="text-align:center;padding:28px 0">Memuat…</p>';
+        else if (!B) return MUAT('padding:22px 0');
         else h = gambarLain({ n: m, A: B, p: S.full ? 0 : dd < 0 ? Math.ceil(B.length / QPER) - 1 : 0 });
       }
       PKC[dd] = { k: kk, h };
