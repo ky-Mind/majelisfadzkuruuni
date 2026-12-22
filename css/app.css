@@ -594,9 +594,6 @@ label {
 .list > .row:last-child {
   border-bottom: 0;
 }
-.list > .row:active {
-  background: var(--fill);
-}
 #ll.list {
   gap: 6px;
 }
@@ -650,10 +647,6 @@ label {
   color: var(--mut);
 }
 .row.nx {
-  background: var(--gs);
-}
-.row:active,
-.srw:active {
   background: var(--gs);
 }
 
@@ -790,9 +783,6 @@ label {
     transform 0.1s,
     opacity 0.15s;
 }
-.btn:active {
-  transform: scale(0.97);
-}
 .btn.s {
   background: var(--gs);
   color: var(--g);
@@ -810,9 +800,6 @@ label {
   white-space: nowrap;
   cursor: pointer;
   transition: transform 0.1s;
-}
-.sb:active {
-  transform: scale(0.97);
 }
 .sb.pri {
   background: var(--g);
@@ -1221,9 +1208,6 @@ html,
   cursor: pointer;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
   transition: transform 0.08s;
-}
-.cnt:active {
-  transform: scale(0.96);
 }
 .res {
   margin-top: 12px;
@@ -2301,9 +2285,6 @@ html,
       color 0.25s ease,
       transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
   }
-  #nav a:active {
-    transform: scale(0.96);
-  }
   #nav a.on {
     background: var(--gs);
   }
@@ -2430,9 +2411,6 @@ html,
     transition:
       opacity 0.35s cubic-bezier(0.32, 0.72, 0, 1),
       background-color 0.25s ease;
-  }
-  #nav .sbt:active {
-    background: var(--gs);
   }
   #nav .nb:hover .brand img {
     opacity: 0;
@@ -3060,9 +3038,6 @@ html,
 .am-l button .ic {
   color: var(--g);
 }
-.am-l button:active {
-  background: var(--fill);
-}
 
 /* Navigasi bagian sebelumnya/berikutnya (pnav) dan transisi geser kiri-kanan */
 a.sb {
@@ -3093,9 +3068,6 @@ a.sb {
   transition:
     transform 0.12s,
     filter 0.15s;
-}
-.pnav a:active {
-  transform: scale(0.98);
 }
 .pnav a:hover {
   filter: brightness(0.97);
@@ -3580,9 +3552,6 @@ body.td #app {
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.1s;
-}
-.lgb:active {
-  transform: scale(0.98);
 }
 .lgb svg {
   flex: none;
@@ -4245,10 +4214,6 @@ input[type='range'] {
   cursor: pointer;
 }
 .aiak button:hover,
-.aiak button:active {
-  background: var(--fill);
-  color: var(--ink);
-}
 
 /* Mode layar penuh Fadz AI: menu bawah dan tasbih melayang disembunyikan */
 body.aipenuh #nav,
@@ -5190,9 +5155,6 @@ section.tb {
     transform 0.12s,
     filter 0.2s;
 }
-.tlb:active {
-  transform: scale(0.97);
-}
 .tli {
   display: grid;
   place-items: center;
@@ -6046,7 +6008,6 @@ line.tkp {
   color: var(--on);
 }
 .dkbtn:active {
-  transform: scale(0.95);
   background: var(--g);
   color: var(--on);
 }
@@ -6641,9 +6602,6 @@ html.tciut::view-transition-old(root) {
   height: 24px;
   stroke-width: 2;
 }
-.bk:active {
-  background: var(--fill) !important;
-}
 .ktb .bar .bk {
   width: 40px;
   height: 40px;
@@ -6740,9 +6698,6 @@ html.tciut::view-transition-old(root) {
 }
 .mn .mnj b .ic {
   color: var(--mut);
-}
-.mn .mnj:active {
-  background: var(--fill);
 }
 .kps .kpy {
   display: flex;
@@ -7080,9 +7035,6 @@ html.tciut::view-transition-old(root) {
   background: transparent;
   color: var(--mut);
   font-weight: 600;
-}
-.izb .izt:active {
-  background: var(--fill);
 }
 @media (max-width: 420px) {
   .izb {
@@ -8127,9 +8079,6 @@ img.kzav {
 .jdpm .jdpj .ic {
   color: var(--mut);
 }
-button.jdpj:active {
-  background: var(--fill);
-}
 .jdpb {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -8791,9 +8740,6 @@ button.jnk {
   border-radius: 50%;
   background: color-mix(in srgb, var(--g) 12%, transparent);
   color: var(--g);
-}
-.jd-c:active {
-  transform: scale(0.97);
 }
 @media (hover: hover) {
   .jd-c:hover {
@@ -9991,8 +9937,6 @@ body,
     transform 0.15s ease;
 }
 .vpi:active {
-  transform: scale(0.94);
-  background: rgba(255, 255, 255, 0.16);
 }
 @media (hover: hover) {
   .vpi:hover {
@@ -10014,9 +9958,6 @@ body,
   border-radius: 50%;
   background: #fff;
   color: #111;
-}
-.vpp:active {
-  background: #e8e8e8;
 }
 @media (hover: hover) {
   .vpp:hover {
@@ -10159,10 +10100,6 @@ body,
   color: var(--g);
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-.tak button:active {
-  transform: scale(0.92);
-  background: var(--gs);
 }
 /* Pintasan & Semua Menu (kisi): tombol ikon kecil di atas ikon, nama tetap terbaca */
 .tadmon .grid [data-ta] {
@@ -11501,22 +11438,11 @@ button.srw {
   pointer-events: none;
   filter: saturate(0.4);
 }
-/* Sentuhan lembut (js/core/ui.js tekanLembut): kelas .tkn dipasang tepat saat jari menyentuh (tanpa jeda :active bawaan
-   Chrome HP), tombol mengecil sebanding ukurannya, lalu kembali dengan pegas halus saat dilepas. Hanya transform & opacity
-   (diolah GPU), tanpa filter yang berat. */
+/* Tanpa kotak sorot bawaan peramban saat diketuk: umpan balik sentuh hanya riak (js/core/gerak.js) */
 * {
   -webkit-tap-highlight-color: transparent;
 }
-.tkl {
-  transition: transform 0.55s cubic-bezier(0.25, 1.6, 0.4, 1) !important;
-}
-.tkn {
-  transform: scale(var(--tk, 0.97)) !important;
-  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
-}
-.tkn:not(.pri):not(.on) {
-  opacity: 0.88;
-}
+
 /* Paket tersimpan: Tersimpan offline | Ke perangkat | Hapus dalam tiga kolom sama lebar dan sama tinggi */
 .dlw:has(> .dlsiap) {
   flex-basis: 100%;
@@ -11661,24 +11587,30 @@ button.srw {
 .vpeek h1 {
   animation: none;
 }
-/* Riak sentuh */
+/* Riak sentuh (js/core/gerak.js): anak dari elemen yang ditekan, mengikuti kotak dan sudutnya */
+.rpl-h {
+  position: relative;
+}
 .rpl {
-  position: fixed;
-  z-index: 9999;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
+  border-radius: inherit;
   pointer-events: none;
   contain: strict;
 }
 .rpl i {
   position: absolute;
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0.12;
+  background: #000;
+  opacity: 0.08;
   transform: scale(0);
   will-change: transform;
 }
 [data-theme='dark'] .rpl i {
-  opacity: 0.16;
+  background: #fff;
+  opacity: 0.1;
 }
 /* Tab dalam halaman: pil meluncur seirama dengan isi */
 .tabs.pil::before {

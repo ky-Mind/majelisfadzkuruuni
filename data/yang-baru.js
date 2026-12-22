@@ -2,6 +2,10 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.2.3': [
+    'Efek sentuhan diperbaiki: riak kini tepat di tombol, baris, atau ikon yang ditekan di semua Ukuran tampilan (sebelumnya kotak abu-abu bisa meleset ke kiri atau ke baris di atasnya)',
+    'Ikon menu memakai riak berbentuk lingkaran pas di bulatan ikon; tombol tidak lagi mengecil atau berubah warna saat ditekan',
+  ],
   '3.2.2': [
     'Pindah halaman semulus WhatsApp: halaman baru bergeser masuk dari kanan sementara halaman lama bergeser ke kiri dan meredup, tanpa layar putih; kembali kebalikannya',
     'Menu bawah tidak lagi hilang mendadak: ikut tertutup bersama halaman lama, dan berpindah menu terasa langsung',

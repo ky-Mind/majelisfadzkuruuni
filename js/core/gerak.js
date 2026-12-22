@@ -2,7 +2,7 @@
    css/app.css (--ease-push, --dur-*), bukan angka acak per halaman. Isinya:
    - GERAK: durasi & kurva bersama, plus gerakKurang() (prefers-reduced-motion)
    - dorongHalaman(): pindah halaman maju (440 ms) / kembali (300 ms), halaman lama tetap terlihat sampai selesai
-   - Riak sentuh (ripple) dari titik sentuh, batal bila pengguna menggulir
+   - Riak sentuh (ripple) di dalam elemen yang ditekan, dari titik sentuh, batal bila pengguna menggulir
    - Animasi tutup lembar & dialog (.back-d, .dlg): sebelumnya langsung hilang
    - Kerangka memuat (MUAT) dan isi yang memudar masuk saat kerangka diganti
    Hanya transform dan opacity yang dianimasikan. */
@@ -116,78 +116,124 @@ function navPop(a) {
 }
 
 /* ---------- Riak sentuh ---------- */
-/* Lapisan tetap (position:fixed) seukuran elemen, bersudut sama; tidak mengubah gaya/posisi elemen aslinya. Mulai sesudah
-   60 ms (atau langsung saat jari diangkat), mengisi dalam 160 ms lalu memudar. Batal bila jari bergeser / halaman digulir. */
+/* Riak adalah ANAK dari elemen yang ditekan (span.rpl: absolute, inset 0, overflow hidden, border-radius inherit), jadi
+   selalu tepat di kotak elemen itu, ikut bergulir, dan ikut bergeser bersama halaman. Dulu riak berupa lapisan fixed di
+   <body> yang posisinya diambil dari getBoundingClientRect(): di HP seluruh aplikasi diperkecil dengan zoom di <html>
+   (Ukuran tampilan 0,86 / 0,93), sehingga left/top/lebar terkena zoom dua kali dan kotaknya meleset ke kiri-atas.
+   Sekarang titik jari dihitung relatif ke rect elemen lalu dikoreksi skala (offsetWidth / rect.width).
+   - Baris daftar, kartu, tombol, tab: memenuhi elemen, mengikuti sudutnya, mulai dari titik jari.
+   - Ikon menu (.g2 a): lingkaran pas di bulatan ikonnya (<b>), bukan kotak satu sel.
+   Satu elemen satu efek (tanpa latar :active atau mengecil). Muncul 80 ms setelah jari menyentuh (tidak muncul saat
+   menggulir; batal bila jari bergerak > 8 px); ketukan cepat tetap menampilkannya. Melebar 160 ms, memudar 200 ms. */
+const RIAK = {
+  pilih: 'a[href],button,.row,.srw,[role=button],[data-tab],summary',
+  tolak:
+    '.tsf,#fc,#ftb,#ftp,.tg,input,select,textarea,[contenteditable],.vpeek,.tpeek,.bx,.dlgx,[data-noripple],.kz,.melayang,.cal,.vtr',
+  tunda: 80,
+  gerak: 8,
+  lebar: 160,
+  pudar: 200,
+};
+/* Elemen yang menjadi wadah riak untuk elemen yang ditekan */
+function riakWadah(el) {
+  if (el.matches('.g2 a, .grid a')) {
+    const b = el.querySelector(':scope > b');
+    if (b && b.offsetWidth) return b;
+  }
+  return el;
+}
+/* Wadah harus menjadi patokan posisi (position bukan static). Bila static, dijadikan relative, kecuali ada anak
+   absolute/fixed yang bisa berpindah patokan: elemen itu dilewati (tanpa riak) agar tata letaknya tidak berubah */
+function riakSiap(h) {
+  if (h.classList.contains('rpl-h')) return true;
+  const cs = getComputedStyle(h);
+  if (cs.display == 'contents' || cs.display == 'inline') return false;
+  if (cs.position != 'static') return true;
+  const A = h.getElementsByTagName('*');
+  if (A.length > 80) return false;
+  for (const x of A) if (/absolute|fixed/.test(getComputedStyle(x).position)) return false;
+  h.classList.add('rpl-h');
+  return true;
+}
+/* Kotak riak (span.rpl) untuk wadah h dan titik layar (cx, cy); mengembalikan {w, i} */
+function riakBuat(h, cx, cy) {
+  const b = h.getBoundingClientRect(),
+    s = b.width ? h.offsetWidth / b.width : 1,
+    W = h.clientWidth,
+    H = h.clientHeight,
+    x = Math.min(W, Math.max(0, (cx - b.left) * s - h.clientLeft)),
+    y = Math.min(H, Math.max(0, (cy - b.top) * s - h.clientTop)),
+    d = 2 * Math.hypot(Math.max(x, W - x), Math.max(y, H - y)),
+    w = document.createElement('span'),
+    i = document.createElement('i');
+  w.className = 'rpl';
+  w.setAttribute('aria-hidden', 'true');
+  i.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px`;
+  w.append(i);
+  h.querySelectorAll(':scope > .rpl').forEach((e) => e.remove());
+  h.append(w);
+  return { w, i };
+}
+/* Bersihkan semua riak seketika (dipanggil router saat pindah halaman) */
+function riakBersih() {
+  document.querySelectorAll('.rpl').forEach((e) => e.remove());
+}
 {
-  const SEL = 'a[href],button,.row,.srw,[role=button],[data-tab],summary';
-  const TOLAK =
-    '.tsf,#fc,#ftb,#ftp,.tg,input,select,textarea,[contenteditable],.vpeek,.tpeek,.bx,[data-noripple],.kz,.melayang,.cal';
   let R = null;
+  const pudar = (r, cepat) => {
+    if (!r.el) return;
+    const w = r.el.w,
+      sisa = cepat ? 0 : Math.max(0, RIAK.lebar - (performance.now() - r.t0));
+    setTimeout(() => {
+      const a = w.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: cepat ? 100 : RIAK.pudar,
+        easing: 'linear',
+        fill: 'forwards',
+      });
+      a.finished.then(
+        () => w.remove(),
+        () => w.remove()
+      );
+    }, sisa);
+  };
   const lepas = (cepat) => {
     const r = R;
     R = null;
     if (!r) return;
     clearTimeout(r.t);
-    if (!r.el) return;
-    const sisa = cepat ? 0 : Math.max(0, 160 - (performance.now() - r.t0));
-    setTimeout(() => {
-      const a = r.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: cepat ? 120 : 220, fill: 'forwards' });
-      a.finished.then(
-        () => r.el.remove(),
-        () => r.el.remove()
-      );
-    }, sisa);
+    pudar(r, cepat);
   };
   const mulai = (r) => {
-    if (r.el) return;
-    const b = r.tg.getBoundingClientRect();
-    if (!b.width || !b.height) return;
-    const cs = getComputedStyle(r.tg),
-      w = document.createElement('span'),
-      x = r.x - b.left,
-      y = r.y - b.top,
-      d = 2 * Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)),
-      c = document.createElement('i');
-    w.className = 'rpl';
-    Object.assign(w.style, {
-      left: b.left + 'px',
-      top: b.top + 'px',
-      width: b.width + 'px',
-      height: b.height + 'px',
-      borderRadius: cs.borderRadius,
-      color: cs.color,
-    });
-    Object.assign(c.style, { left: x - d / 2 + 'px', top: y - d / 2 + 'px', width: d + 'px', height: d + 'px' });
-    w.append(c);
-    document.body.append(w);
-    c.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
-      duration: 160,
+    if (r.el || !r.h.isConnected) return;
+    r.el = riakBuat(r.h, r.x, r.y);
+    r.t0 = performance.now();
+    r.el.i.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], {
+      duration: RIAK.lebar,
       easing: 'cubic-bezier(0.2,0,0,1)',
       fill: 'forwards',
     });
-    r.el = w;
-    r.t0 = performance.now();
   };
   document.addEventListener(
     'pointerdown',
     (e) => {
       lepas(1);
       if (e.button || !e.isPrimary || gerakKurang()) return;
-      const tg = e.target.closest && e.target.closest(SEL);
-      if (!tg || tg.disabled || tg.closest(TOLAK) || tg.closest('.vtr')) return;
-      const b = tg.getBoundingClientRect();
+      const tg = e.target.closest && e.target.closest(RIAK.pilih);
+      if (!tg || tg.disabled || tg.closest(RIAK.tolak)) return;
+      const h = riakWadah(tg),
+        b = h.getBoundingClientRect();
       /* Elemen raksasa (mis. kartu seukuran layar) tidak diberi riak */
-      if (b.width * b.height > innerWidth * innerHeight * 0.5) return;
-      const r = { tg, x: e.clientX, y: e.clientY, el: null, t0: 0 };
+      if (!b.width || b.width * b.height > innerWidth * innerHeight * 0.5 || !riakSiap(h)) return;
+      const r = { h, x: e.clientX, y: e.clientY, el: null, t0: 0 };
       R = r;
-      r.t = setTimeout(() => R == r && mulai(r), e.pointerType == 'mouse' ? 0 : 60);
+      r.t = setTimeout(() => R == r && mulai(r), e.pointerType == 'mouse' ? 0 : RIAK.tunda);
     },
     { passive: true, capture: true }
   );
   document.addEventListener(
     'pointermove',
     (e) => {
-      if (R && Math.hypot(e.clientX - R.x, e.clientY - R.y) > 10) lepas(1);
+      if (R && Math.hypot(e.clientX - R.x, e.clientY - R.y) > RIAK.gerak) lepas(1);
     },
     { passive: true, capture: true }
   );
@@ -195,14 +241,18 @@ function navPop(a) {
     'pointerup',
     () => {
       if (!R) return;
+      /* Ketukan cepat (sebelum 80 ms): riak tetap ditampilkan */
       if (!R.el) mulai(R);
       lepas(0);
     },
     { passive: true, capture: true }
   );
-  ['pointercancel', 'scroll', 'hashchange', 'blur'].forEach((n) =>
-    addEventListener(n, () => lepas(1), { passive: true, capture: true })
-  );
+  ['pointercancel', 'blur'].forEach((n) => addEventListener(n, () => lepas(1), { passive: true, capture: true }));
+  addEventListener('scroll', () => R && !R.el && lepas(1), { passive: true, capture: true });
+  addEventListener('hashchange', () => {
+    R = null;
+    riakBersih();
+  });
 }
 
 /* ---------- Tutup lembar & dialog ---------- */
