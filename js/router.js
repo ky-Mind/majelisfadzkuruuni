@@ -79,6 +79,7 @@ function route() {
   const pg = a == 'quran' && b ? surah(b, c) : (P[a] || P[''])(b, c, d);
   /* Transisi sebelumnya yang masih berjalan diselesaikan dulu (pindah lagi di tengah transisi) */
   dorongSelesai();
+  riakBersih();
   const v = $('#view'),
     tok = ++RT,
     baru = route.cur != location.hash,
