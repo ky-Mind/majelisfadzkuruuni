@@ -341,17 +341,25 @@ function riakBersih() {
 /* Pengganti teks "Memuat…": tiga garis berkilau; teksnya tetap ada untuk pembaca layar */
 const MUAT = (gaya) =>
   `<div class="skel"${gaya ? ` style="${gaya}"` : ''} role="status"><i></i><i></i><i></i><span class="skel-t">Memuat…</span></div>`;
-/* Saat kerangka diganti isi asli, isinya memudar masuk (200 ms) */
+/* Saat kerangka diganti isi asli, isinya memudar masuk (200 ms), HANYA bila kerangkanya memang sempat terlihat
+   (≥ 180 ms, data benar-benar lambat) dan tidak sedang menggeser. Isi yang siap seketika (mis. bacaan Maulid yang sudah
+   tersimpan) langsung tampil: dulu isi itu ikut memudar sehingga halaman berkedip setelah geser (pudar lalu muncul). */
 {
-  const v = document.getElementById('view');
+  const v = document.getElementById('view'),
+    LAHIR = new WeakMap();
   v &&
     new MutationObserver((ms) => {
-      if (gerakKurang()) return;
-      for (const m of ms)
+      const kini = performance.now();
+      for (const m of ms) {
+        for (const n of m.addedNodes)
+          if (n.nodeType == 1)
+            (n.classList.contains('skel') ? [n] : n.querySelectorAll('.skel')).forEach((s) => LAHIR.set(s, kini));
         for (const n of m.removedNodes)
           if (n.nodeType == 1 && n.classList.contains('skel') && m.target.isConnected && !m.target.querySelector('.skel')) {
-            m.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
-            return;
+            const umur = kini - (LAHIR.get(n) ?? kini);
+            if (umur >= 180 && !gerakKurang() && !(window.gsSedang && gsSedang()))
+              m.target.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
           }
+      }
     }).observe(v, { childList: true, subtree: true });
 }

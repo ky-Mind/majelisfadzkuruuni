@@ -15,6 +15,7 @@ const tabGanti = (d) => {
   return true;
 };
 function tabKe(nb, d) {
+  gsTabSimpan();
   const el = tabIsi();
   if (!el || gerakKurang()) {
     nb.click();
@@ -326,6 +327,10 @@ const pDir = (d) => (document.documentElement.dataset.vt = d > 0 ? 'fwd' : 'back
 document.addEventListener('click', (e) => {
   const a = e.target.closest('.pnav a,.bk');
   if (!a) return;
+  if (a.matches('.pnav a') && !e.ctrlKey && !e.metaKey && window.pagerKe && pagerKe(a.matches('[data-nx]') ? 1 : -1)) {
+    e.preventDefault();
+    return;
+  }
   pDir(a.matches('[data-nx]') ? 1 : -1);
   /* Tombol kembali: naik ke halaman induknya, seperti aplikasi pada umumnya (bukan menelusuri riwayat satu per satu) */
   if (a.matches('.bk') && !/^javascript:/.test(a.getAttribute('href') || '')) {
@@ -376,9 +381,9 @@ window.fadzKembali = () => {
      halaman sebelah (potret terakhirnya, atau dirender langsung bila belum pernah dibuka) ikut bergeser.
    - Geser dari tepi kiri di subhalaman = kembali ke halaman induk: halaman ini mengikuti jari, halaman induk tampil di belakang.
    Dilepas cukup jauh (22% lebar) atau dikibas: meluncur penuh lalu halaman/tab asli dipasang tanpa animasi; kurang dari itu kembali. */
-const GS_BATAS = 0.22,
+const GS_BATAS = 0.3,
   GS_KIBAS = 0.5,
-  GS_DUR = 260,
+  GS_DUR = 280,
   GS_EASE = 'cubic-bezier(.22,.8,.3,1)';
 const gsHP = () => matchMedia('(max-width:899px)').matches;
 /* Potret isi halaman per alamat (diisi router setiap kali halaman ditinggalkan) */
@@ -450,12 +455,29 @@ const gsMasihGulir = (w, arah) => w && (arah > 0 ? w.scrollLeft + w.clientWidth 
 /* Isi tab sebelah: tab itu dipilih sebentar untuk mengambil isinya, lalu tab asli dan isinya (simpul yang sama,
    lengkap dengan isian) dikembalikan */
 let GSTAB = 0;
+/* Isi tab yang sudah pernah tampil di halaman ini disimpan, agar menyiapkan tab sebelah sesudah berpindah tab tidak
+   memasang ulang isi tab (dulu tiap pergantian tab diikuti 3 kali pemasangan ulang isi untuk mengambil pratinjau) */
+const GSTABH = new Map();
+const gsTabKunci = (i) => (typeof RT != 'undefined' ? RT : '') + '|' + location.hash + '|' + i;
+function gsTabSimpan() {
+  const T = tabSemua(),
+    i = T.findIndex((b) => b.classList.contains('on')),
+    el = tabIsi();
+  if (i < 0 || !el) return;
+  const h = el.innerHTML;
+  if (!/Memuat|class="skel/.test(h)) {
+    if (GSTABH.size > 12) GSTABH.delete(GSTABH.keys().next().value);
+    GSTABH.set(gsTabKunci(i), h);
+  }
+}
 function gsTabHtml(nb) {
   const T = tabSemua(),
     cur = T.find((b) => b.classList.contains('on')),
     el = tabIsi(),
     v = $('#view');
   if (!cur || !el) return '';
+  const sim = GSTABH.get(gsTabKunci(T.indexOf(nb)));
+  if (sim) return sim;
   GSTAB = 1;
   const simpan = [...el.childNodes],
     sy = v.scrollTop;
@@ -474,6 +496,7 @@ function gsTabHtml(nb) {
   v.scrollTop = sy;
   tabPil();
   GSTAB = 0;
+  if (h && !/Memuat|class="skel/.test(h)) GSTABH.set(gsTabKunci(T.indexOf(nb)), h);
   return h;
 }
 {
@@ -544,6 +567,7 @@ function gsTabHtml(nb) {
       });
       if (peek.querySelector('#aic .aim')) peek.scrollTop = peek.scrollHeight;
       else if (window.gulirDi) peek.scrollTop = gulirDi(tujuan);
+      pgrPeek();
       return;
     }
     peek = document.createElement('div');
@@ -570,7 +594,26 @@ function gsTabHtml(nb) {
     /* Fadz AI dibuka di pesan terbaru (bawah): pratinjaunya juga ditampilkan dari bawah */
     if (peek.querySelector('#aic .aim')) peek.scrollTop = peek.scrollHeight;
     else if (window.gulirDi) peek.scrollTop = gulirDi(tujuan);
+    pgrPeek();
   };
+  /* Pager (halaman bacaan ber-.pnav): hanya area bacaan yang bergeser. Pratinjau halaman sebelah ada di bawah #view
+     (z-index 0, #view 1), judul dan bilah bawahnya disembunyikan, jadi isinya lewat di bawah judul & bilah bawah
+     halaman aktif yang diam. Tanpa peredupan/transparansi. */
+  const pgr = () => v.classList.contains('pgr');
+  const pgrPeek = () => {
+    if (!peek || !pgr()) return;
+    peek.classList.add('pgr-peek');
+    peek.style.zIndex = '0';
+    peek.style.boxShadow = '';
+  };
+  const pgrMulai = () => {
+    v.classList.add('pgr');
+    v.style.position = 'relative';
+    v.style.zIndex = '1';
+    v.style.overflowY = 'hidden';
+  };
+  /* Isi melawan di halaman pertama/terakhir (efek mentok), bukan layar kosong */
+  const karet = (x) => Math.sign(x) * Math.min(W() * 0.12, Math.abs(x) * 0.3);
   /* Tab sebelah: lapisan seukuran isi tab, tepat di sampingnya */
   /* Tab sebelah disiapkan saat senggang: isinya diambil dan lapisannya dibangun tersembunyi (sudah ditata), seperti halaman sebelah (VEL).
     Saat jari mulai menggeser tinggal ditampilkan, jadi frame pertama tidak tersendat oleh penyusunan isi panjang (mis. Surah Yasin, daftar wirid) */
@@ -629,6 +672,15 @@ function gsTabHtml(nb) {
   const pasang = (px, tr) => {
     const w = W(),
       g = mode == 'tab' ? el : v;
+    if (mode == 'hal' && pgr()) {
+      v.style.setProperty('--gtr', tr ? `transform ${tr}` : 'none');
+      v.style.setProperty('--gx', px + 'px');
+      if (peek) {
+        peek.style.transition = tr ? `transform ${tr}` : 'none';
+        peek.style.transform = `translate3d(${px + dir * w}px,0,0)`;
+      }
+      return;
+    }
     g.style.transition = tr ? `transform ${tr}` : 'none';
     g.style.transform = px ? `translate3d(${px}px,0,0)` : '';
     if (mode == 'back') {
@@ -655,8 +707,6 @@ function gsTabHtml(nb) {
         peek.style.boxShadow = gelap
           ? `${s}px 0 0 var(--line), ${s * 16}px 0 32px rgba(0,0,0,.42)`
           : `${s}px 0 0 var(--line), ${s * 6}px 0 14px rgba(0,0,0,.06)`;
-        v.style.transition = tr ? `transform ${tr},opacity ${tr}` : 'none';
-        v.style.opacity = String(1 - 0.35 * Math.min(1, Math.abs(px) / w));
       }
     }
   };
@@ -671,6 +721,9 @@ function gsTabHtml(nb) {
       }
     });
     v.style.position = v.style.zIndex = v.style.background = v.style.overflowY = v.style.opacity = '';
+    v.classList.remove('pgr');
+    v.style.removeProperty('--gx');
+    v.style.removeProperty('--gtr');
     buang();
     /* Pengaman 1,5 detik milik geseran ini ikut dibatalkan: kalau tertinggal, ia bisa jatuh di tengah geseran berikutnya dan
        melepas pratinjau sebelum halaman tujuan dipasang (halaman lama berkedip sekejap) */
@@ -796,6 +849,7 @@ function gsTabHtml(nb) {
           !(GS_TEPI_SUB.includes(ra) && rb) &&
           !e.target.closest(GS_TEPI_EL);
       if ((tepi && sub) || bebas || (window.DARIMENU === ra && !rb)) mode = 'back';
+      else if (tepi || t.clientX > innerWidth - 24) sx = null;
       else if (v.querySelector(':scope > #ay')) sx = null;
     },
     { passive: true }
@@ -816,7 +870,7 @@ function gsTabHtml(nb) {
       jejak.push([kini, x]);
       while (jejak.length > 2 && kini - jejak[0][0] > 100) jejak.shift();
       if (lock === null) {
-        if (Math.abs(x) < 12 && Math.abs(y) < 12) return;
+        if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
         if (mode == 'back') {
           lock = x > 0 && x > Math.abs(y) * (tepi ? 1 : 1.6) ? 'h' : 'v';
           /* Wadah samping (carousel, deretan tombol) yang masih bisa digulir ke kiri: wadahnya yang bergulir */
@@ -849,6 +903,7 @@ function gsTabHtml(nb) {
                tidak bisa muncul di atas pratinjau halaman sebelah (z-index 1). Terlihat di HP asli sebagai isi dua halaman
                bertumpuk saat digeser. */
             if (mode == 'hal') v.style.zIndex = '0';
+            if (mode == 'hal' && v.querySelector('.pnav')) pgrMulai();
             gsLapis();
             if (el) el.classList.add('gsj');
             pilihSebelah(x < 0 ? 1 : -1);
@@ -865,7 +920,7 @@ function gsTabHtml(nb) {
       const nd = x < 0 ? 1 : -1;
       if (nd != dir && x != 0) pilihSebelah(nd);
       dx = x;
-      jadwal(tujuan ? dx : 0);
+      jadwal(tujuan ? dx : karet(dx));
     },
     { passive: true }
   );
@@ -927,7 +982,10 @@ function gsTabHtml(nb) {
         () => {
           if (mode == 'tab') {
             const g = el;
-            if (tj.isConnected) tj.click();
+            if (tj.isConnected) {
+              gsTabSimpan();
+              tj.click();
+            }
             tabPil();
             g.style.transition = 'none';
             g.style.transform = '';
@@ -941,7 +999,8 @@ function gsTabHtml(nb) {
             return;
           }
           document.documentElement.dataset.vt = 'geser';
-          location.hash = tj;
+          if (pgr()) location.replace(tj);
+          else location.hash = tj;
           clearTimeout(tmCad);
           tmCad = setTimeout(() => {
             if (sibuk) {
@@ -959,6 +1018,43 @@ function gsTabHtml(nb) {
       });
   };
   v.addEventListener('touchend', lepas, { passive: true });
+  /* Tombol Sebelumnya/Berikutnya (dan panah papan ketik) memakai pager yang sama dengan geseran: isi bergeser 280 ms,
+     judul & bilah bawah diam, lalu alamat diganti (replace) tanpa transisi rute. Mengembalikan false bila tidak bisa
+     (desktop, gerak dikurangi, sedang bergeser), sehingga tautannya berjalan seperti biasa. */
+  window.pagerKe = (d) => {
+    if (sibuk || sx !== null || !gsHP() || gerakKurang() || !v.querySelector('.pnav')) return false;
+    mode = 'hal';
+    pgrMulai();
+    gsLapis();
+    pilihSebelah(d);
+    if (!tujuan) {
+      mode = '';
+      pulih();
+      return false;
+    }
+    const tj = tujuan;
+    sibuk = true;
+    gsAkhir = Date.now();
+    pasang(0);
+    requestAnimationFrame(() =>
+      meluncur(
+        -dir * W(),
+        () => {
+          document.documentElement.dataset.vt = 'geser';
+          location.replace(tj);
+          clearTimeout(tmCad);
+          tmCad = setTimeout(() => {
+            if (sibuk) {
+              mode = '';
+              pulih();
+            }
+          }, 1500);
+        },
+        GS_DUR
+      )
+    );
+    return true;
+  };
   v.addEventListener(
     'touchcancel',
     () => {
@@ -979,6 +1075,7 @@ addEventListener('keydown', (e) => {
   const L =
     e.key == 'ArrowRight' ? $('#view .pnav [data-nx]') : e.key == 'ArrowLeft' ? $('#view .pnav [data-pv]') : null;
   if (L) {
+    if (window.pagerKe && pagerKe(e.key == 'ArrowRight' ? 1 : -1)) return;
     pDir(e.key == 'ArrowRight' ? 1 : -1);
     location.hash = L.getAttribute('href');
   }

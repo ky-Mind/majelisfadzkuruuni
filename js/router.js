@@ -152,6 +152,12 @@ function route() {
     setSz();
     applyNav();
     v.style.transform = v.style.opacity = v.style.transition = '';
+    /* Posisi pager dikembalikan tanpa animasi di frame yang sama dengan pergantian isi. Latar #view dibuat penuh agar
+       pratinjau di bawahnya (isinya sama) tidak terlihat dobel sampai dilepas (fz-dipasang) */
+    if (v.classList.contains('pgr')) v.style.background = 'var(--bg)';
+    v.classList.remove('pgr');
+    v.style.removeProperty('--gx');
+    v.style.removeProperty('--gtr');
     halSelesai();
     v.innerHTML = pg.html;
     if (dm) {
