@@ -1,0 +1,18 @@
+{
+ "id": "alfiyah-ibnu-malik",
+ "judul": "Alfiyah Ibnu Malik",
+ "arab": "ألفية ابن مالك",
+ "pengarang": "Imam Muhammad bin Abdullah Ibnu Malik (w. 672 H)",
+ "ket": "Nazham nahwu dan sharaf, 1.002 bait",
+ "juzTotal": 1,
+ "juz": [
+  {
+   "no": 1,
+   "halaman": 73,
+   "pola": "kitab/alfiyah-ibnu-malik/hal/j1-{n}.webp",
+   "pdf": "kitab/alfiyah-ibnu-malik/pdf/juz-1.pdf"
+  }
+ ],
+ "rasio": 0.706,
+ "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0"
+}

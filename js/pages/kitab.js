@@ -63,15 +63,17 @@ const kitabHub = () => {
 function kitabDetail(el, k) {
   const kh = S.kh || {};
   el.innerHTML = `<div class="card" style="text-align:center">${k.arab ? `<div class="ar2" style="text-align:center">${k.arab}</div>` : ''}<b>${esc(k.judul)}</b><p class="mut" style="margin:4px 0 0">${esc(k.pengarang || '')}</p><p class="mut" style="margin:6px 0 0">${esc(k.ket || '')}</p></div>
-<h2>Daftar juz</h2><div class="list">${Array.from({ length: k.juzTotal || k.juz.length }, (_, i) => {
+<h2>${k.juz.some((j) => j.judul) ? 'Daftar isi' : 'Daftar juz'}</h2><div class="list">${Array.from({ length: k.juzTotal || k.juz.length }, (_, i) => {
     const n = i + 1,
       j = k.juz.find((x) => x.no == n);
     return j
-      ? `<a class="row" href="#/kitab/${k.id}/${n}"><span class="num">${n}</span><span class="t"><b>Juz ${n}</b><br><small>${j.pola ? j.halaman + ' halaman' : (j.bab || []).length + ' bab'}${kh[k.id + '-' + n] ? ' · terakhir hal. ' + kh[k.id + '-' + n] : ''}</small></span>${ic('next', 18)}</a>`
+      ? `<a class="row" href="#/kitab/${k.id}/${n}"><span class="num">${n}</span><span class="t"><b>${j.ket ? esc(j.ket) : 'Juz ' + n}</b>${j.judul ? `<br><span class="ar" style="font-size:18px">${esc(j.judul)}</span>` : ''}<br><small>${j.pola ? j.halaman + ' halaman' : (j.bab || []).length + ' bab'}${kh[k.id + '-' + n] ? ' · terakhir hal. ' + kh[k.id + '-' + n] : ''}</small></span>${ic('next', 18)}</a>`
       : `<a class="row" href="#/segera/${encodeURIComponent(k.judul + ' Juz ' + n)}"><span class="num">${n}</span><span class="t"><b>Juz ${n}</b><br><small>Segera hadir</small></span>${ic('next', 18)}</a>`;
   }).join('')}</div>
-<div class="card dlk" style="margin-top:12px"><b>Unduh kitab ini</b><p class="mut" style="margin:4px 0 8px">Simpan semua halaman agar bisa dibaca tanpa internet, atau simpan PDF-nya ke perangkat untuk dicetak.</p>${dlW('kitab:' + k.id)}</div>`;
+<div class="card dlk" style="margin-top:12px"><b>Unduh kitab ini</b><p class="mut" style="margin:4px 0 8px">Simpan semua halaman agar bisa dibaca tanpa internet, atau simpan PDF-nya ke perangkat untuk dicetak.</p>${dlW('kitab:' + k.id)}</div>${kitabSumber(k)}`;
 }
+/* Kitab yang teksnya dari sumber terbuka menyebut sumber & lisensinya */
+const kitabSumber = (k) => (k.sumber ? `<p class="koreksi">Sumber teks: ${esc(k.sumber)}</p>` : '');
 /* Paket unduhan per kitab: semua halaman gambar (offline) dan PDF tiap juz (ke perangkat) */
 KITAB_DAFTAR.filter((d) => d.berkas).forEach((d) =>
   paket('kitab:' + d.id, {
@@ -171,7 +173,7 @@ function kitabHalaman(el, k, j) {
 <div class="kpr"><i id="kpb" style="width:${(last / j.halaman) * 100}%"></i></div></div>
 <div class="kp ${kwKls()}" id="kp" style="--r:${k.rasio || 0.7606}"><div class="kpi">${Array.from({ length: j.halaman }, (_, i) => `<img loading="lazy" decoding="async" data-p="${i + 1}" src="${pgUrl(j, i + 1)}" alt="Halaman ${i + 1}" style="width:${z()}%" draggable="false">`).join('')}</div></div>
 <div class="kfo" id="kfo"><button type="button" class="kfo-x" data-kfx aria-label="Keluar layar penuh">×</button><button type="button" class="kfo-x kfo-s" data-kfset aria-label="Pengaturan membaca">${ic('sliders', 16)}</button><span id="kfp">${last} / ${j.halaman}</span></div>
-${pnav(jn(j.no - 1) && [`#/kitab/${k.id}/${j.no - 1}`, 'Juz ' + (j.no - 1)], jn(j.no + 1) && [`#/kitab/${k.id}/${j.no + 1}`, 'Juz ' + (j.no + 1)])}`;
+${kitabSumber(k)}${pnav(jn(j.no - 1) && [`#/kitab/${k.id}/${j.no - 1}`, 'Juz ' + (j.no - 1)], jn(j.no + 1) && [`#/kitab/${k.id}/${j.no + 1}`, 'Juz ' + (j.no + 1)])}`;
   const zoom = (v) => {
     S.kz = Math.max(60, Math.min(400, v));
     save();
@@ -510,7 +512,7 @@ P.kitab = (id, juz, bab) => ({
       el.innerHTML = '<div class="card mut">Juz ini belum tersedia.</div>';
       return;
     }
-    t.textContent = tanpaJuz(k) ? k.judul : 'Juz ' + j.no;
+    t.textContent = tanpaJuz(k) ? k.judul : j.ket || 'Juz ' + j.no;
     if (j.pola) return kitabHalaman(el, k, j);
     const B = j.bab || [];
     if (bab == null) {
