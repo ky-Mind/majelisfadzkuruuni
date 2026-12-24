@@ -128,12 +128,12 @@ function route() {
     arah = de.dataset.vt;
   delete de.dataset.vt;
   /* Jenis transisi (gaya WhatsApp Android, lihat js/core/gerak.js):
-     - 'dorong': maju 440 ms (halaman baru dari kanan, lama bergeser 25% ke kiri & meredup), kembali 300 ms kebalikannya
-     - 'tab': antar halaman menu bawah, isi langsung berganti, menu bawah diam (ikon aktif memantul)
+     - 'dorong': maju 605 ms (halaman baru dari kanan, lama bergeser 25% ke kiri & meredup), kembali kebalikannya
+     - 'tab': antar halaman menu bawah, isi bergeser ke samping searah letak menunya, menu bawah diam (ikon aktif memantul)
      - '': tanpa animasi (muat ulang halaman sama, hasil geser jari yang sudah beranimasi, gerak dikurangi, desktop) */
   const navDulu = !document.body.classList.contains('subhal'),
     jenis =
-      !baru || geser || arah == 'geser' || dari == null || !v.children.length || gerakKurang() || !gsHP()
+      !baru || arah == 'geser' || dari == null || !v.children.length || gerakKurang() || !gsHP()
         ? ''
         : arah == 'nav' || (navDulu && tataNavR().includes(a) && !b && window.DARIMENU !== a)
           ? 'tab'
@@ -142,7 +142,9 @@ function route() {
   /* Isi halaman dipasang lalu inisialisasinya dijalankan */
   const paint = () => {
     if (tok != RT) return;
-    const lama = jenis == 'dorong' ? lapisLama(v) : null;
+    const lama = jenis ? lapisLama(v) : null,
+      urut = (r) => tataNavR().indexOf(r),
+      samping = jenis == 'tab' ? (urut(a) < urut((dari || '').slice(2).split('/')[0]) ? -1 : 1) : 0;
     document.body.classList.toggle(
       'full',
       !!S.full && a == 'quran' && !!b
@@ -213,13 +215,13 @@ function route() {
     layarBaca(a == 'kitab' && !!b);
     if (lama) {
       const navKini = !document.body.classList.contains('subhal');
-      dorongHalaman(v, lama, mundur, navDulu == navKini ? '' : navDulu ? 'lama' : 'baru');
+      dorongHalaman(v, lama, mundur && !samping, navDulu == navKini ? '' : navDulu ? 'lama' : 'baru', samping);
     }
     /* Hasil geser: pratinjau tetap menutupi sampai isi asli selesai dimuat (init async, mis. Maulid/kitab/surah),
        lalu dilepas tanpa kedip */
     setTimeout(() => {
       if (tok == RT) vSiapkan();
-    }, 300);
+    }, lama ? GERAK.maju + 60 : 300);
     /* Isi yang dimuat belakangan oleh init (mis. bacaan Maulid): mode baca langsung diterapkan begitu isinya masuk */
     if (ip && ip.then) ip.then(() => tok == RT && window.mbacaCek && mbacaCek()).catch(() => {});
     geser &&

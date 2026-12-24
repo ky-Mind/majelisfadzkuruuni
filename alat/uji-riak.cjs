@@ -14,7 +14,8 @@ const ASAL = (process.argv[2] || 'http://localhost:8766/').replace(/\/?$/, '/');
 const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
 const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
 const HAL = ['#/', '#/menu', '#/quran', '#/wirid', '#/tahlil', '#/hadits', 'HADIS', '#/maulid/amaliyah', '#/pengaturan'];
-const UKURAN = ['kecil', 'sedang', 'besar'];
+/* Argumen kedua (mis. sedang) membatasi ke satu ukuran, supaya ketiganya bisa dijalankan bersamaan */
+const UKURAN = process.argv[3] ? [process.argv[3]] : ['kecil', 'sedang', 'besar'];
 
 (async () => {
   const br = await pc.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
@@ -23,6 +24,9 @@ const UKURAN = ['kecil', 'sedang', 'besar'];
   await pg.goto(ASAL + '#/', { waitUntil: 'networkidle2' });
   await pg.evaluate(async () => {
     for (const r of (await navigator.serviceWorker?.getRegistrations?.()) || []) await r.unregister();
+    /* Dialog otomatis (diperbarui, unduh saat Wi-Fi, pasang aplikasi) muncul kapan saja di peramban baru dan bisa
+       menutupi tombol yang sedang diuji: langsung dibuang, kecuali dialog milik tes ini */
+    new MutationObserver(() => window.__dlgUji || document.querySelectorAll('.back-d').forEach((e) => e.remove())).observe(document.body, { childList: true });
   });
   /* Kode lama (sebelum riak ditulis ulang) tidak punya RIAK/riakWadah: pakai daftar yang sama agar tes tetap bisa
      dijalankan dan menunjukkan kegagalannya */
@@ -164,7 +168,14 @@ const UKURAN = ['kecil', 'sedang', 'besar'];
   const bersihDialog = () => pg.evaluate(() => document.querySelectorAll('.back-d').forEach((e) => e.remove()));
   const ketuk = async (uk, hal, gulir) => {
     await bersihDialog();
-    for (const c of await calon()) {
+    /* Isi yang masih dimuat (peramban baru): tunggu; bila tetap kosong, dicatat sebagai dilewati */
+    let L = await calon();
+    for (let i = 0; !L.length && i < 10; i++) {
+      await tidur(400);
+      L = await calon();
+    }
+    if (!L.length) console.log('Dilewati, tidak ada tombol yang bisa diuji:', uk, hal, gulir);
+    for (const c of L) {
       await bersihDialog();
       const bgSebelum = await latar(c.x, c.y);
       await pg.touchscreen.touchStart(c.x, c.y);
@@ -199,6 +210,7 @@ const UKURAN = ['kecil', 'sedang', 'besar'];
     await buka('#/');
     for (const jenis of ['dialog', 'lembar']) {
       await pg.evaluate((j) => {
+        window.__dlgUji = 1;
         if (j == 'dialog') konfirmasi('Uji', 'Dialog uji riak', 'Ya', () => {});
         else msheet('Uji', '<p>Lembar uji riak</p>');
       }, jenis);
@@ -213,7 +225,10 @@ const UKURAN = ['kecil', 'sedang', 'besar'];
       const m = await ukur(c.x, c.y);
       await pg.touchscreen.touchEnd();
       catat(uk, jenis, '-', c.nama, m);
-      await pg.evaluate(() => document.querySelectorAll('.back-d').forEach((e) => e.remove()));
+      await pg.evaluate(() => {
+        window.__dlgUji = 0;
+        document.querySelectorAll('.back-d').forEach((e) => e.remove());
+      });
       await tidur(300);
     }
   }

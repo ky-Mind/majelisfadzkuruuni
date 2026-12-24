@@ -1,22 +1,28 @@
 /* js/core/gerak.js - Sistem gerak terpusat (seperti WhatsApp Android). Semua transisi memakai token di sini dan di :root
    css/app.css (--ease-push, --dur-*), bukan angka acak per halaman. Isinya:
    - GERAK: durasi & kurva bersama, plus gerakKurang() (prefers-reduced-motion)
-   - dorongHalaman(): pindah halaman maju (440 ms) / kembali (300 ms), halaman lama tetap terlihat sampai selesai
+   - dorongHalaman(): pindah halaman maju / kembali / antar menu bawah (605 ms), halaman lama tetap terlihat sampai selesai
    - Riak sentuh (ripple) di dalam elemen yang ditekan, dari titik sentuh, batal bila pengguna menggulir
    - Animasi tutup lembar & dialog (.back-d, .dlg): sebelumnya langsung hilang
    - Kerangka memuat (MUAT) dan isi yang memudar masuk saat kerangka diganti
    Hanya transform dan opacity yang dianimasikan. */
 const gerakKurang = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const GERAK = {
-  maju: 440,
-  mundur: 300,
-  tab: 280,
+  /* Kelembutan semua gerakan klik (bentuknya sama dengan rak Perpustakaan). Kurva ease di bawah adalah pegas ini selama
+     `maju` md: mengubah lamanya cukup ganti angka md dan pegas = 5850 / md, serta --dur-tab di css/app.css */
+  pegas: 9.67,
+  maju: 605,
+  mundur: 605,
+  tab: 605,
+  tutup: 300,
+  /* Ketukan ditahan hanya di awal pindah halaman; sesudahnya ketukan baru langsung menyelesaikan transisi */
+  tahan: 300,
   ease: (() => {
-    const l = 'linear(0,.09 5%,.22 10%,.38 15%,.54 20%,.71 26%,.81 32%,.87 38%,.91 45%,.95 59%,.98 73%,1)';
+    const l = 'linear(0,.036 5%,.119 10%,.224 15%,.333 20%,.438 25%,.534 30%,.619 35%,.692 40%,.754 45%,.805 50%,.848 55%,.883 60%,.911 65%,.934 70%,.952 75%,.966 80%,.978 85%,.987 90%,.994 95%,1)';
     try {
       if (CSS.supports('animation-timing-function', l)) return l;
     } catch (e) {}
-    return 'cubic-bezier(0.2,0,0,1)';
+    return 'cubic-bezier(0.35,0,0.2,1)';
   })(),
   /* Halaman di bawah ikut bergeser 25% dan meredup (opacity di atas latar hitam, tanpa filter) */
   geserBawah: '-25%',
@@ -50,27 +56,33 @@ function dorongSelesai() {
   if (DORONG) DORONG();
 }
 /* navIkut: 'lama' = menu bawah ikut halaman lama (halaman baru tanpa menu bawah), 'baru' = menu bawah muncul bersama halaman
-   baru, '' = tidak berubah */
-function dorongHalaman(v, lama, mundur, navIkut) {
+   baru, '' = tidak berubah. samping (1/-1) = antar menu bawah: kedua halaman bergeser berdampingan, menu bawah diam */
+function dorongHalaman(v, lama, mundur, navIkut, samping) {
   const app = $('#app'),
     nav = $('#nav'),
     D = mundur ? GERAK.mundur : GERAK.maju,
     o = { duration: D, easing: GERAK.ease, fill: 'both' },
     gelap = document.createElement('div');
   gelap.className = 'vgelap';
-  app.append(gelap);
+  if (!samping) app.append(gelap);
   app.classList.add('vtr');
+  if (!samping) app.classList.add('vtahan');
+  const lepas = setTimeout(() => app.classList.remove('vtahan'), GERAK.tahan);
   if (navIkut == 'lama') document.body.classList.add('navtahan');
   const atas = mundur ? lama : v,
     bawah = mundur ? v : lama,
     gelapTema = document.documentElement.dataset.theme == 'dark';
   Object.assign(v.style, { position: 'relative', zIndex: mundur ? '2' : '3', background: 'var(--bg)' });
   lama.style.zIndex = mundur ? '3' : '2';
-  atas.style.boxShadow = gelapTema ? '-10px 0 28px rgba(0,0,0,.45)' : '-6px 0 20px rgba(0,0,0,.1)';
-  const kfAtas = mundur
+  if (!samping) atas.style.boxShadow = gelapTema ? '-10px 0 28px rgba(0,0,0,.45)' : '-6px 0 20px rgba(0,0,0,.1)';
+  const kfAtas = samping
+    ? [{ transform: `translate3d(${samping * 100}%,0,0)` }, { transform: 'none' }]
+    : mundur
       ? [{ transform: 'none' }, { transform: 'translate3d(100%,0,0)' }]
       : [{ transform: 'translate3d(100%,0,0)' }, { transform: 'none' }],
-    kfBawah = mundur
+    kfBawah = samping
+    ? [{ transform: 'none' }, { transform: `translate3d(${-samping * 100}%,0,0)` }]
+    : mundur
       ? [
           { transform: `translate3d(${GERAK.geserBawah},0,0)`, opacity: GERAK.redup },
           { transform: 'none', opacity: 1 },
@@ -95,7 +107,8 @@ function dorongHalaman(v, lama, mundur, navIkut) {
     A.forEach((a) => a.cancel());
     lama.remove();
     gelap.remove();
-    app.classList.remove('vtr');
+    clearTimeout(lepas);
+    app.classList.remove('vtr', 'vtahan');
     document.body.classList.remove('navtahan');
     v.style.position = v.style.zIndex = v.style.background = v.style.boxShadow = '';
     if (nav) nav.style.zIndex = nav.style.position = '';
@@ -105,6 +118,8 @@ function dorongHalaman(v, lama, mundur, navIkut) {
   /* Pengaman bila animasi tidak pernah selesai (tab di latar belakang) */
   setTimeout(beres, D + 400);
 }
+/* Halaman disentuh saat gerakannya belum habis: diselesaikan dulu, supaya geseran jari tidak berebut dengan animasi */
+addEventListener('touchstart', (e) => DORONG && e.target.closest?.('#view') && DORONG(), { capture: true, passive: true });
 /* Indikator menu bawah aktif: ikon sedikit memantul saat menjadi aktif */
 function navPop(a) {
   if (!a || gerakKurang()) return;
@@ -314,7 +329,7 @@ function riakBersih() {
     wadah.append(c);
     const ci = c.querySelector(':scope>.sheet,:scope>div');
     if (ci) ci.scrollTop = y;
-    const o = { duration: 155, easing: 'cubic-bezier(0.3,0,1,1)', fill: 'forwards' },
+    const o = { duration: GERAK.tutup, easing: GERAK.ease, fill: 'forwards' },
       A = [c.animate([{ opacity: 1 }, { opacity: 0 }], o)];
     if (ci) A.push(ci.animate([{ transform: 'none' }, { transform: 'scale(.9)' }], o));
     const buang = () => c.remove();

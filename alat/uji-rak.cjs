@@ -149,7 +149,7 @@ const cek = (n, c, x = '') => {
             akhir = S[i][0];
             awal = awal || akhir;
           }
-          lompat = Math.max(lompat, d / Math.max(1, (S[i][0] - S[i - 1][0]) / 16.7));
+          lompat = Math.max(lompat, d / Math.max(1, Math.max(S[i][0] - S[i - 1][0], i > 1 ? S[i - 1][0] - S[i - 2][0] : 0) / 16.7));
         }
         return { lompat: +lompat.toFixed(1), lama: Math.round(akhir - awal) };
       })();

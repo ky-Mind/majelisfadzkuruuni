@@ -3,9 +3,10 @@
    Juga bisa dengan geser dua jari di trackpad. Tidak aktif di dalam lembar, isian, kalender, carousel, atau halaman kitab. */
 const tabSemua = () => $$('#view .tabs [data-tab]'),
   tabIsi = () => $('#tb') || $('#view .tabs')?.nextElementSibling;
-/* Pindah tab (ketuk tombol tab / roda trackpad): isi lama dan isi baru bergeser bersama 280 ms (GERAK.tab, js/core/gerak.js),
+/* Pindah tab (ketuk tombol tab / roda trackpad): isi lama dan isi baru bergeser bersama 605 ms (GERAK.tab, js/core/gerak.js),
    seperti ViewPager WhatsApp. Isi lama disalin ke lapisan .tpeek di tempatnya, jadi tidak ada jeda kosong di antaranya. */
-let tabSibuk = 0;
+let tabSibuk = 0,
+  tabHabis = null;
 const tabGanti = (d) => {
   const T = tabSemua(),
     i = T.findIndex((b) => b.classList.contains('on')),
@@ -62,6 +63,12 @@ function tabKe(nb, d) {
     sdh = 1;
     lama && lama.remove();
     tabSibuk = 0;
+    tabHabis = null;
+  };
+  /* Tab lain diketuk di tengah gerakan: gerakan ini diselesaikan seketika, ketukannya tidak hilang */
+  tabHabis = () => {
+    A.forEach((a) => a.cancel());
+    beres();
   };
   A[0].finished.then(beres, beres);
   setTimeout(beres, GERAK.tab + 300);
@@ -78,7 +85,8 @@ document.addEventListener(
     if (i < 0 || k < 0) return;
     e.stopImmediatePropagation();
     e.preventDefault();
-    if (!tabSibuk) tabKe(b, k > i ? 1 : -1);
+    tabHabis && tabHabis();
+    tabKe(b, k > i ? 1 : -1);
   },
   true
 );
@@ -742,8 +750,8 @@ function gsTabHtml(nb) {
         if (sx !== null && lock == 'h') pasang(pxT);
       });
   };
-  const meluncur = (px, lalu, ms = GS_DUR) => {
-    pasang(px, `${ms}ms ${GS_EASE}`);
+  const meluncur = (px, lalu, ms = GS_DUR, ease = GS_EASE) => {
+    pasang(px, `${ms}ms ${ease}`);
     clearTimeout(tm);
     tm = setTimeout(() => lalu && lalu(), ms + 20);
   };
@@ -1018,7 +1026,7 @@ function gsTabHtml(nb) {
       });
   };
   v.addEventListener('touchend', lepas, { passive: true });
-  /* Tombol Sebelumnya/Berikutnya (dan panah papan ketik) memakai pager yang sama dengan geseran: isi bergeser 280 ms,
+  /* Tombol Sebelumnya/Berikutnya (dan panah papan ketik) memakai pager yang sama dengan geseran: isi bergeser 605 ms,
      judul & bilah bawah diam, lalu alamat diganti (replace) tanpa transisi rute. Mengembalikan false bila tidak bisa
      (desktop, gerak dikurangi, sedang bergeser), sehingga tautannya berjalan seperti biasa. */
   window.pagerKe = (d) => {
@@ -1050,7 +1058,8 @@ function gsTabHtml(nb) {
             }
           }, 1500);
         },
-        GS_DUR
+        GERAK.maju,
+        GERAK.ease
       )
     );
     return true;

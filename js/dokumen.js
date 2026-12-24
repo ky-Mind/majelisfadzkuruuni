@@ -1,5 +1,10 @@
 /* js/dokumen.js - Halaman dokumen (Kebijakan Privasi, Penghapusan Data): tombol ganti tema terang / gelap.
    Pilihan disimpan di localStorage.fzdok (hanya untuk halaman dokumen; tema aplikasi tidak berubah). */
+/* Huruf: huruf sistem bila itu yang dipilih di aplikasi */
+try {
+  if (JSON.parse(localStorage.fz || '{}').lf == 'sistem')
+    document.documentElement.style.setProperty('--ui', "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif");
+} catch (e) {}
 (function () {
   var b = document.getElementById('tema'),
     h = document.documentElement;

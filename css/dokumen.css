@@ -1,68 +1,59 @@
-/* css/dokumen.css - Tampilan halaman dokumen (Kebijakan Privasi, Penghapusan Data).
+/* css/dokumen.css - Tampilan halaman dokumen (Kebijakan Privasi, Penghapusan Data), sama dengan halaman Pengaturan di aplikasi:
+   latar polos, huruf aplikasi, bagian dipisah pita abu, kontak berupa baris dengan panah.
    Tema mengikuti pilihan di aplikasi (localStorage fz), atau tema perangkat bila dibuka dari luar aplikasi; bisa diganti lewat tombol di bilah atas. */
 :root {
-  --g: #2f7f74;
-  --on: #ffffff;
-  --ink: #1d2622;
+  --ink: #1d2b25;
   --mut: #5f6d66;
-  --bg: #f6f7f6;
-  --card: #ffffff;
-  --fill: #eef1ef;
-  --line: #e2e6e3;
-  --sh: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.04);
+  --bg: #ffffff;
+  --fill: #f0f2f1;
+  --line: #e5e7e5;
+  --ui: 'Times New Roman', Times, serif;
 }
 [data-theme='dark'] {
-  --g: #7cc7cb;
-  --on: #06140f;
-  --ink: #eef2ef;
-  --mut: #9aa6a0;
+  color-scheme: dark;
+  --ink: #f5f5f5;
+  --mut: #a8a8a8;
   --bg: #000000;
-  --card: #1a1d1c;
-  --fill: #222624;
+  --fill: #1c1c1c;
   --line: #262626;
-  --sh: none;
 }
 [data-theme='blue'] {
-  --g: #2a6fb0;
-  --on: #ffffff;
-  --ink: #14263a;
-  --mut: #5a6b7d;
+  --ink: #12263d;
+  --mut: #55687e;
   --bg: #eef4fb;
-  --card: #ffffff;
-  --fill: #e3ecf6;
-  --line: #d6e2ee;
+  --fill: #dfe9f5;
+  --line: #d5e0ed;
 }
 * {
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font:
-    16px/1.75 system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font: 16.5px/1.6 var(--ui);
 }
 a {
-  color: var(--g);
-  font-weight: 600;
-  text-decoration: none;
+  color: inherit;
+  text-underline-offset: 2px;
 }
-a:hover {
-  text-decoration: underline;
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
-b {
-  font-weight: 650;
+svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* Bilah atas */
 .dbar {
@@ -71,161 +62,144 @@ b {
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 6px;
-  height: 56px;
-  padding: 0 8px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
 }
-.dbar a.dk,
+.dbar .dk,
 .dbar button {
+  flex: none;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink);
+  color: inherit;
   cursor: pointer;
 }
-.dbar a.dk:active,
+.dbar .dk:active,
 .dbar button:active {
   background: var(--fill);
-}
-.dbar svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .dbar .dj {
   flex: 1;
   min-width: 0;
-  font-weight: 700;
-  font-size: 17px;
-  white-space: nowrap;
+  margin: 0;
   overflow: hidden;
+  font-size: 20px;
+  line-height: 1.3;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 main {
-  max-width: 740px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: 20px 16px 56px;
+  padding-bottom: 32px;
 }
-/* Kepala halaman */
 .dhead {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 6px 0 18px;
+  padding: 8px 16px 12px;
 }
 .dhead img {
   width: 56px;
   height: 56px;
-  border-radius: 16px;
-  box-shadow: var(--sh);
+  border-radius: 14px;
 }
-.dhead h1 {
-  margin: 0;
-  font-size: clamp(24px, 6vw, 30px);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+.dhead b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.35;
 }
 .dhead small {
-  display: block;
-  margin-top: 2px;
   color: var(--mut);
   font-size: 13.5px;
 }
-.lead {
-  font-size: 16.5px;
+.buka {
+  padding: 0 16px 8px;
 }
-main > p {
-  margin-bottom: 14px;
+p {
+  margin: 0 0 12px;
 }
-/* Bagian: tulisan biasa dengan garis pemisah tipis, seperti surat/artikel (bukan kartu bernomor) */
+/* Bagian: judul seperti nama kelompok di Pengaturan, dipisah pita abu */
 .sec {
-  margin: 0;
-  padding: 20px 0 10px;
-  border-top: 1px solid var(--line);
+  padding: 16px 16px 6px;
+  border-top: 8px solid var(--fill);
 }
 .sec h2 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 18px;
   line-height: 1.35;
 }
-p {
-  margin: 0 0 10px;
-}
-ul,
+/* Langkah bernomor */
 ol {
-  margin: 0 0 10px;
-  padding-left: 22px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
 }
 li {
-  margin: 0 0 6px;
+  position: relative;
+  min-height: 30px;
+  margin: 0 0 12px;
+  padding: 1px 0 0 44px;
+  counter-increment: n;
 }
-li::marker {
-  color: var(--g);
+li::before {
+  content: counter(n);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 30px;
+  text-align: center;
 }
-/* Kontak */
+/* Kontak: baris dengan ikon dan panah */
 .kontak {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 6px 0 12px;
+  margin: 0 -16px 8px;
 }
 .kontak a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
+  min-height: 56px;
   padding: 10px 16px;
-  border-radius: 999px;
-  background: var(--g);
-  color: var(--on);
-  font-size: 14.5px;
-}
-.kontak a.s {
-  background: var(--fill);
-  color: var(--ink);
-}
-.kontak a:hover {
   text-decoration: none;
-  filter: brightness(1.05);
 }
-.kontak svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.kontak a:active,
+.kontak a:hover {
+  background: var(--fill);
+}
+.kontak span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kontak .pn {
+  width: 20px;
+  height: 20px;
+  color: var(--mut);
 }
 .alamat {
   color: var(--mut);
   font-size: 14px;
 }
 .kaki {
-  margin-top: 24px;
-  text-align: center;
+  margin: 0;
+  padding: 16px;
+  border-top: 8px solid var(--fill);
   color: var(--mut);
-  font-size: 13.5px;
-}
-.kaki a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 6px;
-}
-@media (min-width: 700px) {
-  main {
-    padding: 28px 24px 72px;
-  }
+  font-size: 14px;
 }

@@ -4,6 +4,7 @@
    - video YouTube (lewat YouTube IFrame API, dikendalikan dari bilah yang sama).
    Bilah kendali di bawah video: bilah waktu yang bisa digeser bebas (dengan waktu berjalan / total), mundur 10 detik,
    putar/jeda, maju 10 detik, kecepatan 0,75× · 1× · 1,25× · 1,5× · 2× (diingat di S.vpSpd), dan layar penuh.
+   Di layar penuh ada tombol Landscape: video diputar mendatar dan kembali tegak saat ditekan lagi atau saat keluar.
    Ketuk video = putar/jeda. Papan ketik saat pemutar disorot: spasi/K putar-jeda, ←/→ 10 detik, F layar penuh. */
 
 const VP_SPD = [0.75, 1, 1.25, 1.5, 2];
@@ -37,6 +38,7 @@ function vpHtml(o) {
       <button type="button" class="vpi vpp" data-vp="main" aria-label="Putar">${ic('play', 22)}</button>
       <button type="button" class="vpi" data-vp="10" aria-label="Maju 10 detik"><span class="vpn"><i>10</i>${ic('next', 18)}</span></button>
       <div class="vpsp" role="group" aria-label="Kecepatan">${VP_SPD.map((v) => `<button type="button" data-vpsp="${v}" aria-pressed="${v == sp}"${v == sp ? ' class="on"' : ''}>${String(v).replace('.', ',')}×</button>`).join('')}</div>
+      <button type="button" class="vpi vpmr" data-vp="miring" aria-label="Tonton landscape" aria-pressed="false" hidden>${ic('rot', 18)}<span>Landscape</span></button>
       <button type="button" class="vpi" data-vp="penuh" aria-label="Layar penuh">${ic('full', 18)}</button>
     </div>
   </div>
@@ -184,7 +186,51 @@ function vpPenuh(vp) {
   if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
 }
 
+/* Landscape di layar penuh. Aplikasi Android lewat jembatan layarMiring (layarnya dikunci tegak), peramban lewat
+   screen.orientation.lock. Tombolnya hanya muncul di perangkat yang bisa: HP / tablet dengan salah satu dari keduanya. */
+let VPMIRING = false;
+const vpPenuhKini = () => {
+  const f = document.fullscreenElement || document.webkitFullscreenElement;
+  return f && f.classList.contains('vp') ? f : null;
+};
+const vpBisaMiring = () =>
+  !!(window.FadzAndroid && FadzAndroid.layarMiring) ||
+  (matchMedia('(pointer: coarse)').matches && !!(screen.orientation && screen.orientation.lock));
+function vpMiringTanda(vp) {
+  const b = vp.querySelector('.vpmr');
+  if (!b) return;
+  b.hidden = !(vpPenuhKini() == vp && vpBisaMiring());
+  b.setAttribute('aria-pressed', VPMIRING);
+  b.setAttribute('aria-label', VPMIRING ? 'Kembali tegak' : 'Tonton landscape');
+  b.lastElementChild.textContent = VPMIRING ? 'Tegak' : 'Landscape';
+}
+async function vpMiring(vp, on) {
+  const A = window.FadzAndroid;
+  try {
+    if (A && A.layarMiring) A.layarMiring(on);
+    else await screen.orientation.lock(on ? 'landscape' : 'portrait');
+    VPMIRING = on;
+  } catch (e) {
+    /* Pesan biasa tidak terlihat di atas layar penuh, jadi keluar dulu */
+    vpPenuh(vp);
+    toast('Browser ini tidak bisa memutar layar. Aktifkan putar otomatis di HP, lalu miringkan HP.');
+  }
+  vpMiringTanda(vp);
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach((n) =>
+  document.addEventListener(n, () => {
+    if (!vpPenuhKini() && VPMIRING) {
+      VPMIRING = false;
+      const A = window.FadzAndroid;
+      if (A && A.layarMiring) A.layarMiring(false);
+      else if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    }
+    document.querySelectorAll('.vp').forEach(vpMiringTanda);
+  })
+);
+
 function vpAksi(vp, a) {
+  if (a == 'miring') return vpMiring(vp, !VPMIRING);
   const s = vpSumber(vp);
   if (!s) return;
   if (a == 'main') s.main() ? s.jeda() : s.putar();

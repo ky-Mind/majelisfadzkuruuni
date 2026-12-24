@@ -175,7 +175,6 @@ function tataTerap(c, v, simpan) {
     } catch (e) {}
   tataBawaan();
   tataNav();
-  tandaKirim();
   const a = location.hash.slice(2).split('/')[0];
   if (['', 'menu', 'pengaturan'].includes(a) && !document.querySelector('.back-d')) route();
   else tUmumTerap();
