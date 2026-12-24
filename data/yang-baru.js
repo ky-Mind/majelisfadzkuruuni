@@ -2,6 +2,11 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.5.2': [
+    'Pindah halaman, tab, bacaan, dan menu bawah lewat klik kini selembut rak Perpustakaan: mulai pelan, mendarat pelan',
+    'Video rekaman kelas dan tutorial: di layar penuh ada tombol Landscape untuk menonton mendatar',
+    'Halaman Kebijakan Privasi dan Penghapusan Data kini setampilan dengan Pengaturan',
+  ],
   '3.5.1': [
     'Rak Perpustakaan lebih lembut: saat digeser dengan jari atau kursor, kitab berputar pelan seperti saat memakai tombol',
   ],

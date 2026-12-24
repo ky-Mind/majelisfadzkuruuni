@@ -10027,6 +10027,45 @@ body,
 .vp:-webkit-full-screen .vpl video {
   object-fit: contain;
 }
+/* Tombol Landscape: hanya di layar penuh */
+.vpmr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  font: 700 13px/1 var(--ui);
+}
+.vpmr[hidden] {
+  display: none;
+}
+/* Layar penuh mendatar: kendali satu baris yang tipis agar videonya sebesar mungkin */
+@media (orientation: landscape) and (max-height: 520px) {
+  .vp:fullscreen .vpk {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 14px;
+  }
+  .vp:fullscreen .vpw {
+    flex: 1;
+    min-width: 0;
+  }
+  .vp:fullscreen .vpb {
+    flex: none;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .vp:fullscreen .vpsp {
+    display: none;
+  }
+  .vp:fullscreen .vpi {
+    height: 38px;
+  }
+  .vp:fullscreen .vpp {
+    min-width: 40px;
+    height: 40px;
+  }
+}
 .vpcatat {
   margin: 0;
   font-size: 12.5px;
@@ -11539,25 +11578,21 @@ button.srw {
 /* ===== Sistem gerak terpusat (js/core/gerak.js) — seperti WhatsApp Android =====
    Semua transisi memakai token ini. Hanya transform dan opacity yang dianimasikan. */
 :root {
-  --ease-push: linear(0, 0.09 5%, 0.22 10%, 0.38 15%, 0.54 20%, 0.71 26%, 0.81 32%, 0.87 38%, 0.91 45%, 0.95 59%, 0.98 73%, 1);
+  /* Pegas GERAK.pegas di gerak.js: mulai pelan, mendarat pelan, seperti rak Perpustakaan */
+  --ease-push: linear(0, 0.036 5%, 0.119 10%, 0.224 15%, 0.333 20%, 0.438 25%, 0.534 30%, 0.619 35%, 0.692 40%, 0.754 45%, 0.805 50%, 0.848 55%, 0.883 60%, 0.911 65%, 0.934 70%, 0.952 75%, 0.966 80%, 0.978 85%, 0.987 90%, 0.994 95%, 1);
   --ease-std: cubic-bezier(0.2, 0, 0, 1);
-  --dur-maju: 440ms;
-  --dur-mundur: 300ms;
-  --dur-tab: 280ms;
+  --dur-tab: 605ms;
   --dur-sentuh: 160ms;
-  --dur-toggle: 200ms;
-  --dur-menu: 200ms;
-  --dur-sheet-in: 250ms;
-  --dur-sheet-out: 180ms;
-  --dur-dlg-in: 190ms;
-  --dur-dlg-out: 155ms;
+  --dur-toggle: 550ms;
+  --dur-menu: 450ms;
+  --dur-dlg-in: 450ms;
 }
 @supports not (animation-timing-function: linear(0, 1)) {
   :root {
-    --ease-push: cubic-bezier(0.2, 0, 0, 1);
+    --ease-push: cubic-bezier(0.35, 0, 0.2, 1);
   }
 }
-/* Pindah halaman: latar hitam di bawah halaman yang meredup; ketukan ditahan selama transisi (cegah buka dua kali) */
+/* Pindah halaman: latar hitam di bawah halaman yang meredup; ketukan ditahan di awal transisi (GERAK.tahan, cegah buka dua kali) */
 .vgelap {
   position: absolute;
   inset: 0;
@@ -11565,8 +11600,8 @@ button.srw {
   background: #000;
   pointer-events: none;
 }
-#app.vtr #view,
-#app.vtr #nav {
+#app.vtr.vtahan #view,
+#app.vtr.vtahan #nav {
   pointer-events: none;
 }
 .vlama {
@@ -11618,10 +11653,10 @@ button.srw {
 }
 /* Toggle */
 .tg i {
-  transition: background-color var(--dur-toggle) var(--ease-std);
+  transition: background-color var(--dur-toggle) var(--ease-push);
 }
 .tg i::after {
-  transition: transform var(--dur-toggle) var(--ease-std);
+  transition: transform var(--dur-toggle) var(--ease-push);
 }
 /* Dialog & lembar (semua tampil di tengah layar): latar memudar, kotak membesar 0,9 → 1 */
 .back-d,
@@ -11631,7 +11666,7 @@ button.srw {
 .back-d > .sheet,
 .back-d.tgh .sheet,
 .dlg > div {
-  animation: dlgMasuk var(--dur-dlg-in) var(--ease-std);
+  animation: dlgMasuk var(--dur-dlg-in) var(--ease-push);
 }
 @keyframes fzMudarMasuk {
   from {
@@ -11659,7 +11694,7 @@ button.srw {
 }
 /* Menu kecil (panel tasbih melayang): memudar sambil turun */
 #ftp {
-  animation: menuTurun var(--dur-menu) var(--ease-std);
+  animation: menuTurun var(--dur-menu) var(--ease-push);
 }
 @keyframes menuTurun {
   from {
