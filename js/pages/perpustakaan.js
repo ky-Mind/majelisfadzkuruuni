@@ -5,7 +5,8 @@
 const RAKP = 40 /* tebal punggung */,
   RAKC = 148 /* lebar sampul */,
   RAKL = 43 /* jarak antar punggung */,
-  RAKPEGAS = 6.5 /* kelembutan gerakan tombol/ketukan: makin kecil makin pelan (6,5 = ±0,9 detik) */;
+  RAKPEGAS = 6.5 /* kelembutan semua gerakan rak: makin kecil makin pelan (6,5 = ±0,9 detik per buku) */,
+  RAKLAJU = 3 /* paling cepat sekian buku per detik, walau digeser jauh sekaligus */;
 /* Buku tengah tiap rak diingat agar kembali dari kitab tetap di buku yang sama */
 const RAKPOS = {};
 let RAKLEBAR = 0;
@@ -94,8 +95,7 @@ function rakPasang(el, r) {
     B = $$('.pustk-b', el),
     T = $$('.pustk-n', el),
     n = B.length;
-  let kini = Math.min(RAKPOS[r.id] || 0, n - 1),
-    minta = 0;
+  let kini = Math.min(RAKPOS[r.id] || 0, n - 1);
   const lebar = () => {
     const w = g.clientWidth;
     if (!w) return;
@@ -117,63 +117,51 @@ function rakPasang(el, r) {
     T[0].disabled = i == 0;
     T[1].disabled = i == n - 1;
   };
-  /* Pindah lewat tombol, ketukan, papan ketik, atau tetikus dilepas: pegas teredam (mulai pelan, mendarat pelan).
-     Buku digambar dari posisi pecahan, bukan dari scrollLeft yang dibulatkan ke piksel, agar putarannya mulus. Ditekan
-     lagi di tengah jalan: kecepatannya diteruskan ke tujuan baru. */
+  /* Semua cara menggeser (jari, tetikus, tombol, ketukan, papan ketik) hanya mengubah scrollLeft; gambar bukunya
+     menyusul lewat pegas teredam: mulai pelan, mendarat pelan, dan tidak pernah berputar secepat tangan. Digambar dari
+     posisi pecahan, bukan scrollLeft yang dibulatkan ke piksel, agar putarannya mulus. */
   let pos = kini,
     laju = 0,
-    tuju = null,
+    jalan = false,
     wkt = 0;
-  const henti = () => {
-    if (tuju == null) return;
-    tuju = null;
-    laju = 0;
-    g.classList.remove('jalan');
-  };
+  const tuju = () => Math.max(0, Math.min(n - 1, g.scrollLeft / RAKL)),
+    dari = () => Math.round(tuju());
   const langkah = (t) => {
-    if (tuju == null || !g.isConnected) return;
+    if (!g.isConnected) return;
+    const a = tuju();
     let dt = Math.min(0.05, Math.max(0, (t - wkt) / 1000));
     wkt = t;
     for (; dt > 0; dt -= 0.004) {
       const h = Math.min(dt, 0.004);
-      laju += (RAKPEGAS * RAKPEGAS * (tuju - pos) - 2 * RAKPEGAS * laju) * h;
+      laju += (RAKPEGAS * RAKPEGAS * (a - pos) - 2 * RAKPEGAS * laju) * h;
+      laju = Math.max(-RAKLAJU, Math.min(RAKLAJU, laju));
       pos += laju * h;
     }
-    const sampai = Math.abs(tuju - pos) < 0.002 && Math.abs(laju) < 0.02;
-    if (sampai) pos = tuju;
-    gambar(pos);
-    g.scrollLeft = pos * RAKL;
-    if (sampai) henti();
-    else requestAnimationFrame(langkah);
-  };
-  const ke = (i) => {
-    i = Math.max(0, Math.min(n - 1, i));
-    if (gerakKurang()) {
-      g.scrollLeft = i * RAKL;
-      return;
+    jalan = Math.abs(a - pos) > 0.002 || Math.abs(laju) > 0.02;
+    if (!jalan) {
+      pos = a;
+      laju = 0;
     }
-    const baru = tuju == null;
-    tuju = i;
-    if (!baru) return;
-    pos = g.scrollLeft / RAKL;
-    laju = 0;
+    gambar(pos);
+    if (jalan) requestAnimationFrame(langkah);
+  };
+  const susul = () => {
+    if (jalan) return;
+    if (gerakKurang()) return gambar((pos = tuju()));
+    if (Math.abs(tuju() - pos) < 0.002) return;
+    jalan = true;
     wkt = performance.now();
-    g.classList.add('jalan');
     requestAnimationFrame(langkah);
   };
-  const dari = () => (tuju == null ? kini : tuju);
-  ['touchstart', 'pointerdown', 'wheel'].forEach((e) => g.addEventListener(e, henti, { passive: true }));
+  const ke = (i) => {
+    g.scrollLeft = Math.max(0, Math.min(n - 1, i)) * RAKL;
+    susul();
+  };
   lebar();
   const ro = new ResizeObserver(() => g.clientWidth != RAKLEBAR && lebar());
   ro.observe(g);
   halBersih(() => ro.disconnect());
-  g.addEventListener('scroll', () => {
-    if (tuju == null && !minta)
-      minta = requestAnimationFrame(() => {
-        minta = 0;
-        if (tuju == null) gambar(g.scrollLeft / RAKL);
-      });
-  }, { passive: true });
+  g.addEventListener('scroll', susul, { passive: true });
   T.forEach((t) => (t.onclick = () => ke(dari() + +t.dataset.g)));
   /* Mentok di buku pertama/terakhir: geseran ke arah luar ditahan, kalau tidak Chrome menganggapnya gerakan kembali
      (overscroll-behavior saja tidak mencegahnya) */
@@ -218,7 +206,7 @@ function rakPasang(el, r) {
     if (mx == null) return;
     mx = null;
     if (!tarik) return;
-    ke(Math.round(g.scrollLeft / RAKL));
+    ke(dari());
     g.classList.remove('tarik');
     /* klik yang menyusul lepasnya tetikus masih dianggap tarikan */
     setTimeout(() => (tarik = false), 50);
