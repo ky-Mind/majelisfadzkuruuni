@@ -89,3 +89,24 @@ Status hak:
   field judul di `data/hadits.js`). Judul disusun dari potongan terjemahan dan perlu ditinjau
   ulang terhadap teks lengkap. Hadis tanpa terjemahan tidak diberi judul dan tampil sebagai
   "Hadis no. N".
+
+## E. Teks kitab (OpenITI)
+
+Sumber: OpenITI, a Machine-Readable Corpus of Islamicate Texts (openiti.org, https://zenodo.org/records/17767721).
+Lisensi: Creative Commons BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/): sebut sumber, tidak untuk
+tujuan komersial, dan hasil olahan memakai lisensi yang sama. Berkas teks di bawah tetap berlisensi CC BY-NC-SA 4.0,
+bukan MIT seperti kode aplikasi.
+
+| Kitab (`kitab/<id>/`) | Berkas OpenITI |
+| --- | --- |
+| `ihya-ulumiddin` | 0505Ghazali.IhyaCulumDin.Shamela0009472-ara1.completed |
+| `bidayatul-hidayah` | 0505Ghazali.BidayatHidaya.Shamela0012718-ara1 |
+| `alfiyah-ibnu-malik` | 0672IbnMalik.Alfiyya.Shamela0008522-ara1 |
+| `syarah-ibnu-aqil` | 0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya.Shamela0009904-ara1 |
+
+Perubahan yang dilakukan: penanda halaman dan nomor catatan kaki dihapus; pengantar, penutup, dan tambahan editor modern
+(Syekh Muhammad Muhyiddin Abdul Hamid) pada Syarah Ibnu Aqil tidak disertakan; bait Alfiyah dicocokkan dengan matan di
+Syarah Ibnu Aqil; catatan takhrij Al-Iraqi yang tercampur di teks Ihya' dikeluarkan sejauh terdeteksi (sebagian kecil
+masih tersisa). Teks belum ditashih oleh ahli.
+Keempat kitab ditata menjadi halaman kitab dan PDF oleh Majelis Fadzkuruuni (`template-kitab/pdf_dari_teks.cjs`); berkas
+hasilnya memakai lisensi yang sama, CC BY-NC-SA 4.0.

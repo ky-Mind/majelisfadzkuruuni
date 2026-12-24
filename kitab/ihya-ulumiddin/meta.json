@@ -1,0 +1,44 @@
+{
+ "id": "ihya-ulumiddin",
+ "judul": "Ihya' Ulumiddin",
+ "arab": "إحياء علوم الدين",
+ "pengarang": "Imam Abu Hamid Al-Ghazali (w. 505 H)",
+ "ket": "40 kitab dalam 4 rubu': ibadah, adat, muhlikat, munjiyat",
+ "juzTotal": 4,
+ "juz": [
+  {
+   "no": 1,
+   "halaman": 615,
+   "pola": "kitab/ihya-ulumiddin/hal/j1-{n}.webp",
+   "judul": "ربع العبادات",
+   "ket": "Rubu' Ibadah",
+   "pdf": "kitab/ihya-ulumiddin/pdf/juz-1.pdf"
+  },
+  {
+   "no": 2,
+   "halaman": 677,
+   "pola": "kitab/ihya-ulumiddin/hal/j2-{n}.webp",
+   "judul": "ربع العادات",
+   "ket": "Rubu' Adat (kebiasaan)",
+   "pdf": "kitab/ihya-ulumiddin/pdf/juz-2.pdf"
+  },
+  {
+   "no": 3,
+   "halaman": 671,
+   "pola": "kitab/ihya-ulumiddin/hal/j3-{n}.webp",
+   "judul": "ربع المهلكات",
+   "ket": "Rubu' Muhlikat (yang membinasakan)",
+   "pdf": "kitab/ihya-ulumiddin/pdf/juz-3.pdf"
+  },
+  {
+   "no": 4,
+   "halaman": 917,
+   "pola": "kitab/ihya-ulumiddin/hal/j4-{n}.webp",
+   "judul": "ربع المنجيات",
+   "ket": "Rubu' Munjiyat (yang menyelamatkan)",
+   "pdf": "kitab/ihya-ulumiddin/pdf/juz-4.pdf"
+  }
+ ],
+ "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0",
+ "rasio": 0.706
+}

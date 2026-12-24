@@ -2,6 +2,10 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.3.0': [
+    "Empat kitab baru di Kitab › Umum: Ihya' Ulumiddin (40 kitab lengkap), Bidayatul Hidayah, Alfiyah Ibnu Malik (1.002 bait), dan Syarah Ibnu Aqil",
+    'Keempatnya bisa dibaca tanpa internet, disimpan sebagai PDF, dipakai di Kelas online, dan dicari babnya dari Beranda',
+  ],
   '3.2.4': [
     'Geser di halaman bacaan (Maulid, sholawat, doa bersambung, Asmaul Husna) tidak lagi berkedip: hanya isi bacaan yang bergeser mengikuti jari, judul dan tombol bawah tetap diam',
     'Tombol Sebelumnya/Berikutnya dan geser memakai gerakan yang sama; di bagian pertama/terakhir isi memantul sedikit sebagai tanda mentok',

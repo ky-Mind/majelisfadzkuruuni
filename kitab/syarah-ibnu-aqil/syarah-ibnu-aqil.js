@@ -1,0 +1,2 @@
+/* Dibuat otomatis oleh buat_halaman.py dari meta.json. Ubah judul/keterangan di meta.json lalu jalankan ulang. */
+registerKitab({"id": "syarah-ibnu-aqil", "judul": "Syarah Ibnu Aqil", "arab": "شرح ابن عقيل على ألفية ابن مالك", "pengarang": "Bahauddin Abdullah Ibnu Aqil (w. 769 H)", "ket": "Penjelasan Alfiyah Ibnu Malik (nahwu & sharaf)", "juzTotal": 1, "juz": [{"no": 1, "halaman": 370, "pola": "kitab/syarah-ibnu-aqil/hal/j1-{n}.webp", "pdf": "kitab/syarah-ibnu-aqil/pdf/juz-1.pdf"}], "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0", "rasio": 0.706});

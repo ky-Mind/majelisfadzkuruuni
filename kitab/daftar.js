@@ -13,6 +13,10 @@ const KITAB_DAFTAR=[
  {id:"ratib-alhaddad",kelompok:"pondok",di:"wirid",judul:"Ratib Al-Haddad",arab:"راتب الحداد",ket:"Wirid harian Majelis Fadzkuruuni",berkas:"kitab/ratib-alhaddad/ratib-alhaddad.js"},
  {id:"amaliyah",kelompok:"pondok",di:"maulid",teks:"amaliyah",judul:"Amaliyah Majelis Fadzkuruuni",arab:"الضياء اللامع · ما في الوجود",ket:"Bacaan majelis: Maulid Adh-Dhiya'ul Lami', Ma fil Wujud, Mahallul Qiyam",berkas:"kitab/amaliyah/amaliyah.js"},
  {id:"ikhtisar-faraidh",kelompok:"pondok",judul:"Ikhtisar Ilmu Faraidh",arab:"علم الفرائض",ket:"Dasar-dasar ilmu faraidh (waris) · Majelis Fadzkuruuni",berkas:"kitab/ikhtisar-faraidh/ikhtisar-faraidh.js"},
+ {id:"ihya-ulumiddin",kelompok:"klasik",judul:"Ihya' Ulumiddin",arab:"إحياء علوم الدين",ket:"Akidah, ibadah, akhlak & tasawuf · Imam Al-Ghazali",berkas:"kitab/ihya-ulumiddin/ihya-ulumiddin.js"},
+ {id:"bidayatul-hidayah",kelompok:"klasik",judul:"Bidayatul Hidayah",arab:"بداية الهداية",ket:"Adab & akhlak harian · Imam Al-Ghazali",berkas:"kitab/bidayatul-hidayah/bidayatul-hidayah.js"},
+ {id:"alfiyah-ibnu-malik",kelompok:"klasik",judul:"Alfiyah Ibnu Malik",arab:"ألفية ابن مالك",ket:"Nazham nahwu & sharaf, 1.002 bait · Imam Ibnu Malik",berkas:"kitab/alfiyah-ibnu-malik/alfiyah-ibnu-malik.js"},
+ {id:"syarah-ibnu-aqil",kelompok:"klasik",judul:"Syarah Ibnu Aqil",arab:"شرح ابن عقيل على ألفية ابن مالك",ket:"Penjelasan Alfiyah Ibnu Malik · Bahauddin Ibnu Aqil",berkas:"kitab/syarah-ibnu-aqil/syarah-ibnu-aqil.js"},
  //@@DAFTAR-BARU@@
  {id:'safinatun-najah',kelompok:'klasik',judul:'Safinatun Najah',arab:'سفينة النجاة',ket:'Fikih dasar ibadah · Syekh Salim bin Sumair Al-Hadrami',berkas:'kitab/safinatun-najah/safinatun-najah.js'},
  {id:"kasyifatus-saja",kelompok:"klasik",judul:"Kasyifatus Saja",arab:"كاشفة السجا شرح سفينة النجا",ket:"Syarah Safinatun Najah (fikih) · Syekh Nawawi Al-Bantani",berkas:"kitab/kasyifatus-saja/kasyifatus-saja.js"},

@@ -1,0 +1,2 @@
+/* Dibuat otomatis oleh buat_halaman.py dari meta.json. Ubah judul/keterangan di meta.json lalu jalankan ulang. */
+registerKitab({"id": "bidayatul-hidayah", "judul": "Bidayatul Hidayah", "arab": "بداية الهداية", "pengarang": "Imam Abu Hamid Al-Ghazali (w. 505 H)", "ket": "Adab harian, menjaga anggota badan & hati, adab bergaul", "juzTotal": 1, "juz": [{"no": 1, "halaman": 61, "pola": "kitab/bidayatul-hidayah/hal/j1-{n}.webp", "pdf": "kitab/bidayatul-hidayah/pdf/juz-1.pdf"}], "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0", "rasio": 0.706});
