@@ -2,6 +2,10 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.5.0': [
+    "Dua kitab baru di Kitab › Umum dan Perpustakaan: Lubabul Hadits (Imam As-Suyuthi, 40 bab) dan Al-Muqaddimah Al-Hadhramiyyah (fikih ibadah Syafi'i)",
+    'Keduanya bisa dibaca tanpa internet, disimpan sebagai PDF, dipakai di Kelas online, dan dicari babnya dari Beranda',
+  ],
   '3.4.0': [
     'Halaman baru Perpustakaan (Semua Menu › Belajar): semua kitab di rak per kategori. Geser deretannya, kitab di tengah berputar menampilkan sampul, ketuk untuk membuka',
     "Enam kitab baru di Kitab › Umum: Fathul Mu'in, Nihayatuz Zain, Matan Taqrib, Al-Ajurrumiyyah, Nazham Al-Imrithi, dan Mukhtashar Jiddan",

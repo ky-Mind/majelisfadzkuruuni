@@ -7,10 +7,10 @@ const KITAB_KELOMPOK={pondok:'Kitab Karya Pondok Fadzkuruuni',klasik:'Kitab Umum
 /* Rak di halaman Perpustakaan (js/pages/perpustakaan.js). Kitab yang belum tercantum di sini tampil di rak "Lainnya". */
 const KITAB_RAK=[
  {id:'pondok',nama:'Karya Pondok Fadzkuruuni',isi:['alhawi','aqidatul-awam-fadzkuruuni','ikhtisar-faraidh']},
- {id:'fikih',nama:'Fikih',isi:['safinatun-najah','kasyifatus-saja','taqrib','fathul-qarib','fathul-muin','nihayatuz-zain','yaqut-nafis']},
+ {id:'fikih',nama:'Fikih',isi:['safinatun-najah','kasyifatus-saja','muqaddimah-hadhramiyyah','taqrib','fathul-qarib','fathul-muin','nihayatuz-zain','yaqut-nafis']},
  {id:'nahwu',nama:'Nahwu & Sharaf',isi:['ajurrumiyyah','mukhtashar-jiddan','imrithi','kasyful-muruthiyyah','mutammimah-ajurumiyah','qathrun-nada','ad-durus-nahwiyyah','alfiyah-ibnu-malik','syarah-ibnu-aqil']},
  {id:'akhlak',nama:'Akhlak & Tasawuf',isi:['talim-mutaallim','bidayatul-hidayah','nashaihul-ibad','ihya-ulumiddin']},
- {id:'hadits',nama:'Hadits & Sirah',isi:['arbain-nawawi','riyadhus-shalihin','asy-syifa']},
+ {id:'hadits',nama:'Hadits & Sirah',isi:['arbain-nawawi','lubabul-hadits','riyadhus-shalihin','asy-syifa']},
  {id:'akidah',nama:'Akidah',isi:['aqidatul-awam']},
  {id:'maulid',nama:'Maulid & Wirid',isi:['amaliyah','ma-fil-wujud','ratib-alhaddad']}];
 const KITAB_MAJELIS=di=>KITAB_DAFTAR.filter(k=>k.di==di);
@@ -32,6 +32,8 @@ const KITAB_DAFTAR=[
  {id:"mukhtashar-jiddan",kelompok:"klasik",judul:"Mukhtashar Jiddan",arab:"شرح مختصر جدا على متن الآجرومية",ket:"Syarah Al-Ajurrumiyyah (nahwu) · Syekh Ahmad Zaini Dahlan",berkas:"kitab/mukhtashar-jiddan/mukhtashar-jiddan.js"},
  {id:"imrithi",kelompok:"klasik",judul:"Nazham Al-Imrithi",arab:"الدرة البهية نظم الآجرومية",ket:"Nazham Al-Ajurrumiyyah, 254 bait · Syekh Al-Imrithi",berkas:"kitab/imrithi/imrithi.js"},
  {id:"ajurrumiyyah",kelompok:"klasik",judul:"Al-Ajurrumiyyah",arab:"متن الآجرومية",ket:"Matan dasar nahwu · Imam Ibnu Ajurrum",berkas:"kitab/ajurrumiyyah/ajurrumiyyah.js"},
+ {id:"muqaddimah-hadhramiyyah",kelompok:"klasik",judul:"Al-Muqaddimah Al-Hadhramiyyah",arab:"المقدمة الحضرمية (مسائل التعليم)",ket:"Matan fikih ibadah Syafi'i · Syekh Abdullah Bafadhal",berkas:"kitab/muqaddimah-hadhramiyyah/muqaddimah-hadhramiyyah.js"},
+ {id:"lubabul-hadits",kelompok:"klasik",judul:"Lubabul Hadits",arab:"لباب الحديث",ket:"Hadits keutamaan amal dalam 40 bab · Imam As-Suyuthi",berkas:"kitab/lubabul-hadits/lubabul-hadits.js"},
  //@@DAFTAR-BARU@@
  {id:'safinatun-najah',kelompok:'klasik',judul:'Safinatun Najah',arab:'سفينة النجاة',ket:'Fikih dasar ibadah · Syekh Salim bin Sumair Al-Hadrami',berkas:'kitab/safinatun-najah/safinatun-najah.js'},
  {id:"kasyifatus-saja",kelompok:"klasik",judul:"Kasyifatus Saja",arab:"كاشفة السجا شرح سفينة النجا",ket:"Syarah Safinatun Najah (fikih) · Syekh Nawawi Al-Bantani",berkas:"kitab/kasyifatus-saja/kasyifatus-saja.js"},
