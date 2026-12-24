@@ -1,0 +1,18 @@
+{
+ "id": "lubabul-hadits",
+ "judul": "Lubabul Hadits",
+ "arab": "لباب الحديث",
+ "pengarang": "Imam Jalaluddin As-Suyuthi (w. 911 H)",
+ "ket": "Hadits keutamaan amal dalam 40 bab",
+ "juzTotal": 1,
+ "juz": [
+  {
+   "no": 1,
+   "halaman": 39,
+   "pola": "kitab/lubabul-hadits/hal/j1-{n}.webp",
+   "pdf": "kitab/lubabul-hadits/pdf/juz-1.pdf"
+  }
+ ],
+ "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0",
+ "rasio": 0.706
+}

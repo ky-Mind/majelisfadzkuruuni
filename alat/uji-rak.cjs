@@ -105,7 +105,7 @@ const cek = (n, c, x = '') => {
   if (!b) await ke('#/perpustakaan');
   for (let i = 0; i < 5; i++) await usap(300, 60, a.y, a.y, 6);
   b = await rak('fikih');
-  cek('geser kiri di buku terakhir tetap di rak', b && b.nomor == '7 / 7', b && b.nomor);
+  cek('geser kiri di buku terakhir tetap di rak', b && /^(\d+) \/ \1$/.test(b.nomor), b && b.nomor);
   for (let i = 0; i < 4; i++) await usap(80, 330, a.y, a.y, 6);
   const punggung = await pg.evaluate(() => {
     const r = document.querySelector('#view [data-rak="fikih"] .pustk-b[data-i="2"] .pustk-p').getBoundingClientRect();
