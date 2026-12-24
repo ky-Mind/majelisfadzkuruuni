@@ -1,0 +1,2 @@
+/* Dibuat otomatis oleh buat_halaman.py dari meta.json. Ubah judul/keterangan di meta.json lalu jalankan ulang. */
+registerKitab({"id": "mukhtashar-jiddan", "judul": "Mukhtashar Jiddan", "arab": "شرح مختصر جدا على متن الآجرومية", "pengarang": "Syekh Ahmad Zaini Dahlan (w. 1304 H)", "ket": "Syarah Al-Ajurrumiyyah (nahwu)", "juzTotal": 1, "juz": [{"no": 1, "halaman": 79, "pola": "kitab/mukhtashar-jiddan/hal/j1-{n}.webp", "pdf": "kitab/mukhtashar-jiddan/pdf/juz-1.pdf"}], "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0", "rasio": 0.706});

@@ -1,0 +1,2 @@
+/* Dibuat otomatis oleh buat_halaman.py dari meta.json. Ubah judul/keterangan di meta.json lalu jalankan ulang. */
+registerKitab({"id": "nihayatuz-zain", "judul": "Nihayatuz Zain", "arab": "نهاية الزين في إرشاد المبتدئين", "pengarang": "Syekh Muhammad Nawawi Al-Bantani (w. 1316 H)", "ket": "Syarah Qurratul 'Ain (fikih Syafi'i)", "juzTotal": 1, "juz": [{"no": 1, "halaman": 608, "pola": "kitab/nihayatuz-zain/hal/j1-{n}.webp", "pdf": "kitab/nihayatuz-zain/pdf/juz-1.pdf"}], "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0", "rasio": 0.706});

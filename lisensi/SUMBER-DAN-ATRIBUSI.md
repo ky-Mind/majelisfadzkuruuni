@@ -103,10 +103,19 @@ bukan MIT seperti kode aplikasi.
 | `bidayatul-hidayah` | 0505Ghazali.BidayatHidaya.Shamela0012718-ara1 |
 | `alfiyah-ibnu-malik` | 0672IbnMalik.Alfiyya.Shamela0008522-ara1 |
 | `syarah-ibnu-aqil` | 0769IbnCaqilBahaDinMisri.SharhCalaAlfiyya.Shamela0009904-ara1 |
+| `ajurrumiyyah` | 0723IbnAjrum.Ajrumiyya.Shamela0011371-ara1 |
+| `imrithi` | 0989SharafDinCimriti.DurraBahiyya.Shamela0002084-ara1 |
+| `mukhtashar-jiddan` | 1304Dahlan.SharhAjrumiyya.ShamAY0037050-ara1 |
+| `taqrib` | 0593IbnHusaynShihabDinIsbahani.GhayaWaTaqrib.Shamela0011370-ara1 |
+| `fathul-muin` | 0987ZaynDinMalibari.FathMucin.JK000228-ara1; mukadimah dan satu bagian bab ariyah dari Shamela0011327-ara1 |
+| `nihayatuz-zain` | 1316IbnCumarBantaniJawi.NihayatZayn.JK000310-ara1 |
 
 Perubahan yang dilakukan: penanda halaman dan nomor catatan kaki dihapus; pengantar, penutup, dan tambahan editor modern
 (Syekh Muhammad Muhyiddin Abdul Hamid) pada Syarah Ibnu Aqil tidak disertakan; bait Alfiyah dicocokkan dengan matan di
 Syarah Ibnu Aqil; catatan takhrij Al-Iraqi yang tercampur di teks Ihya' dikeluarkan sejauh terdeteksi (sebagian kecil
 masih tersisa). Teks belum ditashih oleh ahli.
-Keempat kitab ditata menjadi halaman kitab dan PDF oleh Majelis Fadzkuruuni (`template-kitab/pdf_dari_teks.cjs`); berkas
+Fathul Mu'in: sisipan catatan hasyiyah di fasal puasa sunnah dikeluarkan. Nihayatuz Zain: nomor rujukan ayat dikeluarkan.
+Mukhtashar Jiddan: kotak matan dan nomor urut dari editor dikeluarkan (matannya tetap ada di dalam syarah, dalam kurung).
+Imrithi: salah ketik yang jelas (spasi hilang, huruf dobel) dibetulkan.
+Kitab-kitab ini ditata menjadi halaman kitab dan PDF oleh Majelis Fadzkuruuni (`template-kitab/pdf_dari_teks.cjs`); berkas
 hasilnya memakai lisensi yang sama, CC BY-NC-SA 4.0.

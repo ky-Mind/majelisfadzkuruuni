@@ -1,0 +1,2 @@
+/* Dibuat otomatis oleh buat_halaman.py dari meta.json. Ubah judul/keterangan di meta.json lalu jalankan ulang. */
+registerKitab({"id": "fathul-muin", "judul": "Fathul Mu'in", "arab": "فتح المعين بشرح قرة العين", "pengarang": "Syekh Zainuddin Al-Malibari (w. 987 H)", "ket": "Syarah Qurratul 'Ain (fikih Syafi'i)", "juzTotal": 1, "juz": [{"no": 1, "halaman": 401, "pola": "kitab/fathul-muin/hal/j1-{n}.webp", "pdf": "kitab/fathul-muin/pdf/juz-1.pdf"}], "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0", "rasio": 0.706});

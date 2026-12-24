@@ -4,6 +4,15 @@
 const KITAB_KELOMPOK={pondok:'Kitab Karya Pondok Fadzkuruuni',klasik:'Kitab Umum'};
 /* Baris dengan di:'wirid' / di:'maulid' (wirid & qasidah Majelis Fadzkuruuni) tampil di halaman Wirid / Maulid, bukan di daftar Kitab.
    Isinya tetap dibaca dengan pembaca kitab (#/kitab/<id>). */
+/* Rak di halaman Perpustakaan (js/pages/perpustakaan.js). Kitab yang belum tercantum di sini tampil di rak "Lainnya". */
+const KITAB_RAK=[
+ {id:'pondok',nama:'Karya Pondok Fadzkuruuni',isi:['alhawi','aqidatul-awam-fadzkuruuni','ikhtisar-faraidh']},
+ {id:'fikih',nama:'Fikih',isi:['safinatun-najah','kasyifatus-saja','taqrib','fathul-qarib','fathul-muin','nihayatuz-zain','yaqut-nafis']},
+ {id:'nahwu',nama:'Nahwu & Sharaf',isi:['ajurrumiyyah','mukhtashar-jiddan','imrithi','kasyful-muruthiyyah','mutammimah-ajurumiyah','qathrun-nada','ad-durus-nahwiyyah','alfiyah-ibnu-malik','syarah-ibnu-aqil']},
+ {id:'akhlak',nama:'Akhlak & Tasawuf',isi:['talim-mutaallim','bidayatul-hidayah','nashaihul-ibad','ihya-ulumiddin']},
+ {id:'hadits',nama:'Hadits & Sirah',isi:['arbain-nawawi','riyadhus-shalihin','asy-syifa']},
+ {id:'akidah',nama:'Akidah',isi:['aqidatul-awam']},
+ {id:'maulid',nama:'Maulid & Wirid',isi:['amaliyah','ma-fil-wujud','ratib-alhaddad']}];
 const KITAB_MAJELIS=di=>KITAB_DAFTAR.filter(k=>k.di==di);
 const KITAB_ISI={};const registerKitab=k=>{KITAB_ISI[k.id]=k};
 const KITAB_DAFTAR=[
@@ -17,6 +26,12 @@ const KITAB_DAFTAR=[
  {id:"bidayatul-hidayah",kelompok:"klasik",judul:"Bidayatul Hidayah",arab:"بداية الهداية",ket:"Adab & akhlak harian · Imam Al-Ghazali",berkas:"kitab/bidayatul-hidayah/bidayatul-hidayah.js"},
  {id:"alfiyah-ibnu-malik",kelompok:"klasik",judul:"Alfiyah Ibnu Malik",arab:"ألفية ابن مالك",ket:"Nazham nahwu & sharaf, 1.002 bait · Imam Ibnu Malik",berkas:"kitab/alfiyah-ibnu-malik/alfiyah-ibnu-malik.js"},
  {id:"syarah-ibnu-aqil",kelompok:"klasik",judul:"Syarah Ibnu Aqil",arab:"شرح ابن عقيل على ألفية ابن مالك",ket:"Penjelasan Alfiyah Ibnu Malik · Bahauddin Ibnu Aqil",berkas:"kitab/syarah-ibnu-aqil/syarah-ibnu-aqil.js"},
+ {id:"nihayatuz-zain",kelompok:"klasik",judul:"Nihayatuz Zain",arab:"نهاية الزين في إرشاد المبتدئين",ket:"Syarah Qurratul 'Ain (fikih) · Syekh Nawawi Al-Bantani",berkas:"kitab/nihayatuz-zain/nihayatuz-zain.js"},
+ {id:"fathul-muin",kelompok:"klasik",judul:"Fathul Mu'in",arab:"فتح المعين بشرح قرة العين",ket:"Syarah Qurratul 'Ain (fikih) · Syekh Zainuddin Al-Malibari",berkas:"kitab/fathul-muin/fathul-muin.js"},
+ {id:"taqrib",kelompok:"klasik",judul:"Matan Taqrib (Ghayah wat Taqrib)",arab:"متن الغاية والتقريب",ket:"Matan fikih Syafi'i · Al-Qadhi Abu Syuja'",berkas:"kitab/taqrib/taqrib.js"},
+ {id:"mukhtashar-jiddan",kelompok:"klasik",judul:"Mukhtashar Jiddan",arab:"شرح مختصر جدا على متن الآجرومية",ket:"Syarah Al-Ajurrumiyyah (nahwu) · Syekh Ahmad Zaini Dahlan",berkas:"kitab/mukhtashar-jiddan/mukhtashar-jiddan.js"},
+ {id:"imrithi",kelompok:"klasik",judul:"Nazham Al-Imrithi",arab:"الدرة البهية نظم الآجرومية",ket:"Nazham Al-Ajurrumiyyah, 254 bait · Syekh Al-Imrithi",berkas:"kitab/imrithi/imrithi.js"},
+ {id:"ajurrumiyyah",kelompok:"klasik",judul:"Al-Ajurrumiyyah",arab:"متن الآجرومية",ket:"Matan dasar nahwu · Imam Ibnu Ajurrum",berkas:"kitab/ajurrumiyyah/ajurrumiyyah.js"},
  //@@DAFTAR-BARU@@
  {id:'safinatun-najah',kelompok:'klasik',judul:'Safinatun Najah',arab:'سفينة النجاة',ket:'Fikih dasar ibadah · Syekh Salim bin Sumair Al-Hadrami',berkas:'kitab/safinatun-najah/safinatun-najah.js'},
  {id:"kasyifatus-saja",kelompok:"klasik",judul:"Kasyifatus Saja",arab:"كاشفة السجا شرح سفينة النجا",ket:"Syarah Safinatun Najah (fikih) · Syekh Nawawi Al-Bantani",berkas:"kitab/kasyifatus-saja/kasyifatus-saja.js"},

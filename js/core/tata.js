@@ -55,7 +55,7 @@ const TATA_BAWAAN = {
 
 /* Gabungkan konfigurasi admin dengan bawaan: urutan dari admin, bagian baru dari kode tetap muncul (di akhir) */
 /* Fitur baru yang otomatis masuk ke susunan admin yang sudah terbit */
-const TATA_BARU = ['sholawat', 'kelas'];
+const TATA_BARU = ['sholawat', 'kelas', 'perpustakaan'];
 function tataGabung(c) {
   const B = JSON.parse(JSON.stringify(TATA_BAWAAN)),
     T = Object.assign(B, c && typeof c == 'object' ? c : {});
