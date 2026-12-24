@@ -2,6 +2,9 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.5.1': [
+    'Rak Perpustakaan lebih lembut: saat digeser dengan jari atau kursor, kitab berputar pelan seperti saat memakai tombol',
+  ],
   '3.5.0': [
     "Dua kitab baru di Kitab › Umum dan Perpustakaan: Lubabul Hadits (Imam As-Suyuthi, 40 bab) dan Al-Muqaddimah Al-Hadhramiyyah (fikih ibadah Syafi'i)",
     'Keduanya bisa dibaca tanpa internet, disimpan sebagai PDF, dipakai di Kelas online, dan dicari babnya dari Beranda',

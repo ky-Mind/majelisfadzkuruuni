@@ -47,8 +47,21 @@ const cek = (n, c, x = '') => {
       await T(16);
     }
     await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await T(1100);
+    await diam();
   };
+  /* Gambar buku menyusul geseran: tunggu sampai tidak ada yang bergerak lagi */
+  const diam = () =>
+    pg.evaluate(async () => {
+      const s = () => [...document.querySelectorAll('#view .pustk-b')].map((b) => b.style.transform).join();
+      let a = s(),
+        sama = 0;
+      for (let i = 0; i < 60 && sama < 4; i++) {
+        await new Promise((f) => setTimeout(f, 80));
+        const b = s();
+        sama = a == b ? sama + 1 : 0;
+        a = b;
+      }
+    });
   const rak = (id) =>
     pg.evaluate((id) => {
       const r = document.querySelector(`#view [data-rak="${id}"]`);
@@ -98,7 +111,7 @@ const cek = (n, c, x = '') => {
   }
   await foto('rak-tengah');
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await T(900);
+  await diam();
   for (let i = 0; i < 4; i++) await usap(80, 330, b.y, b.y, 6);
   b = await rak('fikih');
   cek('geser kanan di buku pertama tidak keluar halaman', !!b && b.nomor.startsWith('1 /'), b && b.nomor);
@@ -116,35 +129,65 @@ const cek = (n, c, x = '') => {
   b = await rak('fikih');
   cek('ketuk punggung menampilkan sampulnya', b && b.nomor.startsWith('3 /'), b && b.nomor);
   /* Tombol: putaran buku tujuan direkam tiap frame; harus halus (tanpa lompatan) dan cukup lama terasa */
-  const rekam = (klik) =>
-    pg.evaluate(async (klik) => {
+  const rekam = async (aksi, lama = 2200) => {
+    await pg.evaluate((lama) => {
       const r = document.querySelector('#view [data-rak="fikih"]'),
-        t = r.querySelector('.pustk-n[data-g="1"]'),
         S = [],
         t0 = performance.now();
-      for (let i = 0; i < klik; i++) setTimeout(() => t.click(), i * 150);
-      while (performance.now() - t0 < 2200) {
-        await new Promise((f) => requestAnimationFrame(f));
-        S.push([performance.now() - t0, [...r.querySelectorAll('.pustk-b')].map((b) => +b.style.transform.match(/rotateY\((-?[\d.]+)/)[1])]);
-      }
-      let lompat = 0,
-        akhir = 0;
-      for (let i = 1; i < S.length; i++) {
-        const d = Math.max(...S[i][1].map((x, k) => Math.abs(x - S[i - 1][1][k])));
-        if (d > 0.05) akhir = S[i][0];
-        lompat = Math.max(lompat, d / Math.max(1, (S[i][0] - S[i - 1][0]) / 16.7));
-      }
-      return { lompat: +lompat.toFixed(1), lama: Math.round(akhir) };
-    }, klik);
-  const h1 = await rekam(1);
+      window.__rekam = (async () => {
+        while (performance.now() - t0 < lama) {
+          /* jam frame yang sama dengan animasinya, supaya frame yang terlewat tidak terbaca sebagai lompatan */
+          const t = await new Promise((f) => requestAnimationFrame(f));
+          S.push([t - t0, [...r.querySelectorAll('.pustk-b')].map((b) => +b.style.transform.match(/rotateY\((-?[\d.]+)/)[1])]);
+        }
+        let lompat = 0,
+          awal = 0,
+          akhir = 0;
+        for (let i = 1; i < S.length; i++) {
+          const d = Math.max(...S[i][1].map((x, k) => Math.abs(x - S[i - 1][1][k])));
+          if (d > 0.05) {
+            akhir = S[i][0];
+            awal = awal || akhir;
+          }
+          lompat = Math.max(lompat, d / Math.max(1, (S[i][0] - S[i - 1][0]) / 16.7));
+        }
+        return { lompat: +lompat.toFixed(1), lama: Math.round(akhir - awal) };
+      })();
+    }, lama);
+    await aksi();
+    return pg.evaluate(() => window.__rekam);
+  };
+  const klik = (kali) => () =>
+    pg.evaluate((kali) => {
+      const t = document.querySelector('#view [data-rak="fikih"] .pustk-n[data-g="1"]');
+      for (let i = 0; i < kali; i++) setTimeout(() => t.click(), i * 150);
+    }, kali);
+  const h1 = await rekam(klik(1));
   b = await rak('fikih');
   cek('tombol berikutnya', b.nomor.startsWith('4 /'), b.nomor);
   cek('gerakan tombol halus', h1.lompat < 8 && h1.lama > 600 && h1.lama < 1500, JSON.stringify(h1));
-  const h2 = await rekam(3);
+  const h2 = await rekam(klik(3));
   b = await rak('fikih');
   cek('tombol ditekan 3x beruntun', b.nomor.startsWith('7 /') && Math.abs(b.geser - 6 * jarak) < 1, b.nomor + ' ' + JSON.stringify(h2));
+  /* Geseran jari & tarikan tetikus: selembut tombol, tidak menempel ke tangan */
+  const h3 = await rekam(() => usap(80, 330, b.y, b.y, 8), 3500);
+  cek('geseran jari cepat tetap lembut', h3.lompat < 7.5 && h3.lama > 700, JSON.stringify(h3));
+  await pg.evaluate(() => document.querySelector('#view [data-rak="fikih"] .pustk-b[data-i="5"]').click());
+  await diam();
+  let m0 = await rak('fikih');
+  const h4 = await rekam(async () => {
+    await pg.mouse.move(120, m0.y);
+    await pg.mouse.down();
+    for (let i = 1; i <= 6; i++) {
+      await pg.mouse.move(120 + i * 22, m0.y);
+      await T(16);
+    }
+    await pg.mouse.up();
+  }, 3500);
+  let m1 = await rak('fikih');
+  cek('tarikan tetikus lembut dan pas di satu buku', h4.lompat < 7.5 && h4.lama > 700 && parseInt(m1.nomor) == parseInt(m0.nomor) - 3 && m1.geser % jarak == 0, m0.nomor + ' -> ' + m1.nomor + ' ' + JSON.stringify(h4));
   await pg.evaluate(() => document.querySelector('#view [data-rak="fikih"] .pustk-b[data-i="3"]').click());
-  await T(1800);
+  await diam();
   b = await rak('fikih');
   await pg.touchscreen.tap(187, b.y);
   await T(1500);

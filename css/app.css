@@ -11787,9 +11787,6 @@ button.srw {
 .pustk-g::-webkit-scrollbar {
   display: none;
 }
-.pustk-g.jalan {
-  scroll-snap-type: none;
-}
 .pustk-g.tarik {
   scroll-snap-type: none;
   cursor: grabbing;
