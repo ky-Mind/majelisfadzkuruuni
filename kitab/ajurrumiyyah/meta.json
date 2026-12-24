@@ -1,0 +1,18 @@
+{
+ "id": "ajurrumiyyah",
+ "judul": "Al-Ajurrumiyyah",
+ "arab": "متن الآجرومية",
+ "pengarang": "Imam Muhammad bin Ajurrum Ash-Shanhaji (w. 723 H)",
+ "ket": "Matan dasar nahwu",
+ "juzTotal": 1,
+ "juz": [
+  {
+   "no": 1,
+   "halaman": 15,
+   "pola": "kitab/ajurrumiyyah/hal/j1-{n}.webp",
+   "pdf": "kitab/ajurrumiyyah/pdf/juz-1.pdf"
+  }
+ ],
+ "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0",
+ "rasio": 0.706
+}

@@ -1,0 +1,18 @@
+{
+ "id": "imrithi",
+ "judul": "Nazham Al-Imrithi",
+ "arab": "الدرة البهية نظم الآجرومية",
+ "pengarang": "Syekh Syarafuddin Yahya Al-Imrithi (w. 989 H)",
+ "ket": "Nazham Al-Ajurrumiyyah, 254 bait (nahwu)",
+ "juzTotal": 1,
+ "juz": [
+  {
+   "no": 1,
+   "halaman": 22,
+   "pola": "kitab/imrithi/hal/j1-{n}.webp",
+   "pdf": "kitab/imrithi/pdf/juz-1.pdf"
+  }
+ ],
+ "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0",
+ "rasio": 0.706
+}

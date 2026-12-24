@@ -31,6 +31,7 @@ const ICO = {
   next: '<path d="m9 5 7 7-7 7"/>',
   scale: '<path d="M12 3v18M5 21h14M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
   lib: '<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0 0 2h13"/>',
+  rak: '<path d="M4 4h4v14H4zM8 7h4v11H8zM13.3 7.1l3.6-1 3.1 11-3.6 1zM3 21h18"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   count: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
   star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',

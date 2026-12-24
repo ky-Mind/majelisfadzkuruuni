@@ -11755,3 +11755,248 @@ button.srw {
 .vpeek.pgr-peek .ktb {
   visibility: hidden;
 }
+/* Perpustakaan (js/pages/perpustakaan.js): rak kitab per kategori, buku 3D dari CSS */
+.pustk-d {
+  margin: 0;
+}
+.pustk {
+  margin-bottom: 34px;
+}
+.pustk h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 18px;
+  color: var(--ink);
+}
+.pustk h2 small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mut);
+}
+.pustk-g {
+  margin: 0 -16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  outline-offset: -3px;
+}
+.pustk-g::-webkit-scrollbar {
+  display: none;
+}
+.pustk-g.jalan {
+  scroll-snap-type: none;
+}
+.pustk-g.tarik {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+.pustk-j {
+  position: relative;
+  height: 232px;
+}
+.pustk-j > i {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+}
+.pustk-s {
+  position: sticky;
+  left: 0;
+  width: var(--rakw, 100%);
+  height: 232px;
+  overflow: hidden;
+  perspective: 900px;
+  perspective-origin: 50% 45%;
+}
+.pustk-b {
+  --w: #26415c;
+  --t: #f3ead2;
+  --e: #d9b66a;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 214px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  color: var(--t);
+  -webkit-user-drag: none;
+}
+.pustk-b.cokelat {
+  --w: #6d4a37;
+}
+.pustk-b.zaitun {
+  --w: #55603f;
+}
+.pustk-b.krem {
+  --w: #dccfa9;
+  --t: #33291a;
+  --e: #8a6a2c;
+}
+.pustk-b.marun {
+  --w: #68303a;
+}
+.pustk-b.hijau {
+  --w: #24584a;
+}
+.pustk-p,
+.pustk-c {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--w);
+  backface-visibility: hidden;
+}
+.pustk-p {
+  right: 0;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  border-radius: 3px 0 0 3px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.28), rgb(255 255 255 / 0.1) 30%, transparent 60%, rgb(0 0 0 / 0.22)),
+    linear-gradient(var(--e), var(--e)) 0 10px / 100% 1.5px no-repeat,
+    linear-gradient(var(--e), var(--e)) 0 calc(100% - 10px) / 100% 1.5px no-repeat,
+    var(--w);
+}
+.pustk-p > span {
+  max-height: 100%;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.pustk-c {
+  left: 0;
+  width: 148px;
+  padding: 8px;
+  border-radius: 0 4px 4px 0;
+  transform: rotateY(90deg);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 9%), var(--w);
+}
+.pustk-c::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: calc((1 - var(--o)) * 0.45);
+  pointer-events: none;
+}
+.pustk-t {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 8px;
+  border: 1.5px solid var(--e);
+  outline: 1px solid var(--e);
+  outline-offset: -5px;
+  border-radius: 2px;
+  text-align: center;
+}
+.pustk-t b {
+  font: 700 23px/1.45 var(--ar);
+  direction: rtl;
+}
+.pustk-t b.pj {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.pustk-t small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.pustk-t em {
+  padding-top: 9px;
+  border-top: 1px solid var(--e);
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.25;
+}
+.pustk-t small {
+  font-size: 11px;
+  line-height: 1.25;
+  opacity: 0.85;
+}
+.pustk-k {
+  height: 11px;
+  margin: 0 -16px;
+  background: linear-gradient(#b08a5e, #8a6540 45%, #6c4c2e);
+  box-shadow: 0 5px 9px rgb(0 0 0 / 0.16);
+}
+[data-theme='dark'] .pustk-k {
+  background: linear-gradient(#6b5136, #4a3623 45%, #33251a);
+}
+.pustk-i {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+}
+.pustk-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pustk-n:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pustk-x {
+  flex: 1;
+  min-width: 0;
+  min-height: 98px;
+  text-align: center;
+}
+.pustk-x small,
+.pustk-x b {
+  display: block;
+}
+.pustk-x small {
+  font-size: 12px;
+  color: var(--mut);
+}
+.pustk-x b {
+  margin: 2px 0 3px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+.pustk-x p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+.pustk-u {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  width: max-content;
+  margin: 6px auto 0;
+  text-decoration: none;
+}

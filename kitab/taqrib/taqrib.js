@@ -1,0 +1,2 @@
+/* Dibuat otomatis oleh buat_halaman.py dari meta.json. Ubah judul/keterangan di meta.json lalu jalankan ulang. */
+registerKitab({"id": "taqrib", "judul": "Matan Taqrib (Ghayah wat Taqrib)", "arab": "متن الغاية والتقريب", "pengarang": "Al-Qadhi Abu Syuja' Al-Ashfahani (w. 593 H)", "ket": "Matan fikih Syafi'i, dasar Fathul Qarib", "juzTotal": 1, "juz": [{"no": 1, "halaman": 41, "pola": "kitab/taqrib/hal/j1-{n}.webp", "pdf": "kitab/taqrib/pdf/juz-1.pdf"}], "sumber": "OpenITI (openiti.org), CC BY-NC-SA 4.0", "rasio": 0.706});
