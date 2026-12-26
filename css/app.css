@@ -4751,6 +4751,29 @@ body.ovl #view {
 .ay2.mbh {
   display: none;
 }
+/* Hiasan pemisah saat nada berubah (maulid.js: bait ber-"pisah"), di mode Kartu dan Mushaf */
+.nada {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 14px;
+  color: var(--g);
+}
+.nada i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.55;
+}
+.nada i:last-child {
+  transform: scaleX(-1);
+}
+.nada svg {
+  flex: none;
+}
+.ay2:has(+ .nada) {
+  border-bottom: 0;
+}
 .mushaf.mbc {
   margin: 6px 0 18px;
   color: var(--tc, var(--bc, var(--ink)));

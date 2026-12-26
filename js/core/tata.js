@@ -705,6 +705,30 @@ let TMODEL = '';
                     : 'Lainnya';
   }
 })();
+/* Nama HP untuk daftar pengguna. iPhone tidak memberi tahu tipenya ke situs, jadi hanya diperkirakan dari ukuran layar
+   (beberapa tipe berukuran sama, karena itu ditulis bersama). */
+const TIPHONE = {
+  '320x568@2': 'SE (1)/5s',
+  '375x667@2': '6/7/8/SE',
+  '414x736@3': '6/7/8 Plus',
+  '375x812@3': 'X/XS/11 Pro/12 mini/13 mini',
+  '414x896@2': 'XR/11',
+  '414x896@3': 'XS Max/11 Pro Max',
+  '390x844@3': '12/13/14',
+  '428x926@3': '12-13 Pro Max/14 Plus',
+  '393x852@3': '14 Pro/15/16',
+  '430x932@3': '14-15 Pro Max/15-16 Plus',
+  '402x874@3': '16 Pro/17',
+  '440x956@3': '16-17 Pro Max',
+  '420x912@3': 'Air',
+};
+const tPerangkat = () => {
+  if (TMODEL != 'iPhone') return TMODEL || 'Lainnya';
+  const a = Math.min(screen.width, screen.height),
+    b = Math.max(screen.width, screen.height),
+    t = TIPHONE[a + 'x' + b + '@' + Math.round(devicePixelRatio)];
+  return t ? 'iPhone, kira-kira ' + t : 'iPhone';
+};
 const tVersi = () =>
   window.ANDROID && window.FadzAndroid && FadzAndroid.versi ? 'apk ' + FadzAndroid.versi() : 'web ' + VER;
 const tStatAktif = () => !TPRATINJAU && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && S.stat !== false;
@@ -756,7 +780,7 @@ async function penggunaCatat() {
       nama: str((u && u.displayName) || S.nm || 'Tamu'),
       email: str(u ? u.email : ''),
       tamu: { booleanValue: !u },
-      perangkat: str(TMODEL || 'Lainnya'),
+      perangkat: str(tPerangkat()),
       jenis: str(tJenis()),
       versi: str(tVersi()),
       /* Jenis kelamin dari Pengaturan › Akun & Profil: l / p / '' (tidak memberi tahu) */

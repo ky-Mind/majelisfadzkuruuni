@@ -20,6 +20,7 @@ body { font-family: 'Times New Roman', Times, serif; color: #111; font-size: 11.
 h2 { font-size: 15pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1px solid #999; page-break-after: avoid; }
 .bg { page-break-before: always; }
 .b { display: flex; gap: 4mm; padding: 3mm 0; border-bottom: 1px solid #ddd; page-break-inside: avoid; }
+.nada { text-align: center; font-family: 'Amiri', serif; font-size: 16pt; letter-spacing: 3mm; color: #234a7d; padding: 3mm 0 1mm; page-break-after: avoid; }
 .n { flex: none; width: 7mm; height: 7mm; border: 1px solid #555; border-radius: 50%; font-size: 8.5pt; display: grid; place-items: center; margin-top: 2mm; }
 .t { flex: 1; min-width: 0; }
 .ar { font-family: 'Amiri', serif; direction: rtl; text-align: right; font-size: 18pt; line-height: 2.1; }
@@ -33,7 +34,7 @@ ${m.bagian
       `<section class="${i ? 'bg' : ''}"><h2>${esc(b.judul)}</h2>${b.isi
         .map(
           (x) =>
-            `<div class="b"><span class="n">${esc(x.no)}</span><div class="t"><div class="ar">${esc(x.ar)}</div>${x.lt ? `<p class="lt">${esc(x.lt)}</p>` : ''}${x.id ? `<p class="id">${esc(x.id)}</p>` : ''}</div></div>`
+            `${x.pisah ? '<div class="nada">❖ ۞ ❖</div>' : ''}<div class="b"><span class="n">${esc(x.no)}</span><div class="t"><div class="ar">${esc(x.ar)}</div>${x.lt ? `<p class="lt">${esc(x.lt)}</p>` : ''}${x.id ? `<p class="id">${esc(x.id)}</p>` : ''}</div></div>`
         )
         .join('')}</section>`
   )

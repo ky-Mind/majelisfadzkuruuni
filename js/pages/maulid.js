@@ -14,6 +14,8 @@ MAULID_DAFTAR.filter((m) => m.berkas).forEach((m) =>
     berkas: m.pdf ? async () => [{ url: m.pdf, nama: m.judul.replace(/'/g, '') + '.pdf' }] : null,
   })
 );
+/* Hiasan pemisah sebelum bait ber-"pisah" (perubahan nada). Bukan .ay2, jadi mode Mushaf ikut terpotong di sini. */
+const HIASNADA = `<div class="nada" role="separator" aria-label="Perubahan nada"><i></i><svg viewBox="0 0 120 32" width="120" height="32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M49 5h22v22H49z"/><path d="M60 .8 75.2 16 60 31.200 44.800 16z"/><circle cx="60" cy="16" r="5.500"/><circle cx="60" cy="16" r="1.600" fill="currentColor" stroke="none"/><path d="M40 16c-5-7-12-7-15-1.500-2 4 3 6.500 5 3.500M40 16c-5 7-12 7-15 1.500M80 16c5-7 12-7 15-1.500 2 4-3 6.500-5 3.500M80 16c5 7 12 7 15 1.500"/><path d="m14 16 3-3 3 3-3 3zM100 16l3-3 3 3-3 3z" fill="currentColor" stroke="none"/></svg><i></i></div>`;
 const maulidIsi = (m, k) => {
   const B = m.bagian,
     b = B[k];
@@ -21,7 +23,7 @@ const maulidIsi = (m, k) => {
     b.isi
       .map(
         (x) =>
-          `<div class="ay2"><span class="n">${x.no}</span><div class="ar2" style="font-size:${S.fs}px">${esc(x.ar)}</div>${x.lt ? `<p class="lt">${esc(x.lt)}</p>` : ''}${x.id ? `<p class="tr mut">${esc(x.id)}</p>` : ''}</div>`
+          `${x.pisah ? HIASNADA : ''}<div class="ay2"><span class="n">${x.no}</span><div class="ar2" style="font-size:${S.fs}px">${esc(x.ar)}</div>${x.lt ? `<p class="lt">${esc(x.lt)}</p>` : ''}${x.id ? `<p class="tr mut">${esc(x.id)}</p>` : ''}</div>`
       )
       .join('') +
     KOREKSI +
