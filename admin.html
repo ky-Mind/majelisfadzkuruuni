@@ -998,6 +998,21 @@
         object-fit: cover;
         cursor: zoom-in;
       }
+      .jns {
+        display: inline-block;
+        margin: 2px 6px 2px 0;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: var(--fill);
+        color: var(--ink);
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 600;
+      }
+      .jns.android {
+        background: var(--g);
+        color: var(--on);
+      }
       .org + .org {
         border-top: 1px solid var(--line);
       }
@@ -2637,7 +2652,47 @@
           })
           .join('')}</div>`;
       const jkCocok = (blok, x) => JKPIL[blok] == 'semua' || jkDari(x) == JKPIL[blok];
+      /* Jenis aplikasi: APK Android, situs yang dipasang ke layar utama, atau situs di browser */
+      const JNNM = { android: 'APK Android', terpasang: 'Web terpasang', browser: 'Browser' };
+      const jnDari = (x) =>
+        /^apk/.test(x.versi || '') || x.jenis == 'android' ? 'android' : x.jenis == 'terpasang' ? 'terpasang' : 'browser';
+      let JNPIL = 'semua';
+      const jnSaring = (L) =>
+        `<div class="tabs" aria-label="Jenis aplikasi">${['semua', 'android', 'terpasang', 'browser']
+          .map((k) => {
+            const n = k == 'semua' ? L.length : L.filter((x) => jnDari(x) == k).length;
+            return `<button data-jnp="${k}" class="${JNPIL == k ? 'on' : ''}">${k == 'semua' ? 'Semua' : JNNM[k]} <small>${n}</small></button>`;
+          })
+          .join('')}</div>`;
+      /* Nama dagang HP dari kode model (data/nama-hp.js, dimuat saat halaman Pengguna dibuka) */
+      let NHP;
+      const namaHpSiap = () =>
+        (NHP =
+          NHP ||
+          new Promise((ok) => {
+            const e = document.createElement('script');
+            e.src = 'data/nama-hp.js';
+            e.onload = ok;
+            e.onerror = () => {
+              NHP = null;
+              ok();
+            };
+            document.head.append(e);
+          }));
+      const nmHp = (p) => {
+        const k = String(p)
+          .toUpperCase()
+          .replace(/[^A-Z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+        const n = typeof NAMA_HP != 'undefined' && NAMA_HP.get(k);
+        return n ? `${n} (${p})` : p == 'iPhone' ? 'iPhone (tipe belum terbaca)' : p;
+      };
       document.addEventListener('click', (e) => {
+        const j = e.target.closest && e.target.closest('[data-jnp]');
+        if (j) {
+          JNPIL = j.dataset.jnp;
+          return penggunaApp();
+        }
         const b = e.target.closest && e.target.closest('[data-jkp]');
         if (!b) return;
         JKPIL[b.dataset.jkb] = b.dataset.jkp;
@@ -2693,21 +2748,22 @@
           el.innerHTML = `<div class="empty">Tidak bisa membaca data pengguna (${esc(e.code || e.message)}).<br>Pasang Firestore Rules terbaru: Firebase Console › Firestore Database › Rules › tempel isi <b>firestore.rules</b> › Publish.</div>`;
           return;
         }
+        await namaHpSiap();
         if ($('#penggunaA') != el) return;
-        const akun = L.filter((x) => !x.tamu).length,
-          apk = L.filter((x) => /^apk/.test(x.versi || '')).length;
+        const akun = L.filter((x) => !x.tamu).length;
         const wkt = (t) =>
           t && t.toDate ? t.toDate().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
-        const LS = L.filter((x) => jkCocok('penggunaA', x));
-        el.innerHTML = `${jkSaring('penggunaA', L)}<div class="tot">${L.length} pengguna: ${akun} masuk akun, ${L.length - akun} tamu. ${apk} memakai aplikasi Android.</div>${
+        const LS = L.filter((x) => jkCocok('penggunaA', x) && (JNPIL == 'semua' || jnDari(x) == JNPIL));
+        el.innerHTML = `${jnSaring(L)}${jkSaring('penggunaA', L)}<div class="tot">${L.length} pengguna: ${akun} masuk akun, ${L.length - akun} tamu.</div>${
           LS.map((x) => {
             const v = (x.versi || '').replace(/^apk /, 'Android ').replace(/^web /, 'Web ');
             return orang(
               x,
-              [x.tamu ? 'Tamu' : esc(x.email || ''), wkt(x.terakhir)].join(' · '),
+              `<em class="jns ${jnDari(x)}">${JNNM[jnDari(x)]}</em>${x.tamu ? 'Tamu' : esc(x.email || 'Akun')}<br>${esc(nmHp(x.perangkat || 'Lainnya'))} · ${wkt(x.terakhir)}`,
               [
-                ['Aplikasi', esc([v, x.jenis].filter(Boolean).join(' · '))],
-                ['Perangkat', esc(x.perangkat || '')],
+                ['Status', x.tamu ? 'Tamu (belum masuk akun)' : 'Masuk akun'],
+                ['Aplikasi', esc(JNNM[jnDari(x)] + (v ? ' · ' + v : ''))],
+                ['Perangkat', esc(nmHp(x.perangkat || ''))],
                 ['Jenis kelamin', JKNM[jkDari(x)]],
                 ['Hari aktif', String(x.hari || 0)],
               ],
