@@ -291,12 +291,16 @@ P.waris = () => ({
     const V = { sp: '', ni: 1 },
       go = () => {
         const h = +$('#h').value.replace(/\D/g, '') || 0;
-        $('#rs').innerHTML = warisOut(faraidh(V), h);
+        const r = $('#rs'),
+          t = warisOut(faraidh(V), h);
+        /* Kartu hasil di atas berubah tinggi: isi di bawahnya bergeser pelan, tidak melompat */
+        tinggiHalus(r, () => (r.innerHTML = t));
       };
     $('#h').oninput = go;
     segBind('sp', (x) => {
       V.sp = x;
-      $('#nir').hidden = x != 'istri';
+      const n = $('#nir');
+      if (n.hidden != (x != 'istri') || n._th) tinggiHalus(n, () => (n.hidden = x != 'istri'));
       go();
     });
     $$('.stp').forEach(

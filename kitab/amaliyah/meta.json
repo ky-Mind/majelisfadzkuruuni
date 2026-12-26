@@ -3,14 +3,14 @@
  "judul": "Amaliyah Majelis Fadzkuruuni",
  "arab": "الضياء اللامع · ما في الوجود",
  "pengarang": "Maulid Adh-Dhiya'ul Lami' karya Habib Umar bin Hafidz · edisi Majelis Fadzkuruuni",
- "ket": "Bacaan majelis: Maulid Adh-Dhiya'ul Lami', Ma fil Wujud, Mahallul Qiyam",
+ "ket": "Bacaan majelis: Maulid Adh-Dhiya'ul Lami', Mahallul Qiyam, Qad Kafani, Ma fil Wujud, Doa, In Qila Zurtum",
  "juzTotal": 1,
  "juz": [
   {
    "no": 1,
    "halaman": 16,
-   "pola": "kitab/amaliyah/hal/j1-{n}.webp",
-   "pdf": "kitab/amaliyah/pdf/juz-1.pdf"
+   "pola": "kitab/amaliyah/hal/j1-{n}.webp?e=4a1a08",
+   "pdf": "kitab/amaliyah/pdf/juz-1.pdf?e=4a1a08"
   }
  ],
  "rasio": 0.7079

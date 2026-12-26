@@ -76,7 +76,7 @@ P.pengaturan = (g, h) => {
     html:
       head('Pengaturan', '#/') +
       ph +
-      `<label class="setcari">${ic('search', 18)}<input type="search" id="setq" placeholder="Cari" autocomplete="off"></label>` +
+      `<label class="setcari">${ic('search', 18)}<input type="search" id="setq" placeholder="Cari pengaturan" autocomplete="off" enterkeyhint="search" aria-label="Cari pengaturan"></label><div id="setl"></div>` +
       (adm
         ? `<div class="list">${SETGROUPS.slice()
             .sort(
@@ -86,23 +86,17 @@ P.pengaturan = (g, h) => {
             )
             .map(setBaris)
             .join('')}</div>`
-        : setKelompok(tataSetelan())) +
-      '<p class="mut setkosong" hidden>Tidak ada pengaturan yang cocok.</p>',
-    /* Cari: saring item menurut judul & keterangan; kelompok yang kosong disembunyikan */
+        : setKelompok(tataSetelan())),
+    /* Cari seperti Telegram: hasilnya tiap pilihan lengkap dengan letaknya, dan disorot setelah dibuka (js/pages/cari.js) */
     init() {
-      const q = $('#setq');
-      if (!q) return;
-      q.oninput = () => {
-        const t = q.value.trim().toLowerCase();
-        let ada = 0;
-        $$('#view .row[data-ta]').forEach((r) => {
-          const ok = !t || r.textContent.toLowerCase().includes(t);
-          r.hidden = !ok;
-          ada += ok;
-        });
-        $$('#view .setg').forEach((s) => (s.hidden = !$$('.row[data-ta]:not([hidden])', s).length));
-        $('#view .setkosong').hidden = !!ada;
-      };
+      cariPasang({
+        id: 'setelan',
+        kolom: '#setq',
+        tempat: '#setl',
+        boleh: (x) => x.k == 'Pengaturan' || x.k == 'Bantuan',
+        contoh: ['tema gelap', 'ukuran teks', 'suara adzan', 'lokasi', 'tasbih melayang', 'unduh offline'],
+        kosong: 'Tidak ada pengaturan yang cocok dengan',
+      });
     },
   };
 };

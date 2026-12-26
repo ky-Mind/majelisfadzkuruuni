@@ -130,11 +130,19 @@ function route() {
   /* Jenis transisi (gaya WhatsApp Android, lihat js/core/gerak.js):
      - 'dorong': maju 605 ms (halaman baru dari kanan, lama bergeser 25% ke kiri & meredup), kembali kebalikannya
      - 'tab': antar halaman menu bawah, isi bergeser ke samping searah letak menunya, menu bawah diam (ikon aktif memantul)
+     - 'isi': antar pil dalam satu baris (.chips, mis. kalkulator zakat): judul dan baris pil diam, hanya isinya bergeser
      - '': tanpa animasi (muat ulang halaman sama, hasil geser jari yang sudah beranimasi, gerak dikurangi, desktop) */
-  const navDulu = !document.body.classList.contains('subhal'),
+  /* Sebelumnya/Berikutnya di bacaan yang sama: kedua halaman berdampingan, bukan saling menimpa */
+  const induk = (x) => (x || '').replace(/\/[^/]*$/, ''),
+    urutan = ['fwd', 'back'].includes(arah) && induk(dari) == induk(hIni) && induk(hIni).length > 2 && !!v.querySelector('.pnav');
+  const pilTuju = [...v.querySelectorAll('.chips a.chip2')].find((e) => e.getAttribute('href') == hIni),
+    pilIsi = pilTuju && pilTuju.closest('.chips').nextElementSibling,
+    navDulu = !document.body.classList.contains('subhal'),
     jenis =
       !baru || arah == 'geser' || dari == null || !v.children.length || gerakKurang() || !gsHP()
         ? ''
+        : pilIsi
+          ? 'isi'
         : arah == 'nav' || (navDulu && tataNavR().includes(a) && !b && window.DARIMENU !== a)
           ? 'tab'
           : 'dorong',
@@ -142,9 +150,17 @@ function route() {
   /* Isi halaman dipasang lalu inisialisasinya dijalankan */
   const paint = () => {
     if (tok != RT) return;
-    const lama = jenis ? lapisLama(v) : null,
+    /* Pil sebaris: isi lama disimpan dulu, dipasang lagi di samping isi baru sesudah halaman digambar */
+    let pil = null;
+    if (jenis == 'isi') {
+      const c = pilTuju.closest('.chips'),
+        P0 = [...c.querySelectorAll('.chip2')],
+        i0 = P0.findIndex((e) => e.classList.contains('on'));
+      pil = { x: c.scrollLeft, i0, d: P0.indexOf(pilTuju) < i0 ? -1 : 1, lama: isiSalin(pilIsi, [pilIsi.cloneNode(true)]) };
+    }
+    const lama = jenis && !pil ? lapisLama(v) : null,
       urut = (r) => tataNavR().indexOf(r),
-      samping = jenis == 'tab' ? (urut(a) < urut((dari || '').slice(2).split('/')[0]) ? -1 : 1) : 0;
+      samping = jenis == 'tab' ? (urut(a) < urut((dari || '').slice(2).split('/')[0]) ? -1 : 1) : jenis && urutan ? (arah == 'back' ? -1 : 1) : 0;
     document.body.classList.toggle(
       'full',
       !!S.full && a == 'quran' && !!b
@@ -207,6 +223,16 @@ function route() {
       l.classList.toggle('on', on);
     });
     const ip = pg.init && pg.init();
+    if (pil) {
+      const on = $('.chips .chip2.on', v),
+        c = on && on.closest('.chips');
+      v.scrollTop = syLama;
+      if (c && c.nextElementSibling) {
+        pilTengah(on, pil.x);
+        pilWarna($$('.chip2', c)[pil.i0], on);
+        isiGeser(c.nextElementSibling, pil.lama, pil.d);
+      }
+    }
     barLekat();
     tabPil();
     tataAdminUI();
@@ -221,7 +247,7 @@ function route() {
        lalu dilepas tanpa kedip */
     setTimeout(() => {
       if (tok == RT) vSiapkan();
-    }, lama ? GERAK.maju + 60 : 300);
+    }, lama || pil ? GERAK.maju + 60 : 300);
     /* Isi yang dimuat belakangan oleh init (mis. bacaan Maulid): mode baca langsung diterapkan begitu isinya masuk */
     if (ip && ip.then) ip.then(() => tok == RT && window.mbacaCek && mbacaCek()).catch(() => {});
     geser &&

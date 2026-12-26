@@ -45,8 +45,8 @@ function tabKe(nb, d) {
     A = [];
   if (lama) {
     t.after(lama);
-    A.push(t.animate([{ transform: `translate3d(${d * 100}%,0,0)` }, { transform: 'none' }], o));
-    A.push(lama.animate([{ transform: 'none' }, { transform: `translate3d(${-d * 100}%,0,0)` }], o));
+    A.push(t.animate([{ transform: `translate3d(calc(${d * 100}% + ${d * SELA}px),0,0)` }, { transform: 'none' }], o));
+    A.push(lama.animate([{ transform: 'none' }, { transform: `translate3d(calc(${-d * 100}% - ${d * SELA}px),0,0)` }], o));
   } else
     A.push(
       t.animate(

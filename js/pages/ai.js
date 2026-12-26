@@ -70,12 +70,16 @@ const aiTerpasang = () => {
 let AIE = null,
   AIL = null,
   AIX = null,
+  AIXV = -1,
   AISIBUK = 0,
   AIUNDUH = null;
 
 /* Indeks pencarian isi aplikasi (dibuat sekali saat dibutuhkan) */
 function aiIndeks() {
-  if (AIX) return AIX;
+  /* Dibuat ulang bila admin menerbitkan susunan/nama menu baru, supaya jawaban memakai nama yang sedang tampil */
+  if (AIX && AIXV === TATAV) return AIX;
+  AIXV = TATAV;
+  AIKOSA = null;
   const X = [],
     tam = (j, t, h, k, kh) => X.push({ j, t: String(t || '').replace(/<[^>]+>/g, ' '), h, k, kh });
   WD.forEach((g, i) => g.forEach((x, j) => tam(x[0], x[2], `#/bacaan/w/${i}/${j}`, 'Wirid')));
@@ -129,7 +133,88 @@ function aiIndeks() {
         'Video tutorial'
       )
     );
+  /* Semua menu, kelompok Pengaturan, dan catatan pembaruan: diambil langsung dari aplikasi, tidak perlu ditulis ulang */
+  tataMenu().forEach(([g, L]) =>
+    L.forEach(([r, , n]) => tam(n, `menu ${n} ada di Semua Menu, kelompok ${g}`, '#/' + r, 'Fitur'))
+  );
+  tataSetelan().forEach(([r, , n, k]) =>
+    tam(n, `${k}. Ada di menu Pengaturan`, r.startsWith('#') ? r : '#/pengaturan/' + r, 'Fitur')
+  );
+  aiVersi().forEach(([v, L]) =>
+    tam('Yang baru di versi ' + v, 'pembaruan update terbaru perubahan ' + L.join('; '), '#/pengaturan/tentang', 'Yang baru')
+  );
+  AIBAIT.forEach((x) => X.push(x));
   return (AIX = X);
+}
+/* Catatan pembaruan terbaru lebih dulu; perubahan khusus admin tidak diceritakan ke pengguna biasa */
+const aiVersi = () =>
+  (typeof YANG_BARU == 'undefined' ? [] : Object.entries(YANG_BARU))
+    .filter(([v]) => !verLebihBaru(v, VER))
+    .sort((a, b) => (verLebihBaru(a[0], b[0]) ? -1 : 1))
+    .map(([v, L]) => [v, L.filter((x) => !/\badmin\b/i.test(x))])
+    .filter((x) => x[1].length);
+/* Isi setiap maulid & sholawat sampai per bait. Dibaca dari berkas yang sama dengan halaman bacaannya, jadi bait yang
+   ditambah, dipindah, atau dibetulkan langsung diketahui Fadz AI tanpa data tambahan */
+let AIBAIT = [],
+  AIBAITP = null;
+const aiMuatBait = () =>
+  (AIBAITP =
+    AIBAITP ||
+    (async () => {
+      const L = [];
+      for (const d of MAULID_DAFTAR.filter((x) => x.berkas)) {
+        let m = null;
+        try {
+          m = await maulidAmbil(d.id);
+        } catch (e) {}
+        if (!m) continue;
+        m.bagian.forEach((b, i) => {
+          const h = d.rute || `#/maulid/${d.id}/${i}`,
+            nm = m.bagian.length > 1 ? `${d.judul} › ${b.judul}` : d.judul;
+          L.push({ j: nm, t: `${b.isi.length} bait, bagian ${i + 1} dari ${m.bagian.length}`, h, k: 'Maulid & sholawat' });
+          b.isi.forEach((x, n) => {
+            const lt = (x.lt || '').replace(/[‘’'`]/g, '');
+            const lj = b.isi[n + 1];
+            L.push({
+              j: `${nm}, bait ${x.no}`,
+              t: `${lt} ${x.id || ''}`,
+              h,
+              k: 'Bait',
+              c0: `Arab: ${x.ar} Latin: ${x.lt || '-'} Arti: ${x.id || '-'}${lj ? ` Bait sesudahnya (${lj.no}): ${lj.lt || lj.ar}` : ' (bait terakhir bagian ini)'}`,
+              w: lt,
+            });
+          });
+        });
+      }
+      AIBAIT = L;
+      AIX = null;
+    })());
+/* Ringkasan keadaan aplikasi SAAT INI untuk AI: versi, pembaruan terakhir, menu, dan semua bacaan/kitab yang tersedia */
+function aiPengetahuan() {
+  const M = (f) => MAULID_DAFTAR.filter((m) => m.berkas && f(m)).map((m) => m.judul),
+    K = typeof KITAB_DAFTAR == 'undefined' ? [] : KITAB_DAFTAR,
+    A = MAULID_ISI.amaliyah;
+  return [
+    'Versi aplikasi: ' + VER,
+    'Pembaruan terakhir: ' +
+      aiVersi()
+        .slice(0, 4)
+        .map(([v, L]) => `${v}: ${L.join('; ')}`)
+        .join(' | ')
+        .slice(0, 1300),
+    'Menu bawah: ' + tataNavR().map((r) => tNama(r)).join(', '),
+    'Semua Menu: ' +
+      tataMenu()
+        .map(([g, L]) => `${g} (${L.map((x) => x[2]).join(', ')})`)
+        .join('; '),
+    'Pengaturan: ' + tataSetelan().map((x) => x[2]).join(', '),
+    'Maulid: ' + M((m) => m.majelis != 'sholawat').join(', '),
+    'Sholawat Fadzkuruuni: ' + M((m) => m.majelis == 'sholawat').join(', '),
+    A ? 'Urutan Amaliyah: ' + A.bagian.map((b) => `${b.judul} (${b.isi.length} bait)`).join(' → ') : '',
+    'Kitab: ' + K.filter((k) => k.berkas).map((k) => k.judul).join(', '),
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 /* ---------- Penunjuk langsung: nomor surah/ayat/juz, hadis bernomor, Asmaul Husna ke-n, halaman kitab ----------
    Pertanyaan seperti "surat ke-52 apa?", "QS 36:9", "juz 30", "hadis bukhari nomor 5", "asmaul husna ke 7",
@@ -290,14 +375,20 @@ const jarak = (a, b) => {
   return d[b.length];
 };
 const aiKoreksi = (w) => {
+  const X = aiIndeks(); /* lebih dulu: menyusun ulang indeks mengosongkan AIKOSA */
   if (!AIKOSA) {
     AIKOSA = new Set(
       'salat sholat shalat subuh zuhur dzuhur asar ashar magrib maghrib isya wudu wudhu tayamum zakat fitrah infak sedekah puasa ramadhan haji umrah doa wirid dzikir zikir tahlil yasin maulid sholawat shalawat burdah barzanji diba asmaul husna quran surah ayat juz tajwid hadits hadis kitab fikih aqidah akhlak waris nikah talak kiblat adzan azan iqamah jenazah tasbih istighfar istighasah ratib hizib tidur makan bangun safar musafir qadha jamak qasar sunnah fardhu witir tahajud dhuha tarawih'.split(
         ' '
       )
     );
-    aiIndeks().forEach((x) =>
+    X.forEach((x) =>
       aiNorm(x.j)
+        .split(/\s+/)
+        .forEach((k) => k.length > 3 && AIKOSA.add(k))
+    );
+    AIBAIT.forEach((x) =>
+      aiNorm(x.w || '')
         .split(/\s+/)
         .forEach((k) => k.length > 3 && AIKOSA.add(k))
     );
@@ -329,6 +420,8 @@ function aiCari(q, n = 4) {
     /\b(cara|gimana|bagaimana|dimana|letak|fitur|pengaturan|setting|setelan|aplikasi|menu|tombol|ganti|ubah|atur|pakai|menggunakan|nyalakan|matikan|aktifkan|update|perbarui)\b/.test(
       aiNorm(q)
     );
+  const baru = /\b(terbaru|pembaruan|update|versi|yang baru|apa yang berubah|fitur baru)\b/.test(aiNorm(q)) && !/\b(cara|gimana|bagaimana)\b/.test(aiNorm(q));
+  let no = 0;
   return X.map(([x, j, t]) => {
     let s = 0;
     T.forEach((w, i) => {
@@ -336,6 +429,9 @@ function aiCari(q, n = 4) {
       else if (t.includes(w)) s += W[i];
     });
     if (app && /Panduan|tutorial|Fitur/.test(x.k)) s *= 2.5;
+    /* Bait hanya naik bila lafaznya memang ditanyakan, bukan karena satu kata umum di terjemahnya */
+    if (x.k == 'Bait') s *= aiNorm(x.w || '').split(/\s+/).filter((k) => T.includes(k)).length > 1 ? 1.5 : 0.35;
+    if (baru && x.k == 'Yang baru') s = 30 - no++ * 5;
     return [s, x];
   })
     .filter((a) => a[0] > 0.5)
@@ -360,10 +456,90 @@ const AI_MODE = {
   cari: 'Mode offline: hasil dari isi aplikasi',
 };
 /* Gelembung chat; di bawahnya tombol Salin (dan Edit untuk pesan pengguna) */
-const aiGelembung = (m, i) =>
+const AICEK = (n) =>
+  `<svg viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 6 3 3 6-7.5"/>${n > 1 ? '<path d="m7.5 8.5.7.5 6-7.5"/>' : ''}</svg>`;
+/* Jam pesan; centang satu = terkirim, dua = sudah dijawab */
+const aiJam = (m, cek) =>
+  m.t
+    ? `<span class="aijam">${new Date(m.t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}${cek ? AICEK(cek) : ''}</span>`
+    : '';
+/* Pesan suara gaya Telegram: tombol putar, gelombang suara yang terisi saat diputar, dan teksnya di bawah. Rekamannya
+   hanya ada selama aplikasi terbuka (AIVN, tidak disimpan & tidak dikirim lagi); sesudahnya tinggal gelombang dan teks */
+const AIVN = new Map(),
+  AIVNG = 34;
+let AIVNP = null;
+const aiDtk = (d) => ((d / 60) | 0) + ':' + String(Math.round(d) % 60).padStart(2, '0');
+const aiVn = (m) =>
+  `<div class="aivn${AIVN.has(m.t) ? '' : ' mati'}" data-vn="${m.t}"><button type="button" class="aivnb" data-vnp aria-label="Putar pesan suara"${AIVN.has(m.t) ? '' : ' disabled'}>${ic(AIVN.has(m.t) ? 'play' : 'mic', 20)}</button><span class="aivng" data-vng>${m.vn.w.map((h) => `<i style="height:${Math.round(14 + h * 86)}%"></i>`).join('')}</span><small>${aiDtk(m.vn.d)}</small></div>`;
+/* Ringkas level suara menjadi AIVNG batang, dinaikkan supaya puncaknya penuh */
+const aiVnRingkas = (A) => {
+  const B = Array.from({ length: AIVNG }, (_, i) =>
+      Math.max(0, ...A.slice(Math.floor((i * A.length) / AIVNG), Math.max(Math.floor((i * A.length) / AIVNG) + 1, Math.floor(((i + 1) * A.length) / AIVNG))))
+    ),
+    m = Math.max(...B, 0.05);
+  return B.map((x) => Math.round((x / m) * 100) / 100);
+};
+const aiVnBerhenti = () => {
+  const p = AIVNP;
+  AIVNP = null;
+  if (!p) return;
+  p.a.pause();
+  URL.revokeObjectURL(p.a.src);
+  aiVnGambar(p, 1);
+};
+function aiVnGambar(p, selesai) {
+  const e = document.querySelector(`[data-vn="${p.t}"]`);
+  if (!e) return;
+  const kini = selesai ? 0 : (p.lalu + p.a.currentTime) / p.d;
+  e.querySelectorAll('.aivng i').forEach((x, i) => x.classList.toggle('on', i / AIVNG < kini));
+  e.querySelector('small').textContent = aiDtk(selesai || !kini ? p.d : Math.min(p.d, p.lalu + p.a.currentTime));
+  const main = !selesai && !p.a.paused,
+    b = e.querySelector('[data-vnp]');
+  if (b.dataset.m != String(main)) {
+    b.dataset.m = main;
+    b.innerHTML = ic(main ? 'pause' : 'play', 20);
+    b.setAttribute('aria-label', main ? 'Jeda pesan suara' : 'Putar pesan suara');
+    if (!gerakKurang())
+      b.firstElementChild.animate([{ scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 350, easing: GERAK.ease });
+  }
+}
+/* ke = 0..1 (ketuk gelombang untuk melompat) */
+function aiVnPutar(t, ke) {
+  const V = AIVN.get(t);
+  if (!V) return;
+  if (AIVNP && AIVNP.t == t && ke == null) return AIVNP.a.paused ? AIVNP.a.play() : AIVNP.a.pause();
+  aiVnBerhenti();
+  if (AITTS) aiStop();
+  const d = V.reduce((s, x) => s + x.d, 0),
+    p = (AIVNP = { t, d, lalu: 0, a: new Audio() });
+  const mulai = (k, dari) => {
+    p.lalu = V.slice(0, k).reduce((s, x) => s + x.d, 0);
+    if (p.a.src) URL.revokeObjectURL(p.a.src);
+    p.a.src = URL.createObjectURL(V[k].b);
+    if (dari) p.a.currentTime = dari;
+    p.a.onended = () => {
+      if (AIVNP != p) return;
+      V[k + 1] ? mulai(k + 1, 0) : aiVnBerhenti();
+    };
+    p.a.play().catch(() => AIVNP == p && (aiVnBerhenti(), toast('Rekaman tidak bisa diputar')));
+  };
+  p.a.onplay = p.a.onpause = () => AIVNP == p && aiVnGambar(p);
+  let x = (ke || 0) * d,
+    k = 0;
+  while (k < V.length - 1 && x > V[k].d) x -= V[k++].d;
+  mulai(k, x);
+  const l = () => {
+    if (AIVNP != p) return;
+    if (!document.querySelector(`[data-vn="${t}"]`)) return aiVnBerhenti();
+    if (!p.a.paused) aiVnGambar(p);
+    requestAnimationFrame(l);
+  };
+  l();
+}
+const aiGelembung = (m, i, dijawab = 1) =>
   m.role == 'user'
-    ? `<div class="aim u" data-i="${i}"><div>${esc(m.content).replace(/\n/g, '<br>')}</div><span class="aiak"><button type="button" data-aied="${i}">${ic('edit', 14)} Edit</button><button type="button" data-aicp="${i}">${ic('copy', 14)} Salin</button></span></div>`
-    : `<div class="aim a" data-i="${i}"><div>${aiMd(m.content)}${m.hits && m.hits.length ? `<div class="aih">${m.hits.map((h) => `<a class="chip2" href="${h[1]}"${h[2] ? ` data-kh="${esc(h[2])}"` : ''}>${ic('next', 13)} ${esc(h[0])}</a>`).join('')}</div>` : ''}${m.mode ? `<small class="aimd">${AI_MODE[m.mode] || ''}</small>` : ''}</div>${i != null ? `<span class="aiak"><button type="button" data-aicp="${i}">${ic('copy', 14)} Salin</button><span data-aittsw="${i}">${aiTtsBtn(i)}</span></span>` : ''}</div>`;
+    ? `<div class="aim u" data-i="${i}"><div>${m.vn ? aiVn(m) : ''}${esc(m.content).replace(/\n/g, '<br>')}${aiJam(m, dijawab ? 2 : 1)}</div><span class="aiak"><button type="button" data-aied="${i}">${ic('edit', 14)} Edit</button><button type="button" data-aicp="${i}">${ic('copy', 14)} Salin</button></span></div>`
+    : `<div class="aim a" data-i="${i}"><div>${aiMd(m.content)}${m.hits && m.hits.length ? `<div class="aih">${m.hits.map((h) => `<a class="chip2" href="${h[1]}"${h[2] ? ` data-kh="${esc(h[2])}"` : ''}>${ic('next', 13)} ${esc(h[0])}</a>`).join('')}</div>` : ''}${m.mode ? `<small class="aimd">${AI_MODE[m.mode] || ''}</small>` : ''}${aiJam(m)}</div>${i != null ? `<span class="aiak"><button type="button" data-aicp="${i}">${ic('copy', 14)} Salin</button><span data-aittsw="${i}">${aiTtsBtn(i)}</span></span>` : ''}</div>`;
 
 /* Profil singkat untuk AI online: nama, lokasi, tanggal, jadwal salat hari ini, dan isi yang tersedia */
 function aiProfil() {
@@ -380,23 +556,6 @@ function aiProfil() {
     'Jam sekarang: ' + hm(locNow()) + ' ' + tzl()
   );
   L.push('Jadwal salat hari ini: ' + T.map((x) => x[0] + ' ' + hm(x[1])).join(', '));
-  L.push(
-    'Maulid tersedia: ' +
-      MAULID_DAFTAR.filter((m) => m.berkas)
-        .map((m) => m.judul)
-        .join(', ')
-  );
-  if (typeof KITAB_DAFTAR != 'undefined')
-    L.push(
-      'Kitab tersedia: ' +
-        KITAB_DAFTAR.filter((k) => k.berkas)
-          .map((k) => k.judul)
-          .join(', ') +
-        '; segera hadir: ' +
-        KITAB_DAFTAR.filter((k) => !k.berkas)
-          .map((k) => k.judul)
-          .join(', ')
-    );
   const tb = tbHist()[0];
   if (tb) L.push('Terakhir dibaca (ditandai): ' + NAMA[tb.n - 1] + ' ayat ' + tb.a);
   return L.join('\n');
@@ -410,6 +569,7 @@ async function aiOnline(L, konteks, tulis) {
       pesan: L.slice(-10).map((m) => ({ role: m.role, content: m.content })),
       konteks,
       profil: aiProfil(),
+      app: aiPengetahuan(),
       dev: 0,
     }),
   });
@@ -473,7 +633,7 @@ async function aiLokal(L, konteks, tulis) {
     temperature: 0.4,
     max_tokens: 400,
     messages: [
-      { role: 'system', content: AI_SISTEM + (konteks ? '\n\nIsi aplikasi yang terkait:\n' + konteks : '') },
+      { role: 'system', content: AI_SISTEM + ` Versi aplikasi ${VER}.` + (konteks ? '\n\nIsi aplikasi yang terkait:\n' + konteks : '') },
       ...L.slice(-6).map((m) => ({ role: m.role, content: m.content })),
     ],
   });
@@ -493,6 +653,8 @@ async function aiLokal(L, konteks, tulis) {
 const aiJawabCari = (hits) => {
   const h = hits[0];
   if (h && h.l) return h.t + ' Ketuk tombol di bawah untuk membukanya.';
+  if (h && h.k == 'Yang baru') return h.j + ': ' + h.t.replace('pembaruan update terbaru perubahan ', '') + '.';
+  if (h && h.c0) return h.j + '. ' + h.c0 + ' Ketuk tombol di bawah untuk membukanya.';
   if (h && h.c) return h.j + ': ' + h.c + ' Ketuk tombol di bawah untuk membukanya.';
   return aiJawabCari0(hits);
 };
@@ -662,7 +824,7 @@ const aiPenuh = (on) => {
   const b = $('[data-aifull]');
   if (b) {
     b.classList.toggle('on', !!on);
-    b.setAttribute('aria-label', on ? 'Keluar layar penuh' : 'Layar penuh');
+    ikonPenuh(b, on, 19);
   }
 };
 addEventListener('hashchange', () => {
@@ -765,12 +927,84 @@ P.ai = () => ({
     };
     /* Belum ada obrolan: halaman tetap di atas (tidak digulir ke bawah). Dulu selalu digulir ke bawah, sehingga di HP
        yang isinya sedikit melewati layar kartu sambutan melompat sesaat setelah halaman terbuka / selesai digeser */
+    /* Pesan baru seperti Telegram: gelembung membesar dari ekornya, isi lain terdorong naik dengan pegas yang sama
+       dengan seluruh aplikasi (GERAK), bukan melompat */
+    let dorong = null;
+    const masuk = (html) => {
+      const y0 = v.scrollTop,
+        s0 = new DOMMatrix(getComputedStyle(c).transform).m42;
+      c.insertAdjacentHTML('beforeend', html);
+      const b = c.lastElementChild;
+      turun();
+      if (gerakOff()) return b;
+      const o = { duration: GERAK.maju, easing: GERAK.ease },
+        d = v.scrollTop - y0 + s0;
+      dorong && dorong.cancel();
+      dorong = null;
+      if (Math.abs(d) > 1) dorong = c.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], o);
+      b.firstElementChild.animate([{ opacity: 0, scale: 0.72 }, { opacity: 1, offset: 0.35 }, { opacity: 1, scale: 1 }], o);
+      return b;
+    };
+    /* Jawaban yang mengalir: layar menyusul ujung bawah sedikit demi sedikit tiap bingkai */
+    let susul = 0;
+    const ikuti = () => {
+      if (gerakOff()) return turun();
+      if (susul) return;
+      const l = () => {
+        const s = v.scrollHeight - v.clientHeight - v.scrollTop;
+        if (!ikut || !c.isConnected || s < 1) return (susul = 0);
+        v.scrollTop += Math.max(1, s * 0.16);
+        susul = requestAnimationFrame(l);
+      };
+      susul = requestAnimationFrame(l);
+    };
+    /* Ketuk gelembung: menu pesan membesar dari titik sentuh */
+    const menuPesan = (g, e) => {
+      const i = +g.parentElement.dataset.i,
+        m = L[i];
+      if (!m || AISIBUK) return;
+      const w = document.createElement('div');
+      w.className = 'aimnb';
+      w.innerHTML = `<div class="aimn" role="menu"><button type="button" role="menuitem" data-aicp="${i}">${ic('copy', 19)}Salin</button>${m.role == 'user' ? `<button type="button" role="menuitem" data-aied="${i}">${ic('edit', 19)}Edit pertanyaan</button>` : `<button type="button" role="menuitem" data-aitts="${i}">${ic('play', 19)}Dengarkan</button>`}</div>`;
+      document.body.append(w);
+      const n = w.firstElementChild,
+        /* Seluruh aplikasi bisa diperkecil dengan zoom: titik layar diubah ke satuan lapisan ini */
+        k = w.offsetWidth / w.getBoundingClientRect().width || 1,
+        x = Math.max(8, Math.min(e.clientX * k, w.offsetWidth - n.offsetWidth - 8)),
+        y = Math.max(8, Math.min(e.clientY * k + 6, w.offsetHeight - n.offsetHeight - 12));
+      Object.assign(n.style, { left: x + 'px', top: y + 'px', transformOrigin: `${e.clientX * k - x}px ${e.clientY * k - y}px` });
+      if (!gerakOff()) {
+        w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+        n.animate([{ scale: 0.6, opacity: 0 }, { opacity: 1, offset: 0.3 }, { scale: 1, opacity: 1 }], { duration: 450, easing: GERAK.ease });
+      }
+      const tutup = () => {
+        removeEventListener('hashchange', tutup);
+        document.removeEventListener('keydown', tombolEsc, true);
+        w.style.pointerEvents = 'none';
+        if (gerakOff()) return w.remove();
+        const a = w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+        a.finished.then(
+          () => w.remove(),
+          () => w.remove()
+        );
+      };
+      const tombolEsc = (x) => x.key == 'Escape' && (x.stopPropagation(), tutup());
+      addEventListener('hashchange', tutup);
+      document.addEventListener('keydown', tombolEsc, true);
+      w.onclick = (x) => {
+        if (x.target.closest('button')) c.onclick({ target: x.target });
+        else if (x.target != w) return;
+        tutup();
+      };
+      n.querySelector('button').focus({ preventScroll: true });
+    };
     const gambar = () => {
       c.innerHTML = L.length ? L.map((m, i) => aiGelembung(m, i)).join('') : kosong();
       if (L.length) turun();
       else v.scrollTop = 0;
     };
     gambar();
+    setTimeout(aiMuatBait, 900);
     const tinggi = () => {
       q.style.height = 'auto';
       q.style.height = Math.min(q.scrollHeight, 140) + 'px';
@@ -796,11 +1030,18 @@ P.ai = () => ({
       rc = $('#airec'),
       lk = $('#ailk'),
       aiin = $('.aiin');
-    let R = null;
+    let R = null,
+      VN = []; // potongan pesan suara yang menunggu dikirim: { b: rekaman, d: detik, w: level }
+    let ikonAda = null;
     const ikonKb = () => {
       const ada = q.value.trim() || !AIMIC;
+      if (ikonAda === !!ada) return;
+      const awal = ikonAda === null;
+      ikonAda = !!ada;
       kb.innerHTML = ic(ada ? 'send' : 'mic', 20);
       kb.classList.toggle('kirim', !!ada);
+      if (!awal && !gerakOff())
+        kb.firstElementChild.animate([{ scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 350, easing: GERAK.ease });
       kb.setAttribute('aria-label', ada ? 'Kirim' : 'Ketuk untuk merekam suara, tahan untuk bicara');
       kb.classList.toggle('mic', !ada);
     };
@@ -822,6 +1063,7 @@ P.ai = () => ({
       if (!q.value.trim()) {
         sv.hidden = true;
         suara = 0;
+        VN = [];
       }
     });
     /* Lanjut merekam: hasil suara berikutnya ditambahkan di belakang teks yang sudah ada */
@@ -834,6 +1076,7 @@ P.ai = () => ({
       ikonKb();
       sv.hidden = true;
       suara = 0;
+      VN = [];
     };
     const jamTampil = () => {
       if (!R || !R.t0) return;
@@ -841,7 +1084,10 @@ P.ai = () => ({
       $('#airt').textContent = ((d / 60) | 0) + ':' + String(d % 60).padStart(2, '0');
     };
     const tampilan = (mode) => {
+      const baru = rc.hidden && mode;
       rc.hidden = !mode;
+      if (baru && !gerakOff())
+        rc.animate([{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: GERAK.maju, easing: GERAK.ease });
       if (!mode) rc.classList.remove('srm');
       if (mode != 'kunci') {
         rc.classList.remove('dijeda');
@@ -890,12 +1136,16 @@ P.ai = () => ({
       R.puncak = Math.max(R.puncak, lv);
       R.L.push(lv);
       R.L.shift();
+      R.W.push(lv);
+      /* Lingkaran di belakang mikrofon membesar mengikuti suara, seperti Telegram */
+      kb.style.setProperty('--lv', lv.toFixed(2));
       $$('#airl u').forEach((u, k) => (u.style.transform = `scaleY(${0.15 + R.L[k] * 0.85})`));
     };
     async function rekMulai(mode, tambah) {
       if (R) return;
       if (!navigator.onLine) return toast('Pesan suara butuh internet');
-      R = { mode, tambah, t0: Date.now(), puncak: 0, L: Array(18).fill(0), siap: 0, akhir: null, teks: '' };
+      aiVnBerhenti();
+      R = { mode, tambah, t0: Date.now(), puncak: 0, L: Array(18).fill(0), W: [], siap: 0, akhir: null, teks: '' };
       vtTampil('');
       tampilan(mode);
       rc.classList.add('siapan');
@@ -1028,6 +1278,8 @@ P.ai = () => ({
       r.akhir = async (b) => {
         try {
           const t = await stt(b);
+          if (!r.tambah) VN = [];
+          VN.push({ b, d: Math.max(1, lama / 1000), w: r.W });
           tampilan(0);
           vtTampil('');
           if (!t) {
@@ -1255,6 +1507,15 @@ P.ai = () => ({
     );
     /* Salin, dengarkan, dan edit pesan. Edit langsung di gelembung: ubah lalu Kirim ulang (jawaban lama diganti) */
     c.onclick = (e) => {
+      const vn = e.target.closest('[data-vn]');
+      if (vn && AIVN.has(+vn.dataset.vn)) {
+        const gl = e.target.closest('[data-vng]');
+        if (gl) {
+          const k = gl.getBoundingClientRect();
+          return aiVnPutar(+vn.dataset.vn, Math.min(0.98, Math.max(0, (e.clientX - k.left) / k.width)));
+        }
+        if (e.target.closest('[data-vnp]')) return aiVnPutar(+vn.dataset.vn);
+      }
       const cp = e.target.closest('[data-aicp]');
       if (cp) {
         const t = L[+cp.dataset.aicp]?.content || '';
@@ -1298,7 +1559,10 @@ P.ai = () => ({
         gambar();
         q.value = t;
         $('#aif').requestSubmit();
+        return;
       }
+      const g = e.target.closest('.aim > div:not(.aied)');
+      if (g && e.clientX != null && !e.target.closest('a,button,textarea') && !String(getSelection())) menuPesan(g, e);
     };
     $('#aif').onsubmit = async (e) => {
       e.preventDefault();
@@ -1312,13 +1576,28 @@ P.ai = () => ({
       const lewatSuara = suara;
       suara = 0;
       if (!L.length) c.innerHTML = '';
-      L.push({ role: 'user', content: t });
-      c.insertAdjacentHTML('beforeend', aiGelembung(L[L.length - 1], L.length - 1));
+      const mt = Date.now(),
+        kirimVn = lewatSuara && VN.length ? VN : null;
+      VN = [];
+      if (kirimVn) AIVN.set(mt, kirimVn);
+      L.push({
+        role: 'user',
+        content: t,
+        t: mt,
+        ...(kirimVn && {
+          vn: { d: Math.round(kirimVn.reduce((s, x) => s + x.d, 0)), w: aiVnRingkas(kirimVn.flatMap((x) => x.w)) },
+        }),
+      });
+      ikut = 1;
+      const bu = masuk(aiGelembung(L[L.length - 1], L.length - 1, 0));
       /* Salam & basa-basi singkat tidak perlu saran isi aplikasi */
       const sapa =
         /^(assalamu?\W?alaikum|asalamualaikum|salam|wa\W?alaikum|halo|hai|hi|hello|selamat (pagi|siang|sore|malam)|terima ?kasih|makasih|apa kabar|oke?|baik|sip)\b/i.test(
           t
-        ) && t.split(/\s+/).length <= 7;
+        ) &&
+        t.split(/\s+/).length <= 7 &&
+        /* salam yang langsung diikuti pertanyaan tetap dicarikan isinya */
+        !/\b(mana|apa(?! kabar)|cara|gimana|bagaimana|kapan|siapa|berapa|bait|doa|kitab|maulid|sholawat|buka|cari)\b/i.test(t);
       /* Pertanyaan siapa pembuat/pengembang dihitung (lihat api/ai.js: nama pengembang baru disebut setelah ditanya
          berkali-kali) */
       const tanyaDev =
@@ -1348,21 +1627,21 @@ P.ai = () => ({
         S.aidev = 0;
         save();
       }
+      if (!sapa) await Promise.race([aiMuatBait(), new Promise((r) => setTimeout(r, 2500))]);
       const hits = sapa
           ? []
           : (() => {
               const A = aiLangsung(t),
-                B = aiCari(t, 5).filter((x) => !A.some((a) => a.h == x.h));
-              return A.concat(B).slice(0, 5);
+                B = aiCari(t, 12).filter((x) => !A.some((a) => a.h == x.h));
+              return A.concat(B)
+                .filter((x, i, S) => S.findIndex((y) => y.h == x.h && y.kh == x.kh) == i)
+                .slice(0, 5);
             })(),
         konteks = hits.length
-          ? hits.map((h) => `- ${h.k}: ${h.j}. ${h.t.slice(0, h.k == 'Panduan aplikasi' ? 700 : 300)}`).join('\n') +
+          ? hits.map((h) => `- ${h.k}: ${h.j}. ${(h.c0 || h.t).slice(0, h.k == 'Panduan aplikasi' || h.c0 || h.k == 'Yang baru' ? 700 : 300)}`).join('\n') +
             '\n(Di bawah jawabanmu otomatis tampil tombol untuk membuka isi di atas di aplikasi.)'
           : '';
-      c.insertAdjacentHTML('beforeend', '<div class="aim a"><div class="aiw"><i></i><i></i><i></i></div></div>');
-      const b = c.lastElementChild.firstElementChild;
-      ikut = 1;
-      turun(1);
+      const b = masuk('<div class="aim a"><div class="aiw"><i></i><i></i><i></i></div></div>').firstElementChild;
       /* Teks digambar paling sering sekali per bingkai layar agar tetap mulus saat jawaban mengalir cepat */
       let bk = 0,
         isi = '';
@@ -1373,7 +1652,7 @@ P.ai = () => ({
           bk = 0;
           b.className = '';
           b.innerHTML = aiMd(isi);
-          if (ikut) turun();
+          if (ikut) ikuti();
         });
       };
       let teks = '',
@@ -1407,14 +1686,18 @@ P.ai = () => ({
       L.push({
         role: 'assistant',
         content: teks,
+        t: Date.now(),
         mode: eskTeks ? 'online' : mode,
         hits: eskTeks ? [] : hits.map((h) => (h.kh ? [h.j, h.h, h.kh] : [h.j, h.h])),
         ...(eskTeks ? { [dev ? 'dev' : 'esk']: 1 } : {}),
       });
       aiSimpan(L);
       if ($('#aic')) {
+        cancelAnimationFrame(bk);
         b.parentElement.outerHTML = aiGelembung(L[L.length - 1], L.length - 1);
-        if (ikut) turun(1);
+        const ck = bu.querySelector('.aijam svg');
+        if (ck) ck.outerHTML = AICEK(2);
+        if (ikut) ikuti();
         if (lewatSuara) aiBicara(teks, L.length - 1);
       }
       AISIBUK = 0;

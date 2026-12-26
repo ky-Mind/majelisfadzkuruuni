@@ -164,8 +164,8 @@ const AI_PANDUAN = [
   ],
   [
     'Kata Mutiara',
-    'kata mutiara quotes nasihat hikmah',
-    'Menu Kata Mutiara berisi kumpulan nasihat yang juga bergulir di Beranda; bisa disalin.',
+    'kata mutiara quotes nasihat hikmah mahfudzat mahfuzhat pepatah arab bagikan kartu',
+    'Menu Kata Mutiara berisi lebih dari seratus mahfuzhat (pepatah Arab lengkap dengan latin dan arti, per tema: ilmu, kesungguhan, waktu, akhlak, lisan, sabar, persahabatan, hikmah) dan kata harian yang juga bergulir di Beranda. Ketuk ikon bagikan di bawah kata untuk membuat kartu bergambar, membagikan teks, atau menyalinnya.',
     '#/mutiara',
   ],
   /* ---------- Posisi baca & kitab di kelas ---------- */
@@ -321,5 +321,29 @@ const AI_PANDUAN = [
     'dukung donasi bantu infak pondok',
     'Menu Dukung kami (di Zakat & Sedekah atau Tentang & Bantuan) berisi cara mendukung pondok dan pengembangan aplikasi.',
     '#/dukung',
+  ],
+  [
+    'Mencari isi aplikasi',
+    'cari pencarian search temukan ayat bait doa hadis arab latin terjemah kolom cari beranda pengaturan',
+    'Kolom Cari di Beranda mencari seluruh isi aplikasi: menu, pengaturan, surah dan ayat Al-Qur\'an, wirid dan doa, maulid dan sholawat sampai tiap bait, bab kitab, hadis, dan Asmaul Husna. Boleh diketik dengan huruf Arab (tanpa harakat pun bisa), latin, atau Indonesia. Ketuk hasilnya untuk langsung membukanya. Kolom Cari di Pengaturan khusus mencari pengaturan sampai ke tiap pilihannya, lalu pilihannya disorot. Isi halaman kitab bergambar belum bisa dicari, hanya judul dan daftar isinya.',
+    '#/',
+  ],
+  [
+    'Menyalin, mengedit, atau mendengarkan pesan Fadz AI',
+    'chat pesan salin edit dengarkan gelembung menu fadz ai',
+    'Di Fadz AI, ketuk gelembung pesan untuk membuka menunya: Salin, Edit pertanyaan (pesanmu), atau Dengarkan (jawaban).',
+    '#/ai',
+  ],
+  [
+    'Memutar video mendatar (Landscape) dan kembali Potret',
+    'video landscape potret tegak mendatar layar penuh putar rekaman kelas tutorial',
+    'Buka video, ketuk tombol layar penuh, lalu ketuk Landscape. Tombolnya berubah jadi Potret; ketuk lagi untuk kembali tegak. Keluar dari layar penuh juga mengembalikannya.',
+    '#/tutorial',
+  ],
+  [
+    'Pesan suara Fadz AI',
+    'voice note pesan suara rekam mikrofon putar ulang gelombang',
+    'Di Fadz AI, ketuk atau tahan mikrofon untuk merekam. Suaranya diubah jadi teks yang bisa diperiksa dulu, lalu ketuk Kirim. Pesannya tampil sebagai gelombang suara yang bisa diputar ulang selama aplikasi masih terbuka; rekamannya tidak disimpan, tetapi teksnya tetap ada.',
+    '#/ai',
   ],
 ];

@@ -77,6 +77,14 @@ export default async function handler(req) {
         '\nSapa pengguna dengan namanya bila ada, secukupnya (tidak di setiap kalimat).'
       : '';
 
+  /* Keadaan aplikasi saat ini (versi, pembaruan, menu, daftar bacaan & kitab), disusun otomatis oleh aplikasi */
+  const app =
+    typeof b.app === 'string' && b.app
+      ? '\n\nIsi aplikasi saat ini (paling baru; bila berbeda dengan panduan di atas, ikuti yang ini):\n' +
+        b.app.slice(0, 5000) +
+        '\nBila ditanya apa yang baru, jawab dari "Pembaruan terakhir". Jangan menyebut bacaan, kitab, atau menu yang tidak ada di daftar ini.'
+      : '';
+
   let r,
     info = '';
   for (const model of MODEL) {
@@ -92,7 +100,7 @@ export default async function handler(req) {
         messages: [
           {
             role: 'system',
-            content: SISTEM + '\n' + pengembang(Math.max(0, +b.dev || 0)) + '\n\n' + PANDUAN + profil + konteks,
+            content: SISTEM + '\n' + pengembang(Math.max(0, +b.dev || 0)) + '\n\n' + PANDUAN + app + profil + konteks,
           },
           ...pesan,
         ],

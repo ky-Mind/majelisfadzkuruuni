@@ -38,6 +38,8 @@ const ICO = {
   mosque: '<path d="M3 21V11l2-2 2 2v10M17 21V11l2-2 2 2v10"/><path d="M7 21v-5a5 5 0 0 1 10 0v5M12 3v3M2 21h20"/>',
   kaaba: '<path d="m4 8 8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
   full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  /* keluar layar penuh: sudut-sudutnya menghadap ke dalam */
+  fullx: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',

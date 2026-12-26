@@ -8,6 +8,7 @@
    - Kartu disusun sebagai HTML (huruf Hafs + warna tajwid sama dengan aplikasi) lalu diubah jadi PNG lewat SVG
      foreignObject → canvas (gambar & huruf disematkan sebagai data URL). Di aplikasi Android, simpan & bagikan lewat
      jembatan FadzAndroid.simpanGambar / bagikanGambar (APK 2.6.42+); di peramban lewat unduhan & Web Share.
+   Dipakai juga oleh Kata Mutiara (js/pages/kata-kata.js) dengan d.kata = 1: tanpa "berfirman", tajwid, dan nomor ayat.
    Gaya: .kt2* dan .kt2-jenis di css/app.css. */
 (() => {
   const S0 = 1080;
@@ -433,9 +434,9 @@ ${o.tj ? TJ_CSS() : ''}`;
   function kartuHtml(d, o, bg, logo) {
     return `<div class="kk"><div class="bg" style="background-image:url(${bg})"></div><div class="veil"></div><div class="isi">${
       o.ar
-        ? `<div class="fir">Allah Subhanahu wa Ta'ala berfirman:</div><div class="ar">${o.tj && d.tj ? tjTeks(d.tj) : esc(d.ar)}</div>`
+        ? `${d.kata ? '' : `<div class="fir">Allah Subhanahu wa Ta'ala berfirman:</div>`}<div class="ar">${o.tj && d.tj ? tjTeks(d.tj) : d.kata ? esc(d.ar).replace(/، ?/g, '<br/>') : esc(d.ar)}</div>`
         : ''
-    }${o.lt && d.lt ? `<div class="lt">${esc(d.lt)}</div>` : ''}${o.tr && d.tr ? `<div class="tr">${esc(d.tr)}</div>` : ''}<div class="ref">(${esc(d.ref)})</div></div>${
+    }${o.lt && d.lt ? `<div class="lt">${esc(d.lt)}</div>` : ''}${o.tr && d.tr ? `<div class="tr">${d.kata ? `“${esc(d.tr)}”` : esc(d.tr)}</div>` : ''}<div class="ref">${d.kata ? esc(d.ref) : `(${esc(d.ref)})`}</div></div>${
       o.badge
         ? `<div class="bd"><span><img src="${logo}" alt="">Majelis Fadzkuruuni</span><small>majelisfadzkuruuni.web.id</small></div>`
         : ''
@@ -473,7 +474,7 @@ ${o.tj ? TJ_CSS() : ''}`;
   window.bagikanAyat = (d, teks) => {
     const e = document.createElement('div');
     e.className = 'back-d kt2-jenis';
-    e.innerHTML = `<div class="sheet" role="dialog" aria-label="Jenis bagikan"><b style="font-size:18px">Jenis bagikan</b><button type="button" class="row" data-kj="g">${ic('camera', 22)}<span>Gambar<br><small class="mut">Kartu ayat dengan latar, untuk status atau postingan</small></span></button><button type="button" class="row" data-kj="t">${ic('news', 22)}<span>Teks<br><small class="mut">Arab, terjemah, dan rujukan ayat</small></span></button></div>`;
+    e.innerHTML = `<div class="sheet" role="dialog" aria-label="Jenis bagikan"><b style="font-size:18px">Jenis bagikan</b><button type="button" class="row" data-kj="g">${ic('camera', 22)}<span>Gambar<br><small class="mut">${d.kata ? 'Kartu kata' : 'Kartu ayat'} dengan latar, untuk status atau postingan</small></span></button><button type="button" class="row" data-kj="t">${ic('news', 22)}<span>Teks<br><small class="mut">${d.kata ? (d.ar ? 'Arab, latin, dan artinya' : 'Tulisannya saja') : 'Arab, terjemah, dan rujukan ayat'}</small></span></button>${d.kata ? `<button type="button" class="row" data-kj="s">${ic('copy', 22)}<span>Salin<br><small class="mut">Untuk ditempel di aplikasi lain</small></span></button>` : ''}</div>`;
     document.body.append(e);
     e.onclick = (x) => {
       if (x.target == e) return e.remove();
@@ -481,11 +482,12 @@ ${o.tj ? TJ_CSS() : ''}`;
       if (!b) return;
       e.remove();
       if (b.dataset.kj == 'g') return pilihLatar(d);
+      if (b.dataset.kj == 's') return salinTeks(teks), toast('Kata disalin');
       window.ANDROID
         ? andPanggil('bagikan', teks)
         : navigator.share
           ? navigator.share({ text: teks }).catch(() => {})
-          : (salinTeks(teks), toast('Teks ayat disalin'));
+          : (salinTeks(teks), toast(d.kata ? 'Kata disalin' : 'Teks ayat disalin'));
     };
   };
   async function pilihLatar(d) {
@@ -517,10 +519,11 @@ ${o.tj ? TJ_CSS() : ''}`;
     });
   }
   async function atur(e, d, latar) {
-    const o = { ar: true, tj: true, lt: true, tr: true, badge: true, z: 1 };
+    /* Kata mutiara (d.kata): tanpa tajwid; yang hanya berbahasa Indonesia tampil lebih besar */
+    const o = { ar: !d.kata || !!d.ar, tj: !d.kata, lt: !d.kata || !!d.lt, tr: true, badge: true, z: d.ar ? 1 : 1.5 };
     const bg = await latarUrl(latar),
       logo = await latarUrl({ id: 'logo', foto: 'img/logo.png' });
-    if (!d.tj) d.tj = (await tjSurah(d.n).catch(() => []))[d.k - 1];
+    if (!d.kata && !d.tj) d.tj = (await tjSurah(d.n).catch(() => []))[d.k - 1];
     if (!document.querySelector('#kt2font')) {
       const f = document.createElement('style');
       f.id = 'kt2font';
@@ -529,7 +532,7 @@ ${o.tj ? TJ_CSS() : ''}`;
     }
     const cek = (k, t) => `<label><input type="checkbox" data-k2c="${k}"${o[k] ? ' checked' : ''}>${t}</label>`;
     e.innerHTML = `<div class="bar"><a class="bk" href="#" data-k2b aria-label="Kembali">${ic('panah', 24)}</a><h1>${esc(d.ref)}</h1></div><div class="kt2-isi"><div class="kt2-pv"><div class="bingkai"><div id="k2pv"></div></div></div>
-<div class="kt2-ops"><div class="cek">${cek('ar', 'Arab')}${cek('tj', 'Warna tajwid')}${cek('lt', 'Latin (transliterasi)')}${cek('tr', 'Terjemahan')}${cek('badge', 'Lencana Majelis Fadzkuruuni')}</div><div class="kt2-zoom"><button type="button" data-k2z="-1" aria-label="Perkecil teks">−</button><button type="button" data-k2z="1" aria-label="Perbesar teks">+</button></div></div></div>
+<div class="kt2-ops"><div class="cek">${d.ar ? cek('ar', 'Arab') + (d.kata ? '' : cek('tj', 'Warna tajwid')) + cek('lt', 'Latin (transliterasi)') + cek('tr', 'Terjemahan') : ''}${cek('badge', 'Lencana Majelis Fadzkuruuni')}</div><div class="kt2-zoom"><button type="button" data-k2z="-1" aria-label="Perkecil teks">−</button><button type="button" data-k2z="1" aria-label="Perbesar teks">+</button></div></div></div>
 <div class="kt2-aksi"><button class="btn s" data-k2s>${ic('down', 16)} Simpan</button><button class="btn" data-k2sh>${ic('share', 16)} Bagikan</button></div>`;
     const gambar = () => {
       const pv = $('#k2pv', e),
@@ -538,7 +541,7 @@ ${o.tj ? TJ_CSS() : ''}`;
       pv.style.transform = `scale(${w / S0})`;
     };
     gambar();
-    const nama = () => `ayat-${d.n}-${d.k}.png`;
+    const nama = () => (d.berkas || `ayat-${d.n}-${d.k}`) + '.png';
     const simpan = async () => {
       const b = await kePng(d, o, bg);
       if (window.ANDROID && window.FadzAndroid && FadzAndroid.simpanGambar) {
@@ -560,7 +563,7 @@ ${o.tj ? TJ_CSS() : ''}`;
         return pilihLatar(d);
       }
       if (t.dataset.k2z) {
-        o.z = Math.min(1.5, Math.max(0.6, +(o.z + 0.1 * t.dataset.k2z).toFixed(2)));
+        o.z = Math.min(d.ar ? 1.5 : 2.2, Math.max(0.6, +(o.z + 0.1 * t.dataset.k2z).toFixed(2)));
         return gambar();
       }
       if (t.dataset.k2s != null) return simpan();

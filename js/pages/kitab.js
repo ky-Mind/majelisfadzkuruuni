@@ -358,7 +358,8 @@ ${tanpaJuz(k) ? `<div class="ksh-l">Unduh</div><div class="ksh-c kdl"><div class
       m.classList.toggle('mati', !on);
       on ? m.removeAttribute('aria-disabled') : m.setAttribute('aria-disabled', 'true');
       $$('button', m).forEach((b) => (b.disabled = !on));
-      $('#kmdn', e).hidden = on;
+      const n = $('#kmdn', e);
+      if (n.hidden != on) tinggiHalus(n, () => (n.hidden = on));
     };
     $('#kfs', e).onchange = (x) => {
       kitabFull(x.target.checked);

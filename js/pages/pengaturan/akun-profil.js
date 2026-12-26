@@ -10,7 +10,8 @@ const LG_E = `<span class="lge">${ic('mail', 16)}</span>`;
 const FBMASUK = false;
 const AKUN = () =>
   `<h2>Akun</h2><div class="list sg" id="cl">${cloudOn() ? (FBU ? row('user', esc(FBU.displayName || S.nm || FBU.email || 'Akun'), esc(FBU.email || '') + ' · ' + ({ 'google.com': 'Google', 'facebook.com': 'Facebook', password: 'Email', emailLink: 'Email' }[FBU.providerData?.[0]?.providerId] || 'Akun') + ' · data tersinkron ke cloud', '<button class="btn s" data-gout>Keluar</button>') + (typeof TADM != 'undefined' && TADM ? row('sliders', 'Dashboard admin', 'Atur tampilan aplikasi, laporan, statistik, dan kelas online', '<a class="btn s" href="admin.html">Buka</a>') : '') : `<p class="lgi mut">Masuk agar penanda ayat, riwayat bacaan, dan pengaturanmu tersimpan di cloud dan ikut pindah ke perangkat lain.</p><div class="lgn"><button class="lgb" data-gin>${LG_G}Masuk dengan Google</button>${FBMASUK ? `<button class="lgb" data-gin="fb">${LG_F}Masuk dengan Facebook</button>` : ''}<button class="lgb" data-gem>${LG_E}Masuk dengan Email</button></div>`) : row('user', 'Masuk dengan Google', 'Belum diaktifkan. Isi konfigurasi Firebase (lihat PANDUAN-FIREBASE.md).', '<button class="btn s" disabled>Segera</button>')}</div>`;
-/* Foto profil: dipotong persegi & dikecilkan (192 px JPEG) di perangkat, disimpan di pengaturan & ikut sinkron cloud */
+/* Foto profil: dipotong persegi di perangkat. Versi 192 px disimpan di pengaturan & ikut sinkron cloud (ringan, dipakai di
+   aplikasi); versi tajam dari potongan yang sama dikirim terpisah untuk admin (profilBesar di js/core/tata.js) */
 /* Foto akun Google yang dihapus admin (tata.js profilCek) tidak dipakai lagi */
 window.fotoProfil = () =>
   S.foto ||
@@ -23,19 +24,19 @@ window.avatarHtml = (px) => {
     ? `<img class="ava" src="${esc(f)}" referrerpolicy="no-referrer" alt="Foto profil" style="width:${px}px;height:${px}px">`
     : `<span class="ava avi" style="width:${px}px;height:${px}px;font-size:${Math.round(px * 0.42)}px">${h ? esc(h) : ic('user', Math.round(px * 0.5))}</span>`;
 };
-/* Foto calon dibaca dan diperkecil (sisi terpanjang maks. 900 px) agar ringan saat diatur ukuran & posisinya */
+/* Foto calon dibaca; sisi terpanjang maks. 2048 px supaya tetap tajam tetapi masih ringan saat diatur */
 const fotoBaca = (src) =>
   new Promise((ok, no) => {
     const u = typeof src == 'string' ? src : URL.createObjectURL(src),
       im = new Image();
     im.onload = () => {
-      const k = Math.min(1, 900 / Math.max(im.width, im.height)),
+      const k = Math.min(1, 2048 / Math.max(im.width, im.height)),
         c = document.createElement('canvas');
       c.width = Math.round(im.width * k);
       c.height = Math.round(im.height * k);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
       if (typeof src != 'string') URL.revokeObjectURL(u);
-      ok({ u: c.toDataURL('image/jpeg', 0.9), w: c.width, h: c.height, z: 1, x: 0, y: 0 });
+      ok({ u: c.toDataURL('image/jpeg', 0.93), w: c.width, h: c.height, z: 1, x: 0, y: 0 });
     };
     im.onerror = () => {
       if (typeof src != 'string') URL.revokeObjectURL(u);
@@ -71,26 +72,38 @@ const fpGambar = () => {
   if (im && FOTOCALON) im.style.cssText = fpGaya(FOTOCALON);
   if (z && FOTOCALON) z.value = FOTOCALON.z;
 };
-/* Hasil akhir: persegi 192 px JPEG sesuai yang terlihat di lingkaran */
-const fpHasil = (c) =>
+/* Hasil akhir: persegi px (bawaan 192) JPEG sesuai yang terlihat di lingkaran */
+const fpHasil = (c, px = 192, mutu = 0.82) =>
   new Promise((ok, no) => {
     const im = new Image();
     im.onload = () => {
-      const r = 192 / FPK,
+      const r = px / FPK,
         b = fpDasar(c) * c.z,
         W = c.w * b,
         H = c.h * b,
         cv = document.createElement('canvas');
-      cv.width = cv.height = 192;
+      cv.width = cv.height = px;
       const g = cv.getContext('2d');
+      g.imageSmoothingQuality = 'high';
       g.fillStyle = '#fff';
-      g.fillRect(0, 0, 192, 192);
+      g.fillRect(0, 0, px, px);
       g.drawImage(im, (FPK / 2 + c.x - W / 2) * r, (FPK / 2 + c.y - H / 2) * r, W * r, H * r);
-      ok(cv.toDataURL('image/jpeg', 0.82));
+      ok(cv.toDataURL('image/jpeg', mutu));
     };
     im.onerror = no;
     im.src = c.u;
   });
+/* Versi tajam: sebesar piksel aslinya di dalam lingkaran (maks. 1440 px, tidak pernah diperbesar), di bawah batas ukuran
+   dokumen Firestore */
+async function fpBesar(c) {
+  const asli = Math.min(1440, Math.round(Math.min(c.w, c.h) / c.z));
+  let u = '';
+  for (const [px, m] of [[asli, 0.92], [asli, 0.85], [Math.min(asli, 1080), 0.85], [Math.min(asli, 800), 0.8]]) {
+    u = await fpHasil(c, px, m);
+    if (u.length <= 900000) return u;
+  }
+  return '';
+}
 function fpBuka(c) {
   fpUkur();
   FOTOCALON = c;
@@ -212,6 +225,10 @@ document.addEventListener('click', async (x) => {
     /* Foto asli & posisinya disimpan di perangkat ini saja (tidak ikut cloud), agar "Atur ukuran & posisi" bisa
        memperbesar/menggeser lagi dari foto aslinya, bukan dari potongan kecil 192 px */
     try {
+      const besar = await fpBesar(FOTOCALON);
+      await idbSimpan('fotoBesar', besar ? { u: besar, kunci: profilKunci(S.foto) } : null);
+    } catch (e) {}
+    try {
       await idbSimpan('fotoAsli', FOTOCALON.u);
       S.fotoPos = { z: FOTOCALON.z, x: FOTOCALON.x / FPK, y: FOTOCALON.y / FPK };
       /* Penanda: foto asli hanya dipakai bila foto profil belum diganti dari perangkat lain (sinkron cloud) */
@@ -245,7 +262,7 @@ document.addEventListener('click', (x) => {
   x.target.closest('.back-d')?.remove();
   S.foto = null;
   S.fotoPos = null;
-  idbSimpan('fotoAsli', null).catch(() => {});
+  ['fotoAsli', 'fotoBesar'].forEach((k) => idbSimpan(k, null).catch(() => {}));
   save();
   tataNav();
   route();

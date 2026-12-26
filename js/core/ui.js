@@ -1,5 +1,18 @@
 /* js/core/ui.js - Komponen antarmuka bersama (daftar, tab, segmen, tombol, dialog) */
 const list = (a, fn) => `<div class="list">${a.map(fn).join('')}</div>`;
+/* Tombol layar penuh berganti ikon & nama menurut keadaan; hanya gambarnya yang diganti, riak di dalamnya tetap */
+const ikonPenuh = (b, on, n) => {
+  if (!b || b.dataset.penuh == String(!!on)) return;
+  b.dataset.penuh = !!on;
+  b.querySelector('svg.ic').outerHTML = ic(on ? 'fullx' : 'full', n);
+  const t = on ? 'Keluar layar penuh' : 'Layar penuh';
+  b.setAttribute('aria-label', t);
+  if (b.title) b.title = t;
+  if (on || b.dataset.pernah)
+    gerakKurang() ||
+      b.querySelector('svg.ic').animate([{ scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 350, easing: GERAK.ease });
+  b.dataset.pernah = 1;
+};
 const head = (t, back = '#/', x = '') =>
   `<div class="bar"><a class="bk" href="${back == 'back' ? 'javascript:history.back()' : back}" aria-label="Kembali">${ic('panah', 24)}</a><h1>${t}</h1>${x}</div>`;
 const tabs = (a, i = 0) =>
