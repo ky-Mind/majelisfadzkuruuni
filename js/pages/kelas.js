@@ -523,7 +523,8 @@ function kBarPenuh() {
     t('data-kzpesan', 'send', 'Pesan', pc && !pc.hidden, '', 'C') +
     t('data-kzkitab', 'book', 'Kitab', kk && !kk.hidden, '', 'K') +
     t('data-kzorang', 'users', 'Peserta', !$('#kz.tanpaorang'), '', 'P') +
-    t('data-kzfs', 'full', 'Keluar layar penuh', false, '', 'F') +
+    (kBisaMiring() ? t('data-kzputar', 'rot', kTegak() ? 'Landscape' : 'Potret', false) : '') +
+    t('data-kzfs', 'fullx', 'Keluar layar penuh', false, '', 'F') +
     t('data-kkeluar', 'keluar', 'Keluar kelas', false, 'merah');
   if (b.dataset.h !== h) {
     b.innerHTML = h;
@@ -1172,6 +1173,17 @@ function kMiring(on) {
   if (on) o.lock && o.lock('landscape').catch(() => {});
   else o.unlock && o.unlock();
 }
+/* Tombol Landscape / Potret di bilah layar penuh kelas: berganti menurut keadaan layar, hanya di HP yang bisa diputar */
+const kBisaMiring = () =>
+  !!(window.FadzAndroid && FadzAndroid.layarMiring) ||
+  (matchMedia('(pointer: coarse)').matches && !!(screen.orientation && screen.orientation.lock));
+document.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('[data-kzputar]')) return;
+  if (kTegak()) kMiring(true);
+  else if (window.FadzAndroid && FadzAndroid.layarMiring) kMiring(false);
+  else screen.orientation.lock('portrait').catch(() => {});
+});
+matchMedia('(orientation:portrait)').addEventListener('change', () => kBarPenuh());
 let KMIRING = false;
 const kPenuhUbah = () => {
   const on = kVideoPenuh();
@@ -1181,7 +1193,10 @@ const kPenuhUbah = () => {
   KMIRING = on;
   kMiring(on);
   const b = $('.kzbar [data-kzfs]');
-  if (b) b.classList.toggle('on', on);
+  if (b) {
+    b.classList.toggle('on', on);
+    ikonPenuh(b, on, 18);
+  }
 };
 document.addEventListener('fullscreenchange', kPenuhUbah);
 /* Di layar penuh hanya isi elemen layar penuh yang terlihat: lembar konfirmasi & toast ikut dipindah ke dalamnya */
@@ -2868,15 +2883,30 @@ async function kelasChat(id) {
           const e = $('#kcl');
           if (!e) return;
           const saya = KR && KR.room.localParticipant.identity;
+          /* Pesan baru masuk membesar dari ekornya, yang lain terdorong naik (gerak sama dengan Fadz AI); pesan
+             beruntun dari orang yang sama digabung: nama sekali di atas, ekor di pesan terakhir */
+          const lama = e._ada,
+            y0 = e.scrollTop,
+            P = q.docs.map((d) => d.data().pid);
+          e._ada = new Set(q.docs.map((d) => d.id));
           e.innerHTML = q.docs.length
             ? q.docs
-                .map((d) => {
+                .map((d, i) => {
                   const m = d.data();
-                  return `<div class="kcm${m.pid == saya ? ' saya' : ''}"><b>${esc(m.nama || 'Jamaah')}</b><span>${kTautan(m.teks || '')}</span><small>${new Date(m.t || 0).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</small></div>`;
+                  return `<div class="kcm${m.pid == saya ? ' saya' : ''}${m.pid && P[i - 1] == m.pid ? ' lanj' : ''}${m.pid && P[i + 1] == m.pid ? ' sbl' : ''}"${lama && !lama.has(d.id) ? ' data-br' : ''}><b>${esc(m.nama || 'Jamaah')}</b><span>${kTautan(m.teks || '')}</span><small>${new Date(m.t || 0).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</small></div>`;
                 })
                 .join('')
             : '<p class="mut">Belum ada pesan.</p>';
           e.scrollTop = e.scrollHeight;
+          if (e.querySelector('[data-br]') && !gerakKurang()) {
+            const o = { duration: GERAK.maju, easing: GERAK.ease },
+              d = e.scrollTop - y0;
+            [...e.children].forEach((x) =>
+              x.dataset.br != null
+                ? x.animate([{ opacity: 0, scale: 0.72 }, { opacity: 1, offset: 0.35 }, { opacity: 1, scale: 1 }], o)
+                : d > 1 && x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], o)
+            );
+          }
         },
         () => {}
       );
@@ -3203,6 +3233,6 @@ setInterval(() => {
 document.addEventListener('change', (e) => {
   if (e.target.id == 'kfr') {
     const w = $('#kffw');
-    if (w) w.hidden = !e.target.checked;
+    if (w) tinggiHalus(w, () => (w.hidden = !e.target.checked));
   }
 });

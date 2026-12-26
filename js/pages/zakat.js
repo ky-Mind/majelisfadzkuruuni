@@ -397,7 +397,7 @@ P.zakat = (k) => {
         : `<div class="zgold"><div class="zfi"><label for="gold">Harga emas per gram</label><div class="zin rp"><span class="zu">Rp</span><input class="in" id="gold" inputmode="numeric" value="${S.gold}" placeholder="mis. 1500000"></div><small class="mut">Dipakai semua kalkulator untuk menghitung nisab (85 gram emas).</small></div></div>`) +
       `<div class="zf">${z.f.map(kolom).join('')}</div><div class="res zres" id="rs">Isi data di atas.</div></section>`,
     init() {
-      $('.chip2.on')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+      pilTengah($('.chip2.on'));
       const calc = () => {
         const g = $('#gold');
         if (g) {

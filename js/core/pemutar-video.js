@@ -4,7 +4,7 @@
    - video YouTube (lewat YouTube IFrame API, dikendalikan dari bilah yang sama).
    Bilah kendali di bawah video: bilah waktu yang bisa digeser bebas (dengan waktu berjalan / total), mundur 10 detik,
    putar/jeda, maju 10 detik, kecepatan 0,75× · 1× · 1,25× · 1,5× · 2× (diingat di S.vpSpd), dan layar penuh.
-   Di layar penuh ada tombol Landscape: video diputar mendatar dan kembali tegak saat ditekan lagi atau saat keluar.
+   Di layar penuh ada tombol Landscape: video diputar mendatar dan tombolnya berubah jadi Potret; kembali tegak saat ditekan lagi atau saat keluar.
    Ketuk video = putar/jeda. Papan ketik saat pemutar disorot: spasi/K putar-jeda, ←/→ 10 detik, F layar penuh. */
 
 const VP_SPD = [0.75, 1, 1.25, 1.5, 2];
@@ -30,7 +30,7 @@ function vpHtml(o) {
     : `<video class="vpm" playsinline preload="metadata"${o.poster ? ` poster="${esc(o.poster)}"` : ''} src="${esc(o.src)}"${o.cadangan ? ` data-vpcad="${esc(o.cadangan)}"` : ''}></video>`;
   const sp = vpKecepatan();
   return `<div class="vp${o.kelas ? ' ' + o.kelas : ''}" tabindex="0" role="region" aria-label="Pemutar video: ${esc(o.label || 'video')}">
-  <div class="vpl">${media}<button type="button" class="vpbesar" data-vp="main" aria-label="Putar">${ic('play', 34)}</button><span class="vpmuat" hidden></span></div>
+  <div class="vpr"><div class="vpl">${media}<button type="button" class="vpbesar" data-vp="main" aria-label="Putar">${ic('play', 34)}</button><span class="vpmuat" hidden></span></div>
   <div class="vpk">
     <div class="vpw"><span class="vpt0">0:00</span><input class="vps" type="range" min="0" max="1000" step="1" value="0" aria-label="Geser waktu video"><span class="vpt1">0:00</span></div>
     <div class="vpb">
@@ -38,10 +38,10 @@ function vpHtml(o) {
       <button type="button" class="vpi vpp" data-vp="main" aria-label="Putar">${ic('play', 22)}</button>
       <button type="button" class="vpi" data-vp="10" aria-label="Maju 10 detik"><span class="vpn"><i>10</i>${ic('next', 18)}</span></button>
       <div class="vpsp" role="group" aria-label="Kecepatan">${VP_SPD.map((v) => `<button type="button" data-vpsp="${v}" aria-pressed="${v == sp}"${v == sp ? ' class="on"' : ''}>${String(v).replace('.', ',')}×</button>`).join('')}</div>
-      <button type="button" class="vpi vpmr" data-vp="miring" aria-label="Tonton landscape" aria-pressed="false" hidden>${ic('rot', 18)}<span>Landscape</span></button>
+      <button type="button" class="vpi vpmr" data-vp="miring" aria-label="Tonton landscape" aria-pressed="false" hidden>${ic('rot', 18)}<span class="vpmt">Landscape</span></button>
       <button type="button" class="vpi" data-vp="penuh" aria-label="Layar penuh">${ic('full', 18)}</button>
     </div>
-  </div>
+  </div></div>
 </div>`;
 }
 
@@ -186,37 +186,70 @@ function vpPenuh(vp) {
   if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
 }
 
-/* Landscape di layar penuh. Aplikasi Android lewat jembatan layarMiring (layarnya dikunci tegak), peramban lewat
-   screen.orientation.lock. Tombolnya hanya muncul di perangkat yang bisa: HP / tablet dengan salah satu dari keduanya. */
+/* Landscape <-> Potret di layar penuh. Aplikasi Android lewat jembatan layarMiring (layarnya dikunci tegak), peramban
+   lewat screen.orientation.lock. Bila perangkat menolak atau layarnya tidak ikut berputar, isi pemutarnya sendiri yang
+   diputar 90° (.vpputar), jadi tombolnya selalu bekerja. Tulisan tombol mengikuti keadaan layar yang sebenarnya. */
 let VPMIRING = false;
+const VPDATAR = matchMedia('(orientation: landscape)');
 const vpPenuhKini = () => {
   const f = document.fullscreenElement || document.webkitFullscreenElement;
   return f && f.classList.contains('vp') ? f : null;
 };
-const vpBisaMiring = () =>
-  !!(window.FadzAndroid && FadzAndroid.layarMiring) ||
-  (matchMedia('(pointer: coarse)').matches && !!(screen.orientation && screen.orientation.lock));
+const vpMendatar = (vp) => VPDATAR.matches || vp.classList.contains('vpputar');
 function vpMiringTanda(vp) {
+  ikonPenuh(vp.querySelector('[data-vp="penuh"]'), vpPenuhKini() == vp, 18);
   const b = vp.querySelector('.vpmr');
   if (!b) return;
-  b.hidden = !(vpPenuhKini() == vp && vpBisaMiring());
-  b.setAttribute('aria-pressed', VPMIRING);
-  b.setAttribute('aria-label', VPMIRING ? 'Kembali tegak' : 'Tonton landscape');
-  b.lastElementChild.textContent = VPMIRING ? 'Tegak' : 'Landscape';
+  const on = vpMendatar(vp);
+  /* Layar komputer yang memang mendatar tidak perlu tombol ini */
+  b.hidden = !(vpPenuhKini() == vp && (!on || VPMIRING || matchMedia('(pointer: coarse)').matches));
+  b.setAttribute('aria-pressed', on);
+  b.setAttribute('aria-label', on ? 'Kembali ke potret' : 'Tonton landscape');
+  b.querySelector('.vpmt').textContent = on ? 'Potret' : 'Landscape';
+}
+/* Putar isi pemutar: kotaknya selebar tinggi layar, lalu diputar dengan pegas yang sama dengan seluruh aplikasi */
+function vpPutarIsi(vp, on) {
+  const r = vp.querySelector('.vpr');
+  if (on == vp.classList.contains('vpputar')) return;
+  vp.classList.toggle('vpputar', on);
+  if (on) {
+    r.style.width = vp.clientHeight + 'px';
+    r.style.height = vp.clientWidth + 'px';
+  } else r.style.width = r.style.height = '';
+  if (gerakKurang() || !vpPenuhKini()) return;
+  const k = vp.clientWidth / vp.clientHeight,
+    o = { duration: GERAK.maju, easing: GERAK.ease };
+  if (on)
+    r.animate(
+      [{ transform: `translate(-50%, -50%) rotate(0deg) scale(${k})` }, { transform: 'translate(-50%, -50%) rotate(90deg) scale(1)' }],
+      o
+    );
+  else r.animate([{ transform: `rotate(90deg) scale(${k})` }, { transform: 'none' }], o);
 }
 async function vpMiring(vp, on) {
-  const A = window.FadzAndroid;
-  try {
-    if (A && A.layarMiring) A.layarMiring(on);
-    else await screen.orientation.lock(on ? 'landscape' : 'portrait');
-    VPMIRING = on;
-  } catch (e) {
-    /* Pesan biasa tidak terlihat di atas layar penuh, jadi keluar dulu */
-    vpPenuh(vp);
-    toast('Browser ini tidak bisa memutar layar. Aktifkan putar otomatis di HP, lalu miringkan HP.');
+  const A = window.FadzAndroid,
+    o = screen.orientation;
+  if (!on) vpPutarIsi(vp, false);
+  if (on || VPDATAR.matches)
+    try {
+      if (A && A.layarMiring) A.layarMiring(on);
+      else await o.lock(on ? 'landscape' : 'portrait');
+    } catch (e) {}
+  else if (A && A.layarMiring) A.layarMiring(false);
+  VPMIRING = on;
+  if (on) {
+    /* Layar HP butuh sesaat untuk berputar; bila tidak berputar, isinya yang diputar */
+    for (let i = 0; i < 7 && !VPDATAR.matches; i++) await new Promise((r) => setTimeout(r, 100));
+    if (VPMIRING && vpPenuhKini() == vp && !VPDATAR.matches) vpPutarIsi(vp, true);
   }
   vpMiringTanda(vp);
 }
+VPDATAR.addEventListener('change', () =>
+  document.querySelectorAll('.vp').forEach((vp) => {
+    if (VPDATAR.matches) vpPutarIsi(vp, false);
+    vpMiringTanda(vp);
+  })
+);
 ['fullscreenchange', 'webkitfullscreenchange'].forEach((n) =>
   document.addEventListener(n, () => {
     if (!vpPenuhKini() && VPMIRING) {
@@ -225,12 +258,15 @@ async function vpMiring(vp, on) {
       if (A && A.layarMiring) A.layarMiring(false);
       else if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
     }
-    document.querySelectorAll('.vp').forEach(vpMiringTanda);
+    document.querySelectorAll('.vp').forEach((vp) => {
+      if (vpPenuhKini() != vp) vpPutarIsi(vp, false);
+      vpMiringTanda(vp);
+    });
   })
 );
 
 function vpAksi(vp, a) {
-  if (a == 'miring') return vpMiring(vp, !VPMIRING);
+  if (a == 'miring') return vpMiring(vp, !vpMendatar(vp));
   const s = vpSumber(vp);
   if (!s) return;
   if (a == 'main') s.main() ? s.jeda() : s.putar();

@@ -51,7 +51,24 @@ const TATA_BAWAAN = {
   /* Rekening donasi di Dukung kami (diatur admin: Tampilan › Rekening donasi); null = daftar BANK di js/pages/dukung.js.
      Bentuk: [{ nama, nomor, paket }] */
   rekening: null,
+  /* Tombol di seluruh aplikasi & dashboard (Tampilan › Tombol); '' = gaya asli. Pilihan sah ada di TTOMBOL */
+  tombol: { bentuk: '', ukuran: '', gaya: '', tekan: '' },
 };
+/* Pilihan tombol: kunci -> [nama, [[nilai, nama], …]]. Gayanya di css/app.css (html[data-tb-…]) dan admin.html */
+const TTOMBOL = {
+  bentuk: ['Bentuk', [['', 'Asli (sudut membulat)'], ['siku', 'Kotak'], ['bulat', 'Lebih bulat'], ['pil', 'Pil']]],
+  ukuran: ['Ukuran', [['', 'Asli (sedang)'], ['kecil', 'Kecil'], ['besar', 'Besar'], ['jumbo', 'Sangat besar']]],
+  gaya: ['Tampilan tombol utama', [['', 'Asli (warna penuh)'], ['lembut', 'Warna lembut'], ['garis', 'Garis tepi']]],
+  tekan: ['Gerakan saat ditekan', [['', 'Membal halus'], ['mati', 'Tanpa gerakan']]],
+};
+function tataTombol() {
+  const d = document.documentElement.dataset;
+  for (const k in TTOMBOL) {
+    const v = (TATA.tombol || {})[k],
+      kunci = 'tb' + k[0].toUpperCase() + k.slice(1);
+    v && TTOMBOL[k][1].some((x) => x[0] == v) ? (d[kunci] = v) : delete d[kunci];
+  }
+}
 
 /* Gabungkan konfigurasi admin dengan bawaan: urutan dari admin, bagian baru dari kode tetap muncul (di akhir) */
 /* Fitur baru yang otomatis masuk ke susunan admin yang sudah terbit */
@@ -93,6 +110,7 @@ function tataGabung(c) {
   T.teks = T.teks && typeof T.teks == 'object' ? T.teks : {};
   T.umum = Object.assign({}, TATA_BAWAAN.umum, T.umum || {});
   T.bawaan = T.bawaan || {};
+  T.tombol = Object.assign({}, TATA_BAWAAN.tombol, T.tombol || {});
   return T;
 }
 const tataBaca = () => {
@@ -174,6 +192,7 @@ function tataTerap(c, v, simpan) {
       localStorage.fztata = JSON.stringify({ v, c });
     } catch (e) {}
   tataBawaan();
+  tataTombol();
   tataNav();
   const a = location.hash.slice(2).split('/')[0];
   if (['', 'menu', 'pengaturan'].includes(a) && !document.querySelector('.back-d')) route();
@@ -195,6 +214,7 @@ async function tataAmbil(paksa) {
   } catch (e) {}
 }
 tataBawaan();
+tataTombol();
 /* Watermark pembuat di layar pembuka sudah dihapus. APK 2.6.39–2.6.42 masih memasangnya sendiri: matikan di sana. */
 try {
   if (!TPRATINJAU && window.FadzAndroid && FadzAndroid.aturTanda) FadzAndroid.aturTanda(false);
@@ -205,6 +225,7 @@ if (TPRATINJAU)
     TPOOL,
     TBAG,
     TATA_BAWAAN,
+    TTOMBOL,
     setelan: () => SETGROUPS,
     ACC,
     FAR,
@@ -219,6 +240,7 @@ if (TPRATINJAU) {
     if (e.origin !== location.origin || !e.data || !e.data.tata) return;
     if (e.data.diam) {
       TATA = tataGabung(e.data.tata);
+      tataTombol();
       tUmumTerap();
       return;
     }
@@ -878,10 +900,34 @@ async function profilKirim(paksa) {
         ],
       }),
     });
-    if (r.ok) localStorage.fzprofil = tanda;
+    if (r.ok) {
+      localStorage.fzprofil = tanda;
+      await profilBesar(a, foto);
+    }
   } catch (e) {}
 }
 window.profilKirim = profilKirim;
+/* Versi tajam foto profil (potongan yang sama, sampai 1440 px) di profil/{id}/besar/foto: terpisah supaya daftar admin
+   tetap ringan, dimuat hanya saat admin membuka fotonya. Dibuat saat pengguna menekan Selesai di editor foto
+   (akun-profil.js, IndexedDB "fotoBesar"); foto yang dipasang sebelum 3.6.0 tidak dikirim tanpa tindakan pengguna. */
+async function profilBesar(a, foto) {
+  const kunci = profilKunci(foto),
+    b = typeof idbAmbil == 'function' ? await idbAmbil('fotoBesar').catch(() => null) : null,
+    ada = !!(foto && b && b.kunci == kunci),
+    tanda = a.id + kunci;
+  if (ada ? localStorage.fzprofilb == tanda : !localStorage.fzprofilb) return;
+  const url = FSURL + '/profil/' + a.id + '/besar/foto?key=' + FBCFG.apiKey,
+    kepala = Object.assign({ 'content-type': 'application/json' }, a.tok ? { authorization: 'Bearer ' + a.tok } : {});
+  const r = await fetch(
+    url,
+    ada
+      ? { method: 'PATCH', headers: kepala, body: JSON.stringify({ fields: { foto: { stringValue: b.u }, kunci: { stringValue: kunci } } }) }
+      : { method: 'DELETE', headers: kepala }
+  );
+  if (!r.ok) return;
+  if (ada) localStorage.fzprofilb = tanda;
+  else delete localStorage.fzprofilb;
+}
 /* Baca keputusan admin untuk profil sendiri */
 async function profilCek() {
   if (!profilAktif() || !navigator.onLine) return;
@@ -911,7 +957,7 @@ async function profilCek() {
     if (S.foto && profilKunci(S.foto) == kini) {
       S.foto = null;
       S.fotoPos = null;
-      typeof idbSimpan == 'function' && idbSimpan('fotoAsli', null).catch(() => {});
+      typeof idbSimpan == 'function' && ['fotoAsli', 'fotoBesar'].forEach((k) => idbSimpan(k, null).catch(() => {}));
     } else if (a.u && a.u.photoURL) S.fotoGoogleNo = a.u.photoURL;
     save();
     tataNav();

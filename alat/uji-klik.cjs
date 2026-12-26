@@ -40,7 +40,7 @@ const T = (ms) => new Promise((r) => setTimeout(r, ms));
             const e = document.querySelector(sel),
               a = e && e.getAnimations().find((x) => x.effect.getKeyframes().some((k) => k.transform && k.transform != 'none'));
             /* jam animasinya sendiri, supaya waktu menyusun halaman di frame pertama tidak ikut terhitung */
-            if (a && a.currentTime != null) S.push([a.currentTime, Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41 / e.offsetWidth)]);
+            if (a && a.currentTime != null) S.push([a.currentTime, Math.abs(new DOMMatrix(getComputedStyle(e).transform).m41 / (e.offsetWidth + (e.matches('.tpeek') ? SELA : 0)))]);
             if (performance.now() - t0 < 1700) requestAnimationFrame(l);
             else f(S);
           };

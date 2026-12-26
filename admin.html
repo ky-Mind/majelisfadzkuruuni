@@ -388,6 +388,45 @@
         opacity: 0.45;
         cursor: default;
       }
+      /* Gaya tombol pilihan admin (Tampilan › Tombol), sama dengan css/app.css */
+      html[data-tb-bentuk='siku'] .btn {
+        border-radius: 3px;
+      }
+      html[data-tb-bentuk='bulat'] .btn {
+        border-radius: 16px;
+      }
+      html[data-tb-bentuk='pil'] .btn {
+        border-radius: 999px;
+      }
+      html[data-tb-ukuran='kecil'] .btn {
+        zoom: 0.9;
+      }
+      html[data-tb-ukuran='besar'] .btn {
+        zoom: 1.12;
+      }
+      html[data-tb-ukuran='jumbo'] .btn {
+        zoom: 1.24;
+      }
+      html[data-tb-gaya='lembut'] .btn:not(.s):not(.d) {
+        background: color-mix(in srgb, var(--g) 15%, transparent);
+        color: var(--g);
+      }
+      html[data-tb-gaya='garis'] .btn:not(.s):not(.d) {
+        background: transparent;
+        box-shadow: inset 0 0 0 1.5px var(--g);
+        color: var(--g);
+      }
+      .tbc small {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--mut);
+      }
+      .tbc > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
       input:not([type='checkbox']),
       select,
       textarea {
@@ -1122,22 +1161,177 @@
         border: 0;
         border-top: 1px solid var(--line);
       }
-      .lb,
-      .prbesar {
+      /* Foto memenuhi layar (js/core/foto-penuh.js) */
+      .fpn {
         position: fixed;
         inset: 0;
         z-index: 20;
+        background: rgb(0 0 0 / var(--gelap, 1));
+        color: #fff;
+        overflow: hidden;
+      }
+      .fpn-p {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+      }
+      .fpn-p:active {
+        cursor: grabbing;
+      }
+      /* Latar kabur dari foto yang sama, supaya layar tetap penuh walau fotonya kecil */
+      .fpn-l {
+        position: absolute;
+        inset: -40px;
+        background-position: center;
+        background-size: cover;
+        filter: blur(28px) brightness(0.45);
+      }
+      .fpn-p img {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+      .fpn-a,
+      .fpn-b {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .fpn-a {
+        top: 0;
+        padding-top: calc(10px + env(safe-area-inset-top));
+        background: linear-gradient(rgba(0, 0, 0, 0.75), transparent);
+      }
+      .fpn-a > span {
+        flex: 1;
+        min-width: 0;
+      }
+      .fpn-a b,
+      .fpn-a small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .fpn-a small {
+        color: #fff;
+        font-size: 13px;
+        opacity: 0.8;
+      }
+      .fpn-a output {
+        min-width: 46px;
+        font-size: 13px;
+        text-align: center;
+      }
+      .fpn .ikb {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: rgba(40, 40, 40, 0.7);
+        color: #fff;
+      }
+      .fpn .ikb:disabled {
+        opacity: 0.4;
+      }
+      .fpn button:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      .fpn-b {
+        bottom: 0;
+        justify-content: center;
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+        pointer-events: none;
+      }
+      .fpn-b .btn.btn {
+        display: inline-flex;
+        flex: 0 1 190px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 8px 10px;
+        background: rgba(48, 48, 48, 0.9);
+        color: #fff;
+        pointer-events: auto;
+      }
+      .fpn-b .btn.d {
+        color: #ff9d92;
+      }
+      /* Konfirmasi melayang */
+      .yak {
+        position: fixed;
+        inset: 0;
+        z-index: 25;
         display: grid;
         place-items: center;
-        padding: 16px;
-        background: rgba(0, 0, 0, 0.85);
-        cursor: zoom-out;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.55);
       }
-      .lb img,
-      .prbesar img {
-        max-width: 100%;
-        max-height: 92vh;
-        border-radius: 10px;
+      .yak-k {
+        width: min(100%, 360px);
+        padding: 22px 20px 18px;
+        border-radius: 20px;
+        background: var(--card, var(--bg));
+        color: var(--ink);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+        text-align: center;
+      }
+      .yak-i {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: var(--fill);
+      }
+      .yak-i.d {
+        background: color-mix(in srgb, var(--red) 12%, transparent);
+        color: var(--red);
+      }
+      .yak-k > b {
+        font-size: 18px;
+      }
+      .yak-k p {
+        margin: 6px 0 16px;
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .yak-k label {
+        display: block;
+        margin: 0 0 16px;
+        font-size: 13px;
+        text-align: left;
+      }
+      .yak-k textarea {
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 6px;
+        resize: vertical;
+      }
+      .yak-b {
+        display: flex;
+        gap: 10px;
+      }
+      .yak-b .btn {
+        flex: 1;
+        min-height: 46px;
       }
       #toast {
         position: fixed;
@@ -1174,6 +1368,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/core/foto-penuh.js?v=360"></script>
     <script>
       /* Sama dengan FBCFG di js/core/cloud.js */
       const FBCFG = {
@@ -1239,6 +1434,11 @@
         info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
         panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
         moon: '<path d="M20 14a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z"/>',
+        tambah: '<path d="M12 5v14M5 12h14"/>',
+        kurang: '<path d="M5 12h14"/>',
+        unduh: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+        hapus: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+        ingat: '<path d="M12 4 2.5 20h19zM12 10v4M12 17h.01"/>',
       };
       const ic = (n, z = 24) =>
         `<svg class="ic" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n] || ''}</svg>`;
@@ -1434,7 +1634,8 @@
         ['label', 'Nama menu', 'Ganti nama yang tampil', '#/menu'],
         ['umum', 'Pengumuman', 'Kartu pengumuman di Beranda', '#/'],
         ['rekening', 'Rekening donasi', 'Daftar rekening di halaman Dukung kami', ''],
-        ['bawaan', 'Tampilan bawaan', 'Tema dan huruf untuk pengguna baru', ''],
+        ['tombol', 'Tombol', 'Bentuk, ukuran, dan gerakan semua tombol', '#/pengaturan/tampilan'],
+        ['bawaan', 'Tampilan bawaan','Tema dan huruf untuk pengguna baru', ''],
         ['pratinjau', 'Pratinjau HP', 'Lihat hasilnya dan ubah langsung di sana', ''],
         ['riwayat', 'Riwayat terbit', 'Pulihkan susunan yang lama', ''],
       ];
@@ -1597,11 +1798,7 @@
         }
         /* Perbesar foto laporan (hanya gambar; kolom "Nama menu" juga memakai data-lb untuk kunci menu) */
         if (t.matches('img[data-lb]')) {
-          const b = document.createElement('div');
-          b.className = 'lb';
-          b.innerHTML = `<img src="${t.src}" alt="">`;
-          b.onclick = () => b.remove();
-          document.body.append(b);
+          fotoPenuh(t.src, { nama: 'Foto laporan', berkas: 'foto-laporan' });
           return;
         }
         if (t.matches('[data-del]')) {
@@ -1633,10 +1830,6 @@
         if (r && (r.catatan || '') != t.value.trim())
           ubah(id, { catatan: t.value.trim() }).then(() => toast('Catatan disimpan'));
       });
-      addEventListener('keydown', (e) => {
-        if (e.key == 'Escape') document.querySelector('.lb')?.remove();
-      });
-
       /* ===================== TAMPILAN: atur susunan aplikasi + pratinjau HP ===================== */
       /* Data tata letak dibaca dari aplikasi di iframe pratinjau (js/core/tata.js > window.TATAINFO), jadi selalu
          sama dengan aplikasi */
@@ -1785,7 +1978,61 @@
         gambarEd();
         kirimPratinjau();
       }
+      /* Gaya tombol yang sama dipakai di dashboard; dari salinan terbit supaya langsung terpasang saat dibuka lagi */
+      function tombolPasang(o) {
+        const d = document.documentElement.dataset;
+        ['bentuk', 'ukuran', 'gaya', 'tekan'].forEach((k) => {
+          const n = 'tb' + k[0].toUpperCase() + k.slice(1);
+          o && o[k] ? (d[n] = o[k]) : delete d[n];
+        });
+      }
+      try {
+        tombolPasang(((JSON.parse(localStorage.fztata || 'null') || {}).c || {}).tombol);
+      } catch (e) {}
+      /* Tombol mengecil saat ditekan lalu kembali dengan pegas 605 ms, sama dengan aplikasi (TEKAN di js/core/gerak.js) */
+      {
+        const PEGAS =
+          'linear(0,.036 5%,.119 10%,.224 15%,.333 20%,.438 25%,.534 30%,.619 35%,.692 40%,.754 45%,.805 50%,.848 55%,.883 60%,.911 65%,.934 70%,.952 75%,.966 80%,.978 85%,.987 90%,.994 95%,1)';
+        let K = null;
+        const lepas = () => {
+          const k = K;
+          K = null;
+          if (!k) return;
+          setTimeout(
+            () => {
+              const s = +getComputedStyle(k.el).scale || 1;
+              k.a.cancel();
+              k.el.animate([{ scale: s }, { scale: 1 }], {
+                duration: 605,
+                easing: CSS.supports('animation-timing-function', PEGAS) ? PEGAS : 'cubic-bezier(.35,0,.2,1)',
+              });
+            },
+            Math.max(0, 90 - (performance.now() - k.t))
+          );
+        };
+        document.addEventListener(
+          'pointerdown',
+          (e) => {
+            lepas();
+            const el = e.target.closest('.btn,.lagi,.ikb');
+            if (!el || el.disabled || e.button || document.documentElement.dataset.tbTekan == 'mati') return;
+            if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+            K = {
+              el,
+              t: performance.now(),
+              a: el.animate([{ scale: 1 }, { scale: 1 - Math.min(0.07, 12 / el.offsetWidth) }], {
+                duration: 90,
+                easing: 'ease-out',
+                fill: 'forwards',
+              }),
+            };
+          },
+          true
+        );
+        ['pointerup', 'pointercancel', 'blur'].forEach((n) => addEventListener(n, lepas, true));
+      }
       function gambarEd() {
+        tombolPasang(DRAF.tombol);
         const D = DRAF,
           G = TI.setelan(),
           Gm = new Map(G.map((x) => [x[0], x]));
@@ -1806,7 +2053,8 @@
               ? ''
               : klp('Lihat', ['pratinjau']).replace('class="klp"', 'class="klp hanyahp"') +
                 klp('Susunan', ['beranda', 'pintasan', 'nav', 'menu', 'setelan']) +
-                klp('Isi', ['label', 'umum', 'rekening', 'bawaan']) +
+                klp('Gaya', ['tombol', 'bawaan']) +
+                klp('Isi', ['label', 'umum', 'rekening']) +
                 klp(
                   'Kelola',
                   ['riwayat'],
@@ -1844,6 +2092,17 @@
          `<label class="is">${esc(v[1])}<input data-lb="${esc(r)}" value="${esc(D.label[r] || '')}" placeholder="${esc(v[1])}"></label>`
      )
      .join('')}</div>`
+ )}
+ ${blokUrut(
+   'tombol',
+   'Tombol',
+   'Berlaku untuk semua tombol di aplikasi dan dashboard ini. Pengguna melihatnya setelah Anda menekan Terbitkan.',
+   `<div class="fl">${Object.entries(TI.TTOMBOL)
+     .map(
+       ([k, [n, L]]) =>
+         `<label class="is">${n}<select data-tb="${k}">${L.map(([v, x]) => `<option value="${v}" ${(D.tombol[k] || '') == v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`
+     )
+     .join('')}<div class="tbc"><small>Contoh, coba tekan</small><div><button type="button" class="btn">Simpan</button><button type="button" class="btn s">Batal</button><button type="button" class="btn d">Hapus</button></div></div></div>`
  )}
  ${blokUrut(
    'bawaan',
@@ -2119,6 +2378,10 @@
           if (t.id && t.id.startsWith('tmenu') && t.value !== '') {
             D.menu[+t.id.slice(5)].isi.push(rv(t.value));
             toast('Ditambahkan ke draf. Tekan Terbitkan untuk memakainya.');
+            return tUbah();
+          }
+          if (t.dataset.tb) {
+            D.tombol[t.dataset.tb] = t.value;
             return tUbah();
           }
           if (t.dataset.bw) {
@@ -2871,27 +3134,20 @@
               }).join('')
             : `<div class="empty">${L.length ? 'Tidak ada profil di kategori ini.' : 'Belum ada foto profil yang terkirim.'}</div>`;
         };
-        isi.onclick = async (e) => {
-          const t = e.target.closest('button,[data-prz]');
-          if (!t) return;
-          if (t.dataset.prs) return (PROFSAR = t.dataset.prs), gambar();
-          const id = t.dataset.prz || t.dataset.pri || t.dataset.prb || t.dataset.prh,
-            x = L.find((p) => p.id == id);
+        /* Peringatan, batal, dan hapus: dipakai tombol di daftar dan di foto layar penuh. true = berhasil */
+        const aksi = async (a, id) => {
+          const x = L.find((p) => p.id == id);
           if (!x) return;
           const ref = db.collection('profil').doc(id);
           try {
-            if (t.dataset.prz) {
-              const d = document.createElement('div');
-              d.className = 'prbesar';
-              d.innerHTML = `<img src="${esc(x.foto)}" alt="" referrerpolicy="no-referrer">`;
-              d.onclick = () => d.remove();
-              return document.body.append(d);
-            }
-            if (t.dataset.pri) {
-              const pesan = prompt(
-                `Peringatan untuk ${x.nama || 'Tamu'} (boleh dikosongkan):`,
-                'Foto profilmu dinilai tidak pantas untuk tampil di Kelas online.'
-              );
+            if (a == 'pri') {
+              const pesan = await yakin({
+                ikon: 'ingat',
+                judul: 'Beri peringatan?',
+                isi: `${x.nama || 'Tamu'} akan melihat peringatan ini saat membuka aplikasi.`,
+                ya: 'Ya, kirim',
+                kolom: 'Foto profilmu dinilai tidak pantas untuk tampil di Kelas online.',
+              });
               if (pesan == null) return;
               await ref.update({
                 peringatan: {
@@ -2902,21 +3158,65 @@
                 },
               });
               toast('Peringatan dikirim. Pengguna melihatnya saat membuka aplikasi.');
-            } else if (t.dataset.prb) {
+            } else if (a == 'prb') {
               await ref.update({ peringatan: FV.delete() });
               toast('Peringatan dibatalkan');
-            } else if (t.dataset.prh) {
-              if (!confirm(`Hapus foto profil ${x.nama || 'Tamu'}? Pengguna diberi tahu saat membuka aplikasi.`))
+            } else if (a == 'prh') {
+              if (
+                !(await yakin({
+                  ikon: 'hapus',
+                  judul: 'Hapus foto ini?',
+                  isi: `Foto profil ${x.nama || 'Tamu'} dihapus dan tidak bisa dikembalikan. Pengguna diberi tahu saat membuka aplikasi.`,
+                  ya: 'Ya, hapus',
+                  cls: 'd',
+                }))
+              )
                 return;
               await ref.update({
                 foto: '',
                 dihapus: { t: FV.serverTimestamp(), kunci: profilKunci(x.foto), oleh: em },
               });
+              /* Versi tajamnya ikut dihapus */
+              await ref
+                .collection('besar')
+                .doc('foto')
+                .delete()
+                .catch(() => {});
               toast('Foto dihapus');
             }
+            return true;
           } catch (x) {
             toast('Gagal: ' + (x.code || x.message));
           }
+        };
+        isi.onclick = (e) => {
+          const t = e.target.closest('button,[data-prz]');
+          if (!t) return;
+          if (t.dataset.prs) return (PROFSAR = t.dataset.prs), gambar();
+          const a = ['pri', 'prb', 'prh'].find((k) => t.dataset[k]);
+          if (a) return aksi(a, t.dataset[a]);
+          const id = t.dataset.prz,
+            x = L.find((p) => p.id == id);
+          if (!x) return;
+          fotoPenuh(x.foto, {
+            nama: x.nama || 'Tamu',
+            ket: `${/^tamu-/.test(x.id) ? 'Tamu' : 'Akun'} · ${wkt(x.t)}`,
+            berkas: 'foto-' + (x.nama || 'tamu'),
+            /* Versi tajam, bila ada dan memang milik foto yang sekarang */
+            tajam: async () => {
+              const s = await db.collection('profil').doc(id).collection('besar').doc('foto').get(),
+                b = s.exists && s.data();
+              return b && b.kunci == profilKunci(x.foto) && /^data:image\//.test(b.foto) ? b.foto : '';
+            },
+            tombol: () => {
+              const y = L.find((p) => p.id == id) || x,
+                ingat = status(y)[0] == 'ingat';
+              return [
+                { ikon: 'ingat', teks: ingat ? 'Batalkan' : 'Peringatan', klik: () => aksi(ingat ? 'prb' : 'pri', id) },
+                { ikon: 'hapus', teks: 'Hapus', cls: 'd', klik: async () => ((await aksi('prh', id)) ? 'tutup' : '') },
+              ];
+            },
+          });
         };
         stop = db
           .collection('profil')

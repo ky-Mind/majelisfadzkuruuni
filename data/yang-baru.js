@@ -2,6 +2,21 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.6.0': [
+    'Fadz AI kini langsung tahu isi terbaru aplikasi: versi, pembaruan, semua menu, kitab, dan setiap bait maulid & sholawat',
+    'Ruang chat Fadz AI dan pesan Kelas online lebih mulus: gelembung bergerak halus, ada jam pesan, ketuk pesan untuk Salin, Edit, atau Dengarkan',
+    'Kitab Amaliyah versi gambar dan PDF-nya diperbarui, sama dengan bacaan di aplikasi',
+    "Tulisan Arab Amaliyah dan Maulid Adl-Dliya'ul Lami' dibetulkan mengikuti cetakan Majelis",
+    'Kolom Cari di Beranda kini mencari seluruh isi aplikasi: teks Arab (tanpa harakat pun bisa), latin, dan terjemah, termasuk ayat Al-Qur\'an, bait maulid, doa, dan hadis',
+    'Cari di Pengaturan sampai ke tiap pilihan, lengkap dengan letaknya, lalu pilihannya disorot',
+    'Pesan suara di Fadz AI tampil sebagai gelombang suara yang bisa diputar ulang, lengkap dengan teksnya',
+    'Video layar penuh: tombol Landscape berubah jadi Potret setelah ditekan, dan kini berputar di semua HP; tombol layar penuh berubah jadi tombol keluar',
+    "Kata Mutiara: ditambah lebih dari seratus mahfuzhat (Arab, latin, dan arti) per tema, dan bisa dibagikan sebagai kartu bergambar seperti ayat Al-Qur'an",
+    'Pindah pilihan di kalkulator zakat, Kata Mutiara, dan tab: judul diam, hanya isinya bergeser, tidak saling menimpa',
+    'Kalkulator waris: berganti Tidak ada, Suami, atau Istri kini bergeser halus, tidak menghentak',
+    'Foto profil yang dipasang mulai versi ini tersimpan tajam; Kebijakan Privasi ikut diperbarui',
+    'Semua tombol bergerak lembut saat ditekan',
+  ],
   '3.5.6': ["Perbaikan tulisan Arab di Mahallul Qiyam: warfa' (Amaliyah dan Maulid Adl-Dliya'ul Lami')"],
   '3.5.5': ['Mahallul Qiyam di Amaliyah: hiasan pemisah ditambah sebelum Wakfina kullal-balaya'],
   '3.5.4': ["Mahallul Qiyam di Amaliyah: Marhaban ya Nura 'Aini kini dibaca sekali, sebelum Wa bikar-Rahmana nas'al"],

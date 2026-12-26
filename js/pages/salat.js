@@ -461,7 +461,7 @@ ${k == 5 ? '' : `<div class="jnsw"${md == 'adzan' ? '' : ' hidden'}><small class
       henti();
       e.querySelectorAll('[data-v]').forEach((y) => y.classList.toggle('on', y === b));
       const w = e.querySelector('.jnsw');
-      if (w) w.hidden = v != 'adzan';
+      if (w && w.hidden != (v != 'adzan')) tinggiHalus(w, () => (w.hidden = v != 'adzan'));
       ulang();
       toast(`${WSN(k)}: ${AZMODE[v][0].toLowerCase() == 'mati' ? 'pengingat dimatikan' : AZMODE[v][1].toLowerCase()}`);
       if (v != 'mati' && !window.ANDROID && 'Notification' in window && Notification.permission != 'granted')

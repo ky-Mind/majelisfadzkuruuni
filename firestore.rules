@@ -111,6 +111,15 @@ service cloud.firestore {
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['peringatan', 'dihapus'])
           && isiProfilSah())
         || (bisa('profil') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto', 'peringatan', 'dihapus']));
+      // Versi tajam foto yang sama, dimuat admin hanya saat fotonya dibuka
+      match /besar/{dok} {
+        allow get: if bisa('profil') || pemilikProfil();
+        allow create, update: if dok == 'foto' && pemilikProfil()
+          && request.resource.data.keys().hasOnly(['foto', 'kunci'])
+          && request.resource.data.foto is string && request.resource.data.foto.size() <= 900000
+          && request.resource.data.kunci is string && request.resource.data.kunci.size() <= 80;
+        allow delete: if bisa('profil') || pemilikProfil();
+      }
     }
 
     // Kelas online: jadwal & status dibaca semua orang, hanya admin yang membuat / memulai / mengakhiri / menghapus

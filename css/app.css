@@ -460,6 +460,11 @@ label {
 .chips::-webkit-scrollbar {
   display: none;
 }
+.chips.ditarik,
+.chips.ditarik .chip2 {
+  cursor: grabbing;
+  user-select: none;
+}
 .chip2 {
   flex: none;
   padding: 8px 14px;
@@ -6686,9 +6691,6 @@ html.tciut::view-transition-old(root) {
   font-size: 13px;
   line-height: 1.35;
 }
-.setkosong {
-  margin: 16px;
-}
 @media (max-width: 899px) {
   .phal > .setcari {
     margin-left: 16px;
@@ -6777,6 +6779,9 @@ html.tciut::view-transition-old(root) {
   mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent);
 }
 .zkc .chip2 {
+  white-space: nowrap;
+  font-family: inherit;
+  cursor: pointer;
   padding: 9px 15px;
   border: 0;
   background: var(--fill);
@@ -12054,4 +12059,411 @@ button.srw {
   width: max-content;
   margin: 6px auto 0;
   text-decoration: none;
+}
+
+/* ===== Gaya tombol pilihan admin (dashboard › Tampilan › Tombol, dipasang tataTombol) ===== */
+html[data-tb-bentuk='siku'] :is(.btn, .sb, .pnav a, .chip2) {
+  border-radius: 3px !important;
+}
+html[data-tb-bentuk='bulat'] :is(.btn, .sb, .pnav a, .chip2) {
+  border-radius: 16px !important;
+}
+html[data-tb-bentuk='pil'] :is(.btn, .sb, .pnav a, .chip2) {
+  border-radius: 999px !important;
+}
+html[data-tb-ukuran='kecil'] :is(.btn, .sb) {
+  zoom: 0.9;
+}
+html[data-tb-ukuran='besar'] :is(.btn, .sb) {
+  zoom: 1.12;
+}
+html[data-tb-ukuran='jumbo'] :is(.btn, .sb) {
+  zoom: 1.24;
+}
+html[data-tb-gaya='lembut'] :is(.btn:not(.s), .sb.pri, .pnav [data-nx]) {
+  background: color-mix(in srgb, var(--g) 15%, transparent);
+  color: var(--g);
+}
+html[data-tb-gaya='garis'] :is(.btn:not(.s), .sb.pri, .pnav [data-nx]) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--g);
+  color: var(--g);
+}
+
+/* ===== Ruang chat Fadz AI & Kelas online: gaya mulus ala Telegram (gerakannya di js/pages/ai.js) ===== */
+.aic {
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 84' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M12 12h18v18H12zM21 8.3 33.7 21 21 33.7 8.3 21zM54 54h18v18H54zM63 50.3 75.7 63 63 75.7 50.3 63z'/%3E%3Ccircle cx='63' cy='21' r='4'/%3E%3Ccircle cx='21' cy='63' r='4'/%3E%3C/svg%3E");
+  position: relative;
+  isolation: isolate;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 14px 14px 16px;
+  background: color-mix(in srgb, var(--g) 7%, var(--bg));
+}
+@media (min-width: 600px) {
+  .aic {
+    margin: 0 -24px;
+    padding-inline: 24px;
+  }
+}
+/* Motif bintang delapan yang samar */
+.aic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--g);
+  opacity: 0.075;
+  -webkit-mask: var(--motif) 0 0/84px 84px;
+  mask: var(--motif) 0 0/84px 84px;
+}
+.aim > div:not(.aied) {
+  position: relative;
+  padding: 8px 12px 7px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  transform-origin: 0 100%;
+  cursor: pointer;
+}
+.aim.u > div:not(.aied) {
+  transform-origin: 100% 100%;
+  border-bottom-right-radius: 4px;
+}
+.aim.a > div {
+  background: var(--card);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.1);
+}
+[data-theme='dark'] .aim.a > div {
+  background: var(--fill);
+  box-shadow: none;
+}
+.aim.a .aih .chip2 {
+  background: color-mix(in srgb, var(--g) 10%, transparent);
+  border-color: transparent;
+  color: var(--g);
+}
+/* Ekor gelembung */
+.aim > div:not(.aied)::after,
+.kcm::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -6px;
+  width: 7px;
+  height: 13px;
+  background: inherit;
+  clip-path: path('M7 0C7 7 5 11 0 13L7 13Z');
+}
+.aim.u > div:not(.aied)::after,
+.kcm.saya::after {
+  left: auto;
+  right: -6px;
+  clip-path: path('M0 0C0 7 2 11 7 13L0 13Z');
+}
+.aijam {
+  display: inline-flex;
+  float: right;
+  align-items: center;
+  gap: 3px;
+  margin: 7px -2px -2px 10px;
+  font-size: 11px;
+  line-height: 1.3;
+  opacity: 0.68;
+}
+.aijam svg {
+  width: 16px;
+  height: 11px;
+}
+/* Tombol di bawah gelembung hanya di dua pesan terakhir (atau yang sedang dibacakan); pesan lama: ketuk gelembungnya */
+.aim:nth-last-child(n + 3) .aiak:not(:has([data-aijeda])) {
+  display: none;
+}
+/* Menu pesan */
+.aimnb {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.18);
+}
+.aimn {
+  position: absolute;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.26);
+}
+[data-theme='dark'] .aimn {
+  background: var(--fill);
+}
+.aimn button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: 0;
+  color: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.aimn .ic {
+  color: var(--mut);
+}
+/* Pesan kelas */
+.kcm {
+  position: relative;
+  border-radius: 16px;
+  border-bottom-left-radius: 4px;
+  transform-origin: 0 100%;
+}
+.kcm.saya {
+  border-radius: 16px;
+  border-bottom-right-radius: 4px;
+  transform-origin: 100% 100%;
+}
+.kcl {
+  padding-inline: 14px;
+}
+.kcm.lanj {
+  margin-top: -3px;
+}
+.kcm.lanj b,
+.kcm.sbl::after {
+  display: none;
+}
+
+/* ===== Layar pencarian (js/pages/cari.js): Beranda & Pengaturan ===== */
+/* :has: halaman berikutnya (tanpa .cr-tetap) tidak ikut tersembunyi */
+#view.mcari:has(> .cr-tetap) > :not(.cr-tetap),
+#view.mcari section.cr-tetap > :not(.srch):not(#sl) {
+  display: none !important;
+}
+#view.mcari :is(.srch, .setcari) {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  margin-top: 8px;
+}
+:is(.srch, .setcari) input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+.cr-x {
+  flex: none;
+  padding: 8px 0 8px 10px;
+  border: 0;
+  background: 0;
+  color: var(--g);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cr-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--g);
+}
+.cr-h small {
+  color: var(--mut);
+  font-weight: 400;
+}
+.cr-h button {
+  margin-left: auto;
+  padding: 6px 0;
+  border: 0;
+  background: 0;
+  color: var(--mut);
+  font-size: 14px;
+  cursor: pointer;
+}
+.cr-c {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cr-c .chip2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cr-r {
+  min-height: 56px;
+}
+.cr-r .si {
+  background: transparent;
+  color: var(--mut);
+}
+.cr-r .t {
+  min-width: 0;
+}
+.cr-r .t small,
+.cr-p {
+  display: block;
+}
+.cr-p {
+  margin: 2px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.cr-ar {
+  font-family: var(--ar);
+  font-size: 20px;
+  line-height: 1.9;
+  text-align: right;
+}
+.cr-r mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--g) 18%, transparent);
+  color: inherit;
+}
+.cr-l {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: 0;
+  color: var(--g);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cr-k {
+  margin: 14px 0;
+}
+@media (max-width: 899px) {
+  .phal > #setl {
+    margin-inline: 16px;
+  }
+  .phal > #setl .list > .row {
+    padding-inline: 0;
+  }
+}
+
+/* Pemutar video: .vpr membungkus gambar + kendali. Diputar 90° bila layar HP tidak bisa diputar (js/core/pemutar-video.js) */
+.vpr {
+  display: contents;
+}
+.vp.vpputar:fullscreen .vpr,
+.vp.vpputar:-webkit-full-screen .vpr {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.vp.vpputar .vpk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+}
+.vp.vpputar .vpw {
+  flex: 1;
+  min-width: 0;
+}
+.vp.vpputar .vpb {
+  flex: none;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+.vp.vpputar .vpsp {
+  display: none;
+}
+/* Pesan suara di Fadz AI */
+.aivn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+  margin: 2px 0 6px;
+}
+.aivnb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--on);
+  color: var(--g);
+  cursor: pointer;
+}
+.aivnb:disabled {
+  opacity: 0.55;
+}
+.aivng {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+}
+.aivng i {
+  flex: 1;
+  min-height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.4;
+  transition: opacity 0.16s;
+}
+.aivng i.on {
+  opacity: 1;
+}
+.aivn small {
+  flex: none;
+  min-width: 30px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.aik.rek {
+  isolation: isolate;
+  position: relative;
+}
+.aik.rek::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--g);
+  opacity: 0.22;
+  transform: scale(calc(1.15 + var(--lv, 0) * 0.9));
+  transition: transform 0.12s ease-out;
+}
+
+/* Kata Mutiara */
+.mtk {
+  margin-bottom: 10px;
+}
+.mtk p {
+  margin: 0 0 8px;
+}
+.mtk .mta {
+  font-family: var(--ar);
+  font-size: 26px;
+  line-height: 1.9;
+}
+.mtk .mtlt {
+  color: var(--mut);
+  font-style: italic;
+}
+.mtb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mtb small {
+  color: var(--mut);
 }

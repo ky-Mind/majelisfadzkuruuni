@@ -1,124 +1,4 @@
 /* js/pages/beranda.js - Beranda */
-/* Pencarian Beranda: dibangun dari isi yang benar-benar ada di aplikasi (surah, wirid & doa beserta tiap bacaannya, maulid, kitab,
-   Asmaul Husna, dan fitur), jadi setiap hasil langsung membuka halamannya. Yang memang belum ada isinya ditandai "Segera hadir". */
-let CARIX = null;
-const cariNorm = (t) =>
-  String(t)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-const cariIndeks = () => {
-  if (CARIX) return CARIX;
-  const L = [],
-    tb = (n, h, j, kw, kh) => L.push([n, h, j, cariNorm(n + ' ' + (kw || '')), kh]);
-  NAMA.forEach((n, i) => tb(n + ' · ' + ARTI[i], '#/quran/' + (i + 1), 'Surah'));
-  [
-    ['w', WN, WD, 'Wirid'],
-    ['d', MENU.doa, DD, 'Doa'],
-  ].forEach(([t, N, D, j]) =>
-    N.forEach((n, i) => {
-      const isi = D[i] || [];
-      const as = t == 'w' && i == 2;
-      tb(n, as ? '#/asma' : isi.length ? `#/baca/${t}/${i}` : null, j);
-      isi.forEach((x, k) => x && x[0] && tb(x[0], `#/bacaan/${t}/${i}/${k}`, j + ' · ' + n));
-    })
-  );
-  MAULID_DAFTAR.forEach((m) =>
-    tb(
-      m.judul,
-      m.rute || (m.berkas ? '#/maulid/' + m.id : null),
-      m.majelis == 'sholawat' ? 'Sholawat · Majelis Fadzkuruuni' : 'Maulid'
-    )
-  );
-  KITAB_DAFTAR.forEach((k) =>
-    tb(
-      k.judul,
-      k.teks ? '#/maulid/' + k.teks : k.berkas ? '#/kitab/' + k.id : null,
-      k.di
-        ? (k.di == 'wirid' ? 'Wirid' : 'Maulid') + ' · Majelis Fadzkuruuni'
-        : k.kelompok == 'pondok'
-          ? 'Kitab · Karya Pondok Fadzkuruuni'
-          : 'Kitab'
-    )
-  );
-  ASMA.forEach((a) => tb(a[1] + ' · ' + a[2], '#/asma/' + a[0], 'Asmaul Husna'));
-  /* Isi kitab: bab/fasal dari daftar isi (data/kitab-indeks.js), mis. "puasa" → Fathul Qarib, Kitab Puasa, hal. 120 */
-  if (typeof KITAB_INDEKS != 'undefined')
-    Object.entries(KITAB_INDEKS).forEach(([id, E]) => {
-      const k = KITAB_DAFTAR.find((x) => x.id == id);
-      if (!k) return;
-      E.forEach((e) =>
-        tb(
-          e[1] + ' — ' + k.judul,
-          `#/kitab/${id}/${e[3]}`,
-          'Kitab' + (e[0] ? ' · ' + e[0] : '') + ' · hal. ' + e[4],
-          e[2] + ' ' + e[0],
-          `${id}|${e[3]}|${e[4]}`
-        )
-      );
-    });
-  Object.entries(TPOOL).forEach(([r, v]) => tb(tNama(r, v[1]), '#/' + r, 'Fitur'));
-  /* Pengaturan: tiap kelompok, lalu tiap pengaturan di dalamnya (judul bagian & label sakelar), mis. "tema" →
-     Tampilan & Bacaan */
-  if (typeof SETGROUPS != 'undefined')
-    SETGROUPS.forEach((g) => {
-      const h = g[0][0] == '#' ? g[0] : '#/pengaturan/' + g[0];
-      tb(g[2], h, 'Pengaturan', g[3]);
-      if (g[0][0] == '#' || !SETPAGES[g[0]]) return;
-      try {
-        const t = document.createElement('div');
-        t.innerHTML = SETPAGES[g[0]]().html;
-        const lihat = new Set();
-        /* Subhalaman pengaturan (mis. Tampilan › Tema & warna): langsung ke subhalamannya */
-        $$('a.row[href^="#/pengaturan/"]', t).forEach((r) => {
-          const b = r.querySelector('.t'),
-            x = b && b.firstChild ? b.firstChild.textContent.trim() : '';
-          if (x && !lihat.has(x)) {
-            lihat.add(x);
-            tb(x, r.getAttribute('href'), 'Pengaturan · ' + g[2], b.textContent);
-          }
-        });
-        $$('h2,h3,.tg>span,.ftpr>span,label>span:first-child,.row .t>b,span.t', t).forEach((e) => {
-          const x = (e.firstChild && e.firstChild.nodeType == 3 ? e.firstChild.textContent : e.textContent).trim();
-          if (x && x.length < 60 && !lihat.has(x)) {
-            lihat.add(x);
-            tb(x, h, 'Pengaturan · ' + g[2]);
-          }
-        });
-      } catch (e) {}
-    });
-  /* Profil (Akun & Profil gaya Instagram) */
-  tb('Foto profil', '#/pengaturan/akun', 'Pengaturan · Akun & Profil', 'edit foto avatar gambar profil');
-  tb('Nama panggilan', '#/pengaturan/akun/nama', 'Pengaturan · Akun & Profil', 'nama profil');
-  tb('Jenis kelamin', '#/pengaturan/akun/jk', 'Pengaturan · Akun & Profil', 'laki laki perempuan gender');
-  /* Hadis pilihan (judul ringkas + awal terjemahan) dan kata mutiara */
-  if (typeof HADIS_KITAB != 'undefined')
-    HADIS_KITAB.forEach((k) =>
-      k.h.forEach((x) =>
-        tb(
-          (x[4] || 'Hadis no. ' + x[0]) + ' · ' + k.nama,
-          `#/hadits/${k.id}/${x[0]}`,
-          'Hadis · ' + k.nama + ' no. ' + x[0],
-          String(x[3] || '').slice(0, 160)
-        )
-      )
-    );
-  if (typeof QUOTES != 'undefined') QUOTES.forEach((q) => q && q[1] && tb(q[1], '#/mutiara', 'Kata mutiara'));
-  /* Menu zakat & sedekah, dan video tutorial */
-  if (MENU.zakat) MENU.zakat.forEach((m) => m && m[1] && tb(m[1], '#/sedekah/' + m[0], 'Zakat & sedekah'));
-  if (typeof TUTOR != 'undefined') TUTOR.forEach((v) => tb(v.judul, '#/tutorial/' + v.id, 'Video tutorial', v.ket));
-  return (CARIX = L);
-};
-const cariHasil = (q) => {
-  const w = cariNorm(q).split(' ').filter(Boolean);
-  if (!w.length) return [];
-  return cariIndeks()
-    .filter((x) => w.every((k) => x[3].includes(k)))
-    .sort((a, b) => b[3].startsWith(w[0]) - a[3].startsWith(w[0]) || !!b[1] - !!a[1])
-    .slice(0, 12);
-};
 const SK =
   '<svg class="sk" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M0 40V30h28v-8l3-6 3 6v8h22c0-12 12-18 22-18s22 6 22 18h26v-6h10v-10l4-6 4 6v10h10v6h22v16z" fill="rgba(255,255,255,.12)"/></svg>';
 /* Bagian Beranda (urutan & tampil/sembunyi diatur admin lewat TATA.beranda, js/core/tata.js) */
@@ -142,7 +22,7 @@ const BAG = {
       .map((s) => `<a href="#/${s[0]}" data-ta="pin:${s[0]}"><b>${ic(s[1], 26)}</b>${esc(s[2])}</a>`)
       .join('')}</div>`,
   cari: () =>
-    `<div class="srch">${ic('search', 18)}<input id="sr" type="search" placeholder="Cari doa, wirid, surah"></div><div id="sl"></div>`,
+    `<div class="srch">${ic('search', 18)}<input id="sr" type="search" placeholder="Cari apa saja: Arab, latin, Indonesia" autocomplete="off" enterkeyhint="search" aria-label="Cari seluruh isi aplikasi"></div><div id="sl"></div>`,
   /* Kartu geser Beranda: bacaan khas Majelis Fadzkuruuni (kitab karya pondok, wirid & qasidah yang dibaca di majelis) */
   promo: () =>
     `<div class="carw"><button type="button" class="carb" data-carb="-1" aria-label="Kartu sebelumnya" hidden>${ic('back', 20)}</button><button type="button" class="carb kn" data-carb="1" aria-label="Kartu berikutnya">${ic('next', 20)}</button><div class="car"><a class="sl" href="#/maulid/amaliyah"><span class="sl-i">${ic('users', 20)}</span><b>Amaliyah Majelis Fadzkuruuni</b><span>Bacaan majelis lengkap, dari awal sampai doa</span></a><a class="sl s2" href="#/kitab/ratib-alhaddad"><span class="sl-i">${ic('beads', 20)}</span><b>Ratib Al-Haddad</b><span>Wirid harian Majelis Fadzkuruuni</span></a><a class="sl s2" href="#/kitab/aqidatul-awam-fadzkuruuni"><span class="sl-i">${ic('book', 20)}</span><b>Aqidatul Awam</b><span>Matan akidah 50, disyarah Khadim Majelis Fadzkuruuni</span></a><a class="sl s3" href="#/maulid/ma-fil-wujud/0"><span class="sl-i">${ic('heart', 20)}</span><b>Qasidah Ma fil Wujud</b><span>Munajat Imam Al-Haddad, dengan terjemah</span></a><a class="sl s3" href="#/kitab/alhawi"><span class="sl-i">${ic('lib', 20)}</span><b>Al-Hawi</b><span>Sharaf &amp; nahwu, karya Abuya Mahbubillah, pimpinan Ponpes Fadzkuruuni</span></a></div></div>`,
@@ -170,21 +50,13 @@ P[''] = () => ({
   html: berandaHtml(),
   init() {
     qrot();
-    if ($('#sr'))
-      $('#sr').oninput = (e) => {
-        const q = e.target.value.trim(),
-          H = cariHasil(q);
-        $('#sl').innerHTML = q
-          ? H.length
-            ? list(H, (x) =>
-                x[1]
-                  ? `<a class="row" href="${x[1]}"${x[4] ? ` data-kh="${x[4]}"` : ''}><span class="t">${esc(x[0])}<br><small>${esc(x[2])}</small></span>${ic('next', 18)}</a>`
-                  : `<div class="row" data-soon><span class="t">${esc(x[0])}<br><small>${esc(x[2])} · Segera hadir</small></span></div>`
-              )
-            : `<p class="mut" style="margin:8px 4px">Tidak ada hasil untuk "${esc(q)}".</p>`
-          : '';
-        $$('[data-soon]').forEach((e) => (e.onclick = () => toast('Konten ini segera hadir')));
-      };
+    cariPasang({
+      id: 'semua',
+      kolom: '#sr',
+      tempat: '#sl',
+      contoh: ['ayat kursi', 'الرحمن', 'thala‘al badru', 'doa sebelum makan', 'puasa', 'arah kiblat'],
+      kosong: 'Tidak ada hasil untuk',
+    });
     const tick = () => {
       if (!$('#pt')) return clearInterval(P.tk);
       const now = new Date(),
