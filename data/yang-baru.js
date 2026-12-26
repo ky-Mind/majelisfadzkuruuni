@@ -2,6 +2,7 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.5.6': ["Perbaikan tulisan Arab di Mahallul Qiyam: warfa' (Amaliyah dan Maulid Adl-Dliya'ul Lami')"],
   '3.5.5': ['Mahallul Qiyam di Amaliyah: hiasan pemisah ditambah sebelum Wakfina kullal-balaya'],
   '3.5.4': ["Mahallul Qiyam di Amaliyah: Marhaban ya Nura 'Aini kini dibaca sekali, sebelum Wa bikar-Rahmana nas'al"],
   '3.5.3': [
