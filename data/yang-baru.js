@@ -2,8 +2,9 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.5.4': ["Mahallul Qiyam di Amaliyah: Marhaban ya Nura 'Aini kini dibaca sekali, sebelum Wa bikar-Rahmana nas'al"],
   '3.5.3': [
-    "Mahallul Qiyam di Amaliyah: ditambah Thala'al Badru, dan Marhaban ya Nura 'Aini dibaca lagi sebelum Wa bikar-Rahmana nas'al",
+    "Mahallul Qiyam di Amaliyah: ditambah Thala'al Badru, dan Marhaban ya Nura 'Aini dibaca sebelum Wa bikar-Rahmana nas'al",
     'Sholawat baru In Qila Zurtum: ada di daftar Sholawat Fadzkuruuni dan setelah Doa di Amaliyah',
     'Hiasan pemisah saat nada berubah di Mahallul Qiyam, di mode Kartu dan Mushaf',
     "Perbaikan tulisan Arab di Amaliyah dan Maulid Adl-Dliya'ul Lami'",
