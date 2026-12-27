@@ -312,8 +312,8 @@ const AI_PANDUAN = [
   ],
   [
     'Tentang pondok',
-    'tentang pondok pesantren fadzkuruuni majelis lokasi alamat sukabumi pimpinan abuya mahbubillah',
-    "Halaman Tentang berisi profil Pondok Pesantren Tahfidz Qur'an Fadzkuruuni (Majelis Fadzkuruuni) pimpinan Abuya Mahbubillah, di Sukabumi, Jawa Barat, beserta lokasi dan media sosialnya.",
+    'tentang sumber lisensi hak cipta izin pondok pesantren fadzkuruuni majelis lokasi alamat sukabumi pimpinan abuya mahbubillah',
+    "Halaman Tentang berisi profil Pondok Pesantren Tahfidz Qur'an Fadzkuruuni (Majelis Fadzkuruuni) pimpinan Abuya Mahbubillah, di Sukabumi, Jawa Barat, beserta lokasi dan media sosialnya, juga sumber dan lisensi isi aplikasi (Al-Qur'an, hadits, wirid, kitab, suara adzan, dan kode aplikasi berlisensi MIT).",
     '#/tentang',
   ],
   [

@@ -2,6 +2,7 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.6.3': ['Halaman Tentang: sumber dan lisensi isi aplikasi kini lengkap dan sesuai keadaan sebenarnya'],
   '3.6.2': ['Ikon aplikasi di komputer kini bersudut melengkung dengan warna gradasi', 'Nomor WhatsApp yang belum sampai ke server dikirim ulang otomatis'],
   '3.6.1': ['Nomor WhatsApp bisa ditambahkan di Pengaturan › Akun & Profil (tidak wajib), lalu ikuti saluran WhatsApp Majelis Fadzkuruuni'],
   '3.6.0': [
