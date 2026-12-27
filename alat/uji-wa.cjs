@@ -28,7 +28,7 @@ const A = `http://fz.test:${process.argv[2] || 8766}/`,
     if (u.includes(':commit') && q.method() == 'POST') {
       const w = JSON.parse(q.postData()).writes[0];
       if (w.update?.name.includes('/pengguna/')) {
-        K.push(w.update.fields);
+        K.push(Object.assign({ _hari: w.updateTransforms.some((x) => x.fieldPath == 'hari') }, w.update.fields));
         if (lama && 'wa' in w.update.fields)
           return q.respond({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' });
       }
@@ -84,7 +84,22 @@ const A = `http://fz.test:${process.argv[2] || 8766}/`,
   await p.evaluate(() => penggunaUlang());
   await T(1300);
   cek('aturan server lama: dikirim ulang tanpa nomor', K.length == 2 && !('wa' in K[1]) && 'jk' in K[1], K.length);
+  cek('profil diubah di hari yang sama: hari aktif tidak bertambah', K.every((k) => !k._hari));
+  /* Nomor pernah ditolak server: dikirim lagi saat aplikasi dibuka, begitu aturan baru terbit */
+  await p.evaluate(() => (localStorage.removeItem('fzWaKirim'), penggunaCatat()));
+  await T(700);
+  cek('masih ditolak: belum dianggap terkirim', await p.evaluate(() => !localStorage.fzWaKirim));
   lama = 0;
+  K.length = 0;
+  await p.evaluate(() => penggunaCatat());
+  await T(700);
+  cek('aturan baru terbit: nomor menyusul', K.length == 1 && K[0].wa?.stringValue == '6281234567890' && !K[0]._hari, K.length);
+  await p.evaluate(() => penggunaCatat());
+  await T(700);
+  cek('sesudah diterima: tidak dikirim lagi', K.length == 1, K.length);
+  await p.evaluate(() => (localStorage.removeItem('fzpengguna'), penggunaCatat()));
+  await T(700);
+  cek('hari baru: hari aktif bertambah', K.length == 2 && K[1]._hari);
   await buka();
   K.length = 0;
   await p.evaluate(() => document.querySelector('[data-whapus]').click());

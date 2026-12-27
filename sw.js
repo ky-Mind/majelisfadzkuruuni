@@ -1,4 +1,4 @@
-const V = 'fz-v317',
+const V = 'fz-v318',
   A = [
     './',
     'index.html',
@@ -33,6 +33,8 @@ const V = 'fz-v317',
     'img/icon-192.png',
     'img/icon-512.png',
     'img/icon-maskable.png',
+    'img/ikon-192.png',
+    'img/ikon-512.png',
     'img/favicon-48.png',
     'img/favicon-192.png',
     'img/apple-touch-icon.png',
@@ -419,7 +421,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification(d.judul || 'Fadzkuruuni', {
       body: d.isi || '',
-      icon: 'img/icon-192.png',
+      icon: 'img/ikon-192.png',
       badge: 'img/badge-96.png',
       tag: d.tag || 'kelas',
       renotify: true,
