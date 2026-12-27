@@ -808,6 +808,11 @@ async function penggunaCatat() {
       /* Jenis kelamin dari Pengaturan › Akun & Profil: l / p / '' (tidak memberi tahu) */
       jk: str(['l', 'p'].includes(S.jk) ? S.jk : ''),
     };
+  /* Nomor WhatsApp (opsional). Dikosongkan juga di server bila pernah terkirim lalu dihapus */
+  let waAda = S.wa || '';
+  try {
+    if (waAda || localStorage.fzWaKirim) F.wa = str(waAda);
+  } catch (e) {}
   const kirim = (F) =>
     fetch(FSURL.replace(/\/documents$/, '/documents:commit') + '?key=' + FBCFG.apiKey, {
       method: 'POST',
@@ -831,15 +836,19 @@ async function penggunaCatat() {
     });
   try {
     let r = await kirim(F);
-    /* Aturan Firestore lama (belum mengenal "jk"): kirim ulang tanpa jenis kelamin */
-    if (r.status == 403) {
-      delete F.jk;
-      r = await kirim(F);
+    /* Aturan Firestore lama (belum mengenal "wa", lalu "jk"): kirim ulang tanpa kolom itu */
+    for (const k of ['wa', 'jk'])
+      if (r.status == 403 && k in F) {
+        delete F[k];
+        r = await kirim(F);
+      }
+    if (r.ok) {
+      localStorage.fzpengguna = hari + id;
+      if (F.wa) waAda ? (localStorage.fzWaKirim = 1) : localStorage.removeItem('fzWaKirim');
     }
-    if (r.ok) localStorage.fzpengguna = hari + id;
   } catch (e) {}
 }
-/* Jenis kelamin diubah: catatan pengguna diperbarui hari itu juga */
+/* Jenis kelamin atau nomor WhatsApp diubah: catatan pengguna diperbarui hari itu juga */
 function penggunaUlang() {
   try {
     localStorage.removeItem('fzpengguna');

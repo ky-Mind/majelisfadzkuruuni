@@ -80,8 +80,9 @@ service cloud.firestore {
     match /pengguna/{id} {
       allow read: if bisa('statistik');
       allow delete: if bisa('statistik') || (request.auth != null && request.auth.uid == id);
-      allow create, update: if request.resource.data.keys().hasOnly(['nama', 'email', 'tamu', 'perangkat', 'jenis', 'versi', 'terakhir', 'hari', 'jk'])
+      allow create, update: if request.resource.data.keys().hasOnly(['nama', 'email', 'tamu', 'perangkat', 'jenis', 'versi', 'terakhir', 'hari', 'jk', 'wa'])
         && request.resource.data.get('jk', '') in ['', 'l', 'p']
+        && request.resource.data.get('wa', '').matches('^([1-9][0-9]{7,14})?$')
         && request.resource.data.nama is string && request.resource.data.nama.size() <= 60
         && request.resource.data.perangkat is string && request.resource.data.perangkat.size() <= 60
         && request.resource.data.jenis is string && request.resource.data.jenis.size() <= 30
