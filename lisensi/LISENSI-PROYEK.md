@@ -1,18 +1,14 @@
 # LISENSI PROYEK FADZKURUUNI
 
-Status: BELUM DITETAPKAN
-
-Dokumen ini sengaja tidak menetapkan lisensi open-source tertentu untuk kode proyek
-tanpa keputusan eksplisit dari pemilik proyek.
+Status: MIT untuk kode aplikasi (ditetapkan pemilik proyek, 15 Desember 2026). Isi bacaan tidak termasuk.
 
 ## 1. Kode aplikasi
 
 Folder `fadzkuruuni/` berisi kode aplikasi yang diberikan dalam paket proyek ini.
-Hak penggunaan, pengubahan, dan pendistribusian kode mengikuti hak pemilik proyek,
-kecuali jika pemilik proyek kemudian menetapkan lisensi yang berbeda.
+Kode dirilis di bawah lisensi MIT; teks lengkapnya ada di berkas `LICENSE` di folder utama.
 
-Jangan menambahkan label MIT, Apache-2.0, GPL, atau lisensi open-source lain ke proyek
-ini sebagai fakta tanpa persetujuan pemilik proyek.
+Lisensi MIT hanya berlaku untuk kode. Teks keagamaan, gambar, dan rekaman mengikuti hak
+masing-masing (lihat bagian 2 dan `SUMBER-DAN-ATRIBUSI.md`).
 
 ## 2. Konten keagamaan
 
