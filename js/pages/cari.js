@@ -100,6 +100,7 @@ function cariSetelan(tam) {
     ['Foto profil', '', 'edit foto avatar gambar'],
     ['Nama panggilan', '/nama', 'nama profil'],
     ['Jenis kelamin', '/jk', 'laki laki perempuan gender'],
+    ['Nomor WhatsApp', '/wa', 'nomor wa telepon hp saluran komunitas channel whatsapp'],
   ].forEach(([j, r, kw]) => tam(j, '#/pengaturan/akun' + r, 'Pengaturan', { s: 'Akun & Profil', kw, ikon: 'user' }));
 }
 function cariIndeks() {

@@ -2,6 +2,7 @@
    Tambahkan entri baru di atas setiap kali VER dinaikkan untuk perubahan yang terasa oleh pengguna. Sejak 2.9.85 isinya
    dijelaskan per poin (bukan sekadar "Update"); perubahan yang hanya di dashboard admin tidak dicantumkan. */
 const YANG_BARU = {
+  '3.6.1': ['Nomor WhatsApp bisa ditambahkan di Pengaturan › Akun & Profil (tidak wajib), lalu ikuti saluran WhatsApp Majelis Fadzkuruuni'],
   '3.6.0': [
     'Fadz AI kini langsung tahu isi terbaru aplikasi: versi, pembaruan, semua menu, kitab, dan setiap bait maulid & sholawat',
     'Ruang chat Fadz AI dan pesan Kelas online lebih mulus: gelembung bergerak halus, ada jam pesan, ketuk pesan untuk Salin, Edit, atau Dengarkan',

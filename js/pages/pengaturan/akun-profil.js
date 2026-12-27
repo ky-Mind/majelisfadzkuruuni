@@ -275,10 +275,21 @@ const JK = [
   ['', 'Memilih untuk tidak memberi tahu'],
 ];
 const jkNama = () => (JK.find((j) => j[0] == (S.jk || '')) || JK[2])[1];
+/* Nomor WhatsApp (opsional): disimpan sebagai angka berkode negara tanpa "+" (bentuk wa.me), mis. 6281234567890 */
+const SALURAN = 'https://whatsapp.com/channel/0029VbElrrAHbFV8PCHboP0x';
+const waRapi = (v) => {
+  let n = String(v || '').replace(/\D/g, '');
+  if (n.startsWith('00')) n = n.slice(2);
+  else if (/^[08]/.test(n)) n = '62' + n.replace(/^0/, '');
+  n = n.replace(/^620/, '62');
+  return (n.startsWith('62') ? /^628\d{7,11}$/ : /^[1-9]\d{7,14}$/).test(n) ? n : '';
+};
+const waTampil = (n) =>
+  n.startsWith('62') ? '+62 ' + n.slice(2, 5) + '-' + n.slice(5, 9) + (n.length > 9 ? '-' + n.slice(9) : '') : '+' + n;
 /* Kepala profil seperti Instagram: foto di tengah + "Edit foto", lalu kotak isian yang dibuka di halamannya sendiri */
 const PROFIL = () =>
   `<div class="pfh"><button type="button" class="pff" data-fmenu aria-label="Edit foto">${avatarHtml(92)}</button><button type="button" class="pfe" data-fmenu>Edit foto</button><input type="file" accept="image/*" id="fpi" hidden></div>
-<div class="pfk"><a class="pfb" href="#/pengaturan/akun/nama"><small>Nama</small><span>${S.nm ? esc(S.nm) : '<i class="mut">Belum diisi</i>'}</span></a><a class="pfb" href="#/pengaturan/akun/jk"><small>Jenis kelamin</small><span>${esc(jkNama())}</span>${ic('next', 18)}</a></div>`;
+<div class="pfk"><a class="pfb" href="#/pengaturan/akun/nama"><small>Nama</small><span>${S.nm ? esc(S.nm) : '<i class="mut">Belum diisi</i>'}</span></a><a class="pfb" href="#/pengaturan/akun/jk"><small>Jenis kelamin</small><span>${esc(jkNama())}</span>${ic('next', 18)}</a><a class="pfb" href="#/pengaturan/akun/wa"><small>Nomor WhatsApp</small><span>${S.wa ? esc(waTampil(S.wa)) : '<i class="mut">Belum diisi</i>'}</span>${ic('next', 18)}</a>${S.wa ? `<a class="pfb pfsl" href="${SALURAN}" target="_blank" rel="noopener"><small>Saluran WhatsApp Majelis Fadzkuruuni</small><span>Ikuti saluran</span>${ic('next', 18)}</a>` : ''}</div>`;
 /* Subhalaman Nama (Selesai di kanan atas, seperti Instagram) */
 const HAL_NAMA = () => ({
   html:
@@ -291,6 +302,47 @@ const HAL_NAMA = () => ({
       i.addEventListener('keydown', (e) => e.key == 'Enter' && $('[data-nsimpan]')?.click());
     }
   },
+});
+const HAL_WA = () => ({
+  html:
+    head('Nomor WhatsApp', '#/pengaturan/akun', '<button class="pfok" data-wsimpan type="button">Selesai</button>') +
+    `<div class="pfk"><label class="pfb pfin"><small>Nomor WhatsApp aktif</small><input id="wan" type="tel" inputmode="tel" maxlength="20" value="${S.wa ? esc(waTampil(S.wa)) : ''}" placeholder="0812 3456 7890" autocomplete="tel"></label></div><p class="mut pfkt">Tidak wajib. Admin Fadzkuruuni bisa melihat nomor ini dan menghubungimu lewat WhatsApp. Pengguna lain tidak bisa melihatnya.${S.stat === false ? ' Saat ini <b>Bantu kembangkan aplikasi</b> dimatikan, jadi nomor belum dikirim ke admin.' : ''}</p>${S.wa ? '<button class="btn s" data-whapus type="button" style="width:100%">Hapus nomor</button>' : ''}`,
+  init() {
+    const i = $('#wan');
+    if (i) {
+      S.wa || i.focus();
+      i.addEventListener('keydown', (e) => e.key == 'Enter' && $('[data-wsimpan]')?.click());
+    }
+  },
+});
+/* Ajakan mengikuti saluran, muncul setelah nomor tersimpan */
+function salur() {
+  const e = document.createElement('div');
+  e.className = 'back-d tgh';
+  e.innerHTML = `<div class="sheet" role="dialog" aria-label="Ikuti saluran WhatsApp"><b>Ikuti saluran WhatsApp</b><p class="mut" style="margin:6px 0 14px">Nomormu sudah tersimpan. Ikuti juga saluran Majelis Fadzkuruuni supaya kabar terbaru masuk ke WhatsApp-mu.</p><div class="act" style="align-items:stretch"><button class="btn s" data-x type="button" style="flex:1">Nanti</button><a class="btn" data-x href="${SALURAN}" target="_blank" rel="noopener" style="flex:1;text-decoration:none">Ikuti saluran</a></div></div>`;
+  document.body.append(e);
+  e.onclick = (x) => (x.target == e || x.target.closest('[data-x]')) && setTimeout(() => e.remove());
+}
+document.addEventListener('click', (x) => {
+  if (x.target.closest('[data-wsimpan]')) {
+    const v = ($('#wan')?.value || '').trim(),
+      n = waRapi(v),
+      lama = S.wa || '';
+    if (v && !n) return toast('Nomor belum benar. Contoh: 0812 3456 7890');
+    S.wa = n;
+    save();
+    n != lama && window.penggunaUlang && penggunaUlang();
+    keInduk('#/pengaturan/akun');
+    if (n && n != lama) setTimeout(() => location.hash == '#/pengaturan/akun' && salur(), 750);
+    else toast(n ? 'Nomor WhatsApp disimpan' : 'Nomor WhatsApp dikosongkan');
+  } else if (x.target.closest('[data-whapus]'))
+    konfirmasi('Hapus nomor WhatsApp?', 'Nomormu dihapus dari profil dan dari daftar yang dilihat admin.', 'Hapus', () => {
+      S.wa = '';
+      save();
+      window.penggunaUlang && penggunaUlang();
+      toast('Nomor WhatsApp dihapus');
+      keInduk('#/pengaturan/akun');
+    });
 });
 const HAL_JK = () => ({
   html:
@@ -327,7 +379,9 @@ SETPAGES.akun = (sub) =>
     ? HAL_NAMA()
     : sub == 'jk'
       ? HAL_JK()
-      : { html: head('Akun & Profil', '#/pengaturan') + PROFIL() + AKUN() + HAPUSAKUN() + PRIVASI_KAKI };
+      : sub == 'wa'
+        ? HAL_WA()
+        : { html: head('Akun & Profil', '#/pengaturan') + PROFIL() + AKUN() + HAPUSAKUN() + PRIVASI_KAKI };
 document.addEventListener('click', (x) => {
   if (!x.target.closest('[data-hapusakun]') || !FBU) return;
   konfirmasi(
@@ -355,6 +409,10 @@ document.addEventListener('click', (x) => {
         FBU = null;
         S.foto = null;
         S.nm = '';
+        S.wa = '';
+        try {
+          localStorage.removeItem('fzWaKirim');
+        } catch (e) {}
         S.ct = 0;
         try {
           localStorage.fz = JSON.stringify(S);

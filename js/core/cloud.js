@@ -73,6 +73,7 @@ const SYNC = [
   'dibuka',
   'foto',
   'jk',
+  'wa',
   /* Riwayat bacaan = tanda "terakhir dibaca" (js/pages/quran.js tbTandai) */
   'tbh',
   'tbaca',
