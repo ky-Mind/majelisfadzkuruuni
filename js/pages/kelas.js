@@ -3154,7 +3154,7 @@ function kNotif(judul, isi, id, jenis) {
     if (!(window.FadzAndroid && FadzAndroid.kelasSegarkan)) andPanggil('notifikasi', judul, isi);
   } else if (document.hidden && window.Notification && Notification.permission == 'granted')
     try {
-      const n = new Notification(judul, { body: isi, icon: 'img/icon-192.png', tag: 'kelas-' + id });
+      const n = new Notification(judul, { body: isi, icon: 'img/ikon-192.png', tag: 'kelas-' + id });
       n.onclick = () => {
         focus();
         location.hash = '#/kelas/' + id;

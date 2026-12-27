@@ -189,7 +189,7 @@ document.addEventListener('click', async (e) => {
             if (window.Notification && Notification.permission == 'granted')
               new Notification('Waktu ' + WS[k] + ' (coba)', {
                 body: 'Contoh pengingat adzan Fadzkuruuni.',
-                icon: 'img/icon-192.png',
+                icon: 'img/ikon-192.png',
               });
           } catch (e) {}
           toast('Mencoba notifikasi ' + WS[k]);

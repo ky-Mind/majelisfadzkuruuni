@@ -788,8 +788,12 @@ async function penggunaCatat() {
     id = u ? u.uid : tTamuId(),
     hari = tHari();
   if (!id) return;
+  /* Sudah tercatat hari ini: kirim lagi hanya bila profil diubah atau nomor WhatsApp belum diterima server,
+     tanpa menambah hitungan hari aktif */
+  let sudah = false;
   try {
-    if (localStorage.fzpengguna == hari + id) return;
+    sudah = localStorage.fzpengguna == hari + id;
+    if (sudah && !localStorage.fzUlang && !(S.wa && !localStorage.fzWaKirim)) return;
   } catch (e) {}
   let tok = '';
   try {
@@ -828,7 +832,7 @@ async function penggunaCatat() {
             updateMask: { fieldPaths: Object.keys(F) },
             updateTransforms: [
               { fieldPath: 'terakhir', setToServerValue: 'REQUEST_TIME' },
-              { fieldPath: 'hari', increment: { integerValue: '1' } },
+              ...(sudah ? [] : [{ fieldPath: 'hari', increment: { integerValue: '1' } }]),
             ],
           },
         ],
@@ -844,6 +848,7 @@ async function penggunaCatat() {
       }
     if (r.ok) {
       localStorage.fzpengguna = hari + id;
+      localStorage.removeItem('fzUlang');
       if (F.wa) waAda ? (localStorage.fzWaKirim = 1) : localStorage.removeItem('fzWaKirim');
     }
   } catch (e) {}
@@ -851,7 +856,7 @@ async function penggunaCatat() {
 /* Jenis kelamin atau nomor WhatsApp diubah: catatan pengguna diperbarui hari itu juga */
 function penggunaUlang() {
   try {
-    localStorage.removeItem('fzpengguna');
+    localStorage.fzUlang = 1;
   } catch (e) {}
   setTimeout(penggunaCatat, 500);
 }
